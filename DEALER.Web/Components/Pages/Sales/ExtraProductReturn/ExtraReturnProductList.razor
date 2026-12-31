@@ -1,0 +1,406 @@
+﻿@page "/ExtraReturnProductList/{CustomerId:int}/{OrderId:int}"
+
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inject NotificationService NotificationService
+
+<Message @ref="notificationComponent" />
+
+<style>
+    .dataForm .table {
+        table-layout: fixed; /* Ensures column widths are respected */
+        width: 100%; /* Ensures the table takes up the full width */
+    }
+
+        .dataForm .table th,
+        .dataForm .table td {
+            padding: 6px; /* Adjusts general padding */
+        }
+
+            /* Column Widths */
+            .dataForm .table th:nth-child(1), /* Product */
+            .dataForm .table td:nth-child(1) {
+                width: 50%; /* Expand the first column */
+            }
+
+            .dataForm .table th:nth-child(2), /* Quantity */
+            .dataForm .table td:nth-child(2) {
+                width: 10%;
+            }
+
+            .dataForm .table th:nth-child(3), /* Unit of Price */
+            .dataForm .table td:nth-child(3) {
+                width: 10%;
+            }
+
+            .dataForm .table th:nth-child(4), /* Price (%) */
+            .dataForm .table td:nth-child(4) {
+                width: 15%; /* Explicit width for Price column */
+            }
+
+            .dataForm .table th:nth-child(5), /* Action */
+            .dataForm .table td:nth-child(5) {
+                width: 15%; /* Explicit width for Action column */
+            }
+
+            /* Align Price column to the right */
+            .dataForm .table td:nth-child(7),
+            .dataForm .table tfoot td:nth-child(3) {
+                text-align: right;
+            }
+
+        /* Ensure input elements respect column width */
+        .dataForm .table input {
+            width: 100%; /* Make input elements fill the column width */
+            box-sizing: bExtraReturnProduct-box; /* Include padding and bExtraReturnProduct in the width */
+        }
+</style>
+
+<h3>Extra Return Product Entry</h3>
+
+<div class="card dataForm ">
+    <div class="row mt-3 ">
+        <div class="col-md-4 mb-3">
+            <RadzenDropDown TValue="int?"
+                            @bind-Value="SelectedSupplierId"
+                            Data="@SupplierList"
+                            TextProperty="Name"
+                            ValueProperty="Id"
+                            Placeholder="Select Company"
+                            AllowClear="true"
+                            AllowFiltering="true"
+                            FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                            Change="@OnSupplierChanged"
+                            Style="width:100%">
+            </RadzenDropDown>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <RadzenDropDown TValue="int?"
+                            @bind-Value="SelectedProductId"
+                            Data="@Products"
+                            TextProperty="DisplayNameSize"
+                            ValueProperty="Id"
+                            Placeholder="Select Product"
+                            AllowClear="true"
+                            AllowFiltering="true"
+                            FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                            Style="width:100%">
+            </RadzenDropDown>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <RadzenButton Disabled="@(SelectedProductId == null)"
+                          Text="Add"
+                          Style="width:25%"
+                          ButtonStyle="ButtonStyle.Secondary"
+                          Click="AddProduct" />
+        </div>
+    </div>
+</div>
+<div class="card dataForm mt-3 ">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th class="text-end">Unit P</th>
+                <th>Qty</th>
+                <th class="text-end">Price</th>
+                <th class="text-end"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ExtraReturnProductDetail in Details)
+            {
+                <tr>
+                    <td>
+                        <RadzenDropDown TValue="int"
+                                        @bind-Value="ExtraReturnProductDetail.ProductId"
+                                        Data="@AllProducts"
+                                        TextProperty="DisplayNameSize"
+                                        ValueProperty="Id"
+                                        Placeholder="Select a product"
+                                        FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                        AllowFiltering="false"
+                                        Change="@(args => OnProductChanged(ExtraReturnProductDetail, args))">
+                            <Template Context="product">
+                                @product.ProductNo - @product.DisplayNameSize
+                            </Template>
+                        </RadzenDropDown>
+
+                    </td>
+                    <td class="text-end">
+                        <input type="number" @bind="ExtraReturnProductDetail.UnitofPrice" @onblur="(e) => OnUnitPriceChanged(ExtraReturnProductDetail)" />
+                    </td>
+                    <td>
+                        <input type="number" @bind="ExtraReturnProductDetail.Quantity" @onblur="(e) => OnQuantityChanged(ExtraReturnProductDetail)" />
+                    </td>
+                    <td class="text-end">@ExtraReturnProductDetail.Price.ToString("N2")</td>
+                    <td class="text-end"><RadzenButton Icon="delete" title="Delete" ButtonStyle="ButtonStyle.Danger" Click="() => RemoveProduct(ExtraReturnProductDetail)" /></td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                <td colspan="1" class="text-end"><strong>@Details.Sum(od => od.Price).ToString("N2")</strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    @* <RadzenButton Text="Add New Product" Style="width:25%" ButtonStyle="ButtonStyle.Secondary" Click="AddProduct" /> *@
+
+</div>
+
+<hr />
+
+
+<RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Click="SaveExtraReturnProduct" class="mt-2 mb-2" />
+<RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
+
+
+@code {
+    [Parameter]
+    public int CustomerId { get; set; }
+
+    [Parameter]
+    public int OrderId { get; set; }
+
+    [Inject]
+    private IExtraReturnProduct m_ExtraReturnProduct { get; set; }
+
+    [Inject]
+    private IProduct m_Product { get; set; }
+
+    [Inject]
+    private ILookup m_Lookup { get; set; }
+
+    [Inject]
+    private NavigationManager _navigationManager { get; set; }
+
+    private Message notificationComponent;
+
+    public List<ExtraReturnProductDetailViewModel> Details { get; set; } = new List<ExtraReturnProductDetailViewModel>();
+
+    public IEnumerable<Product> Products { get; set; } = new List<Product>();
+    public IEnumerable<Product> AllProducts { get; set; } = new List<Product>();
+    public IEnumerable<Lov> SupplierList { get; set; } = new List<Lov>();
+
+    public int? SelectedSupplierId { get; set; }
+    public int? SelectedProductId { get; set; }
+
+    public ExtraReturnProduct ExtraReturnProduct { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        SupplierList = await m_Lookup.GetAllSupplierList();
+
+        AllProducts = await m_Product.GetAllProduct();
+
+        Products = AllProducts;
+
+        ExtraReturnProduct = await m_ExtraReturnProduct.GetExtraReturnProductByOrderId(OrderId);
+
+        if (ExtraReturnProduct is null)
+        {
+            ExtraReturnProduct = new()
+            {
+                CustomerId = CustomerId,
+                OrderId = OrderId
+            };
+        }
+        else
+        {
+            await LoadExistingExtraReturnProduct();
+        }
+    }
+
+    private void AddProduct()
+    {
+        if (SelectedProductId == null || SelectedProductId.Value <= 0)
+        {
+            // If no product selected, just add an empty row
+            Details.Add(new ExtraReturnProductDetailViewModel());
+            return;
+        }
+
+        // Create new detail with the selected product
+        var newDetail = new ExtraReturnProductDetailViewModel()
+        {
+            ProductId = SelectedProductId.Value
+        };
+
+        // Initialize product details
+        var selectedProduct = Products.FirstOrDefault(p => p.Id == SelectedProductId.Value);
+        if (selectedProduct != null)
+        {
+            if (selectedProduct.SellingPrice != null)
+            {
+                newDetail.UnitofPrice = selectedProduct.SellingPrice;
+                newDetail.LossUnitofPrice = selectedProduct.SellingPrice - selectedProduct.BuyingPrice;
+            }
+            else
+            {
+                newDetail.UnitofPrice = 0;
+                newDetail.LossUnitofPrice = 0;
+            }
+
+            // Initialize with default quantity 1
+            newDetail.Quantity = 1;
+            newDetail.Price = newDetail.UnitofPrice * newDetail.Quantity;
+        }
+
+        Details.Add(newDetail);
+
+        // Clear the selected product
+        SelectedProductId = null;
+
+        CalculateTotalPay();
+    }
+
+    private void RemoveProduct(ExtraReturnProductDetailViewModel ExtraReturnProductDetail)
+    {
+        Details.Remove(ExtraReturnProductDetail);
+        CalculateTotalPay();
+    }
+
+    private void OnProductChanged(ExtraReturnProductDetailViewModel ExtraReturnProductDetail, object value)
+    {
+        if (value is int selectedProductId)
+        {
+            var product = Products.FirstOrDefault(x => x.Id == selectedProductId);
+            if (product.SellingPrice != null)
+            {
+                ExtraReturnProductDetail.UnitofPrice = product.SellingPrice;
+                ExtraReturnProductDetail.LossUnitofPrice = product.SellingPrice - product.BuyingPrice;
+            }
+            else
+            {
+                ExtraReturnProductDetail.UnitofPrice = 0;
+                ExtraReturnProductDetail.LossUnitofPrice = 0;
+            }
+
+            ExtraReturnProductDetail.ProductId = selectedProductId;
+            ExtraReturnProductDetail.Price = ExtraReturnProductDetail.UnitofPrice * ExtraReturnProductDetail.Quantity;
+
+            CalculateTotalPay();
+        }
+    }
+
+    private void OnQuantityChanged(ExtraReturnProductDetailViewModel ExtraReturnProductDetail)
+    {
+        if (ExtraReturnProductDetail.ProductId <= 0)
+        {
+            return;
+        }
+
+        ExtraReturnProductDetail.Price = ExtraReturnProductDetail.UnitofPrice * ExtraReturnProductDetail.Quantity;
+
+        CalculateTotalPay();
+
+    }
+
+    private void OnUnitPriceChanged(ExtraReturnProductDetailViewModel ExtraReturnProductDetail)
+    {
+        if (ExtraReturnProductDetail.ProductId <= 0)
+        {
+            return;
+        }
+
+        ExtraReturnProductDetail.Price = ExtraReturnProductDetail.UnitofPrice * ExtraReturnProductDetail.Quantity;
+
+        CalculateTotalPay();
+    }
+
+    private void OnDeliveryChargeChanged()
+    {
+        CalculateTotalPay();
+    }
+
+    private void OnTotalPayChanged()
+    {
+        CalculateTotalPay();
+    }
+
+    private void SaveExtraReturnProduct()
+    {
+        if (ExtraReturnProduct.CustomerId <= 0)
+        {
+            notificationComponent.Show(
+    "কাস্টমার নির্বাচন করুন",
+    "এক্সট্রা রিটার্ন পণ্য সংরক্ষণ করতে কাস্টমার নির্বাচন করা আবশ্যক।",
+    NotificationSeverity.Warning);
+            return;
+        }
+
+        ExtraReturnProduct.ExtraReturnProductDetails = Details.Select(od => new ExtraReturnProductDetails
+        {
+            ProductId = od.ProductId,
+            Quantity = od.Quantity,
+            UnitPrice = od.UnitofPrice,
+            Price = od.Price
+        }).ToList();
+
+        ExtraReturnProduct.Date = m_Lookup.GetOrderDate(ExtraReturnProduct.OrderId);
+
+        if (ExtraReturnProduct.Id > 0)
+        {
+            m_ExtraReturnProduct.UpdateExtraReturnProduct(ExtraReturnProduct);
+            notificationComponent.Show(
+                "এক্সট্রা রিটার্ন পণ্য আপডেট হয়েছে",
+                "এক্সট্রা রিটার্ন পণ্যটি সফলভাবে আপডেট করা হয়েছে।",
+                NotificationSeverity.Success);
+        }
+        else
+        {
+            m_ExtraReturnProduct.CreateExtraReturnProduct(ExtraReturnProduct);
+            notificationComponent.Show(
+                "এক্সট্রা রিটার্ন পণ্য যোগ করা হয়েছে",
+                "এক্সট্রা রিটার্ন পণ্যটি সফলভাবে যোগ করা হয়েছে।",
+                NotificationSeverity.Success);
+        }
+
+        _navigationManager.NavigateTo($"/Sales");
+    }
+
+    private void CalculateTotalPay()
+    {
+        ExtraReturnProduct.TotalAmount = Details.Sum(od => od.Price);
+    }
+
+    private async Task LoadExistingExtraReturnProduct()
+    {
+        if (ExtraReturnProduct != null)
+        {
+            Details = ExtraReturnProduct.ExtraReturnProductDetails.Select(od =>
+            {
+                return new ExtraReturnProductDetailViewModel
+                {
+                    ProductId = od.ProductId,
+                    Quantity = od.Quantity,
+                    UnitofPrice = od.UnitPrice,
+                    Price = od.Price
+                };
+            }).ToList();
+
+            CalculateTotalPay();
+        }
+    }
+
+
+    private void OnSupplierChanged()
+    {
+        if (SelectedSupplierId.HasValue)
+        {
+            Products = AllProducts.Where(p => p.SupplierId == SelectedSupplierId.Value).ToList();
+        }
+        else
+        {
+            Products = AllProducts;
+        }
+    }
+
+    private void Cancel()
+    {
+        _navigationManager.NavigateTo($"/Sales");
+    }
+}
