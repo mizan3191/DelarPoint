@@ -5,7 +5,7 @@
         <div class="dp-widget-head">
             <div class="dp-widget-title">
                 <span class="dp-widget-title-icon"><i class="fa-solid fa-bolt"></i></span>
-                <span>Quick Actions</span>
+                <span>দ্রুত কাজ</span>
             </div>
         </div>
         <div class="dp-widget-body">
@@ -29,18 +29,18 @@
 
     private static readonly QuickAction[] AllActions =
     {
-        new("New Sale", "fa-solid fa-cart-plus", "/Sale/0/0/0", "#1b6ec2", new[] { "Administrator", "Admin", "Manager", "Sales" }),
-        new("Sales Orders", "fa-solid fa-receipt", "/Sales", "#0ea5e9", new[] { "Administrator", "Admin", "Manager", "Sales" }),
-        new("Collections", "fa-solid fa-hand-holding-dollar", "/CustomerDuesHistory", "#16a34a", new[] { "Administrator", "Admin", "Manager" }),
-        new("New Purchase", "fa-solid fa-truck-ramp-box", "/Purchase", "#7c3aed", new[] { "Administrator", "Admin", "Manager" }),
-        new("Purchases", "fa-solid fa-truck-fast", "/Purchases", "#4f46e5", new[] { "Administrator", "Admin", "Manager" }),
-        new("Products", "fa-solid fa-boxes-stacked", "/Products", "#0d9488", new[] { "Administrator", "Admin", "Manager" }),
-        new("ReOrders", "fa-solid fa-triangle-exclamation", "/ReOrders", "#d97706", new[] { "Administrator", "Admin", "Manager" }),
-        new("Daily Expense", "fa-solid fa-wallet", "/DailyExpense", "#dc2626", new[] { "Administrator", "Admin", "Manager" }),
-        new("DSR / Staff", "fa-solid fa-user-tie", "/Customers", "#0891b2", new[] { "Administrator", "Admin", "Manager" }),
-        new("Suppliers", "fa-solid fa-building", "/AddEditSupplier", "#4338ca", new[] { "Administrator", "Admin", "Manager" }),
-        new("Ledger", "fa-solid fa-vault", "/TransactionHistory", "#475569", new[] { "Administrator", "Admin", "Manager" }),
-        new("Reports", "fa-solid fa-chart-pie", "/Graphs", "#be123c", new[] { "Administrator", "Admin", "Manager" })
+        new("নতুন বিক্রয়", "fa-solid fa-cart-plus", "/Sale/0/0/0", "#1b6ec2", new[] { "Administrator", "Admin", "Manager", "Sales" }),
+        new("বিক্রয় অর্ডার", "fa-solid fa-receipt", "/Sales", "#0ea5e9", new[] { "Administrator", "Admin", "Manager", "Sales" }),
+        new("আদায়", "fa-solid fa-hand-holding-dollar", "/CustomerDuesHistory", "#16a34a", new[] { "Administrator", "Admin", "Manager" }),
+        new("নতুন ক্রয়", "fa-solid fa-truck-ramp-box", "/Purchase", "#7c3aed", new[] { "Administrator", "Admin", "Manager" }),
+        new("ক্রয়", "fa-solid fa-truck-fast", "/Purchases", "#4f46e5", new[] { "Administrator", "Admin", "Manager" }),
+        new("পণ্য", "fa-solid fa-boxes-stacked", "/Products", "#0d9488", new[] { "Administrator", "Admin", "Manager" }),
+        new("রি-অর্ডার", "fa-solid fa-triangle-exclamation", "/ReOrders", "#d97706", new[] { "Administrator", "Admin", "Manager" }),
+        new("দৈনিক খরচ", "fa-solid fa-wallet", "/DailyExpense", "#dc2626", new[] { "Administrator", "Admin", "Manager" }),
+        new("DSR / স্টাফ", "fa-solid fa-user-tie", "/Customers", "#0891b2", new[] { "Administrator", "Admin", "Manager" }),
+        new("সাপ্লায়ার", "fa-solid fa-building", "/AddEditSupplier", "#4338ca", new[] { "Administrator", "Admin", "Manager" }),
+        new("লেজার", "fa-solid fa-vault", "/TransactionHistory", "#475569", new[] { "Administrator", "Admin", "Manager" }),
+        new("রিপোর্ট", "fa-solid fa-chart-pie", "/Graphs", "#be123c", new[] { "Administrator", "Admin", "Manager" })
     };
 
     private static IEnumerable<QuickAction> GetVisibleActions(string? role)

@@ -1,12 +1,12 @@
 @if (Context?.Summary is not null)
 {
     var s = Context.Summary;
-    <StatCard Title="Orders Today"
+    <StatCard Title="আজকের অর্ডার"
               Value="@WidgetFormat.Number(s.TodayOrders)"
               Icon="fa-solid fa-receipt"
               Color="#0ea5e9"
               Href="/Sales"
-              Subtitle="@(s.TodayOrders > 0 ? $"Avg {WidgetFormat.Money(s.TodaySales / s.TodayOrders)} per order" : "No order yet today")" />
+              Subtitle="@(s.TodayOrders > 0 ? $"প্রতি অর্ডারে গড় {WidgetFormat.Money(s.TodaySales / s.TodayOrders)}" : "আজ এখনো কোনো অর্ডার নেই")" />
 }
 
 @code {

@@ -1,4 +1,4 @@
-﻿namespace DEALER.DataAccess
+namespace DEALER.DataAccess
 {
     public class CustomerManager : BaseDataManager, ICustomer
     {
@@ -113,7 +113,7 @@
                         CurrentBalance = existCurrentBalance + customerPayment.AmountPaid,
                         Date = customerPayment.PaymentDate,
                         CustomerPaymentHistoryId = customerPayment.Id,
-                        Resone = customerPayment.Customer?.Name != null ? $"Customer Due Payment By {customerPayment.Customer.Name}." : $"Customer Due Payment",
+                        Resone = customerPayment.Customer?.Name != null ? $"কাস্টমার বাকি পেমেন্ট ({customerPayment.Customer.Name})" : "কাস্টমার বাকি পেমেন্ট",
                     };
 
                     _dbContext.Add(transactionHistory);
@@ -142,7 +142,7 @@
                    .FirstOrDefault(x => x.CustomerPaymentHistoryId == customerPayment.Id && !x.IsDeleted);
 
                 if (existingTransaction == null)
-                    throw new Exception("Transaction history not found.");
+                    throw new Exception("লেনদেনের হিস্টোরি পাওয়া যায়নি।");
 
                 var previousAmountPaid = existingTransaction.BalanceIn ?? 0;
                 var currentBalanceBeforeUpdate = existingTransaction.CurrentBalance ?? 0;
@@ -259,7 +259,7 @@
                     .FirstOrDefault(x => x.CustomerPaymentHistoryId == entity.Id);
 
                 if (existingTransaction == null)
-                    throw new Exception("Transaction history not found.");
+                    throw new Exception("লেনদেনের হিস্টোরি পাওয়া যায়নি।");
 
                 existingTransaction.IsDeleted = true;
 

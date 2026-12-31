@@ -1,10 +1,10 @@
 @if (Context?.Summary is not null)
 {
     var items = Context.Summary.TopSupplierDues ?? new List<PartyDueItem>();
-    <WidgetShell Title="Top Supplier Dues" Icon="fa-solid fa-truck-field" Href="/SupplierDuesHistory">
+    <WidgetShell Title="সর্বোচ্চ সাপ্লায়ার বাকি" Icon="fa-solid fa-truck-field" Href="/SupplierDuesHistory">
         @if (items.Count == 0)
         {
-            <div class="dp-empty">No supplier dues. All clear.</div>
+            <div class="dp-empty">সাপ্লায়ারের কোনো বাকি নেই। সব পরিষ্কার।</div>
         }
         else
         {

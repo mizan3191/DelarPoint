@@ -3,6 +3,8 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject NotificationService NotificationService
 
+<PageTitle>ড্যামেজ এন্ট্রি</PageTitle>
+
 <Message @ref="notificationComponent" />
 
 <style>
@@ -55,7 +57,7 @@
         }
 </style>
 
-<h3>Damage Entry</h3>
+<h3>ড্যামেজ এন্ট্রি</h3>
 
 <div class="card dataForm ">
     <div class="row mt-3 ">       
@@ -65,7 +67,7 @@
                             Data="@SupplierList"
                             TextProperty="Name"
                             ValueProperty="Id"
-                            Placeholder="Select Company"
+                            Placeholder="কোম্পানি নির্বাচন করুন"
                             AllowClear="true"
                             AllowFiltering="true"
                             FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
@@ -80,7 +82,7 @@
                             Data="@Products"
                             TextProperty="DisplayNameSize"
                             ValueProperty="Id"
-                            Placeholder="Select Product"
+                            Placeholder="পণ্য নির্বাচন করুন"
                             AllowClear="true"
                             AllowFiltering="true"
                             FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
@@ -90,7 +92,7 @@
 
         <div class="col-md-4 mb-3">
             <RadzenButton Disabled="@(SelectedProductId == null)"
-                          Text="Add"
+                          Text="যোগ করুন"
                           Style="width:25%"
                           ButtonStyle="ButtonStyle.Secondary"
                           Click="AddProduct" />
@@ -101,10 +103,10 @@
     <table class="table">
         <thead>
             <tr>
-                <th>Product</th>
-                <th class="text-end">Unit P</th>
-                <th>Qty</th>
-                <th class="text-end">Price</th>
+                <th>পণ্য</th>
+                <th class="text-end">একক দাম</th>
+                <th>পরিমাণ</th>
+                <th class="text-end">দাম</th>
                 <th class="text-end"></th>
             </tr>
         </thead>
@@ -118,7 +120,7 @@
                                         Data="@AllProducts"
                                         TextProperty="DisplayNameSize"
                                         ValueProperty="Id"
-                                        Placeholder="Select a product"
+                                        Placeholder="একটি পণ্য নির্বাচন করুন"
                                         FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
                                         AllowFiltering="false"
                                         Change="@(args => OnProductChanged(DamageProductReturnDetail, args))">
@@ -135,13 +137,13 @@
                         <input type="number" @bind="DamageProductReturnDetail.Quantity" @onblur="(e) => OnQuantityChanged(DamageProductReturnDetail)" />
                     </td>
                     <td class="text-end">@DamageProductReturnDetail.Price.ToString("N2")</td>
-                    <td class="text-end"><RadzenButton Icon="delete" title="Delete" ButtonStyle="ButtonStyle.Danger" Click="() => RemoveProduct(DamageProductReturnDetail)" /></td>
+                    <td class="text-end"><RadzenButton Icon="delete" title="মুছে ফেলুন" ButtonStyle="ButtonStyle.Danger" Click="() => RemoveProduct(DamageProductReturnDetail)" /></td>
                 </tr>
             }
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                <td colspan="3" class="text-end"><strong>মোট:</strong></td>
                 <td colspan="1" class="text-end"><strong>@Details.Sum(od => od.Price).ToString("N2")</strong></td>
             </tr>
         </tfoot>
@@ -154,8 +156,8 @@
 <hr />
 
 
-<RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Click="SaveDamageProductReturn" class="mt-2 mb-2" />
-<RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
+<RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Click="SaveDamageProductReturn" class="mt-2 mb-2" />
+<RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
 
 
 @code {
@@ -327,7 +329,7 @@
     {
         if (DamageProductReturn.CustomerId <= 0)
         {
-            notificationComponent.Show("Error Summary", "Customer is required to save the Damage Product Return.", NotificationSeverity.Warning);
+            notificationComponent.Show("ত্রুটি", "ড্যামেজ পণ্য ফেরত সংরক্ষণ করতে কাস্টমার আবশ্যক।", NotificationSeverity.Warning);
             return;
         }
 
@@ -341,19 +343,19 @@
 
         // if (DamageProductReturn.DamageProductReturnDetails == null || !DamageProductReturn.DamageProductReturnDetails.Any())
         // {
-        //     notificationComponent.Show("Empty Order", "You must add at least one product", NotificationSeverity.Warning);
+        //     notificationComponent.Show("খালি অর্ডার", "আপনাকে অন্তত একটি পণ্য যোগ করতে হবে", NotificationSeverity.Warning);
         //     return;
         // }
 
         // if (DamageProductReturn.DamageProductReturnDetails.Any(od => od.ProductId <= 0))
         // {
-        //     notificationComponent.Show("Invalid Product", "One or more products are not selected", NotificationSeverity.Warning);
+        //     notificationComponent.Show("পণ্য সঠিক নয়", "একটি বা একাধিক পণ্য নির্বাচন করা হয়নি", NotificationSeverity.Warning);
         //     return;
         // }
 
         // if (DamageProductReturn.DamageProductReturnDetails.Any(od => od.UnitPrice <= 0))
         // {
-        //     notificationComponent.Show("Invalid Product", "One or more products unit price is zero", NotificationSeverity.Warning);
+        //     notificationComponent.Show("পণ্য সঠিক নয়", "একটি বা একাধিক পণ্যের একক দাম শূন্য", NotificationSeverity.Warning);
         //     return;
         // }
         DamageProductReturn.Date = m_Lookup.GetOrderDate(DamageProductReturn.OrderId);
@@ -361,12 +363,12 @@
         if (DamageProductReturn.Id > 0)
         {
             m_DamageProductReturn.UpdateDamageProductReturn(DamageProductReturn);
-            notificationComponent.Show("Updated Summary", "Damage Product Return has been Updated successfully", NotificationSeverity.Warning);
+            notificationComponent.Show("আপডেটের ফলাফল", "ড্যামেজ পণ্য ফেরত সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
         }
         else
         {
             m_DamageProductReturn.CreateDamageProductReturn(DamageProductReturn);
-            notificationComponent.Show("Added Summary", "Damage Product Return has been Added successfully", NotificationSeverity.Success);
+            notificationComponent.Show("যোগ করার ফলাফল", "ড্যামেজ পণ্য ফেরত সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
         }
 
         _navigationManager.NavigateTo($"/Sales");

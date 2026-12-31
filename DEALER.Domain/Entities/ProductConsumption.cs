@@ -1,4 +1,4 @@
-﻿using static System.Runtime.InteropServices.JavaScript.JSType;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace DEALER.Domain
 {
@@ -7,7 +7,7 @@ namespace DEALER.Domain
         public int Id { get; set; } // Primary Key     
         public int QuantityConsumed { get; set; }
         public DateTime DateConsumed { get; set; }
-        public string DateFormatted => DateConsumed.ToString("dd-MMM-yyyy (ddd)");
+        public string DateFormatted => DateConsumed.ToString("dd-MMM-yyyy (ddd)", new System.Globalization.CultureInfo("bn-BD"));
 
         public string Comments { get; set; }
         public bool IsDeleted { get; set; }

@@ -1,4 +1,4 @@
-﻿namespace DEALER.DataAccess
+namespace DEALER.DataAccess
 {
     public class SupplierManager : BaseDataManager, ISupplier
     {
@@ -128,7 +128,7 @@
                         CurrentBalance = existCurrentBalance - supplierPayment.AmountPaid,
                         Date = supplierPayment.PaymentDate,
                         SupplierPaymentHistoryId = supplierPayment.Id,
-                        Resone = supplierPayment.Supplier?.Name != null ? $"Paid the supplier duo to {supplierPayment.Supplier.Name}." : $"Supplier Due Payment",
+                        Resone = supplierPayment.Supplier?.Name != null ? $"সাপ্লায়ার বাকি পেমেন্ট ({supplierPayment.Supplier.Name})" : "সাপ্লায়ার বাকি পেমেন্ট",
                     };
 
                     _dbContext.Add(transactionHistory);

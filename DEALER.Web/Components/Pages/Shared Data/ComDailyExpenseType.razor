@@ -3,24 +3,26 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
 
+<PageTitle>দৈনিক খরচের ধরন</PageTitle>
+
 <Message @ref="notificationComponent" />
 
-<h3>Daily Expense Type</h3>
+<h3>দৈনিক খরচের ধরন</h3>
 
 @if (DailyExpenseTypeList == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
     <div class="card-body p-0">
-        <RadzenButton Click="@AddNew" Text="Add New" ButtonStyle="ButtonStyle.Success"></RadzenButton>
+        <RadzenButton Click="@AddNew" Text="নতুন যোগ করুন" ButtonStyle="ButtonStyle.Success"></RadzenButton>
 
-        <RadzenDataGrid Data="@DailyExpenseTypeList" TItem="DailyExpenseType" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@DailyExpenseTypeList" TItem="DailyExpenseType" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="DailyExpenseType" Property="@nameof(DailyExpenseType.Name)" Title="Expense Type" Width="200px" />
-                <RadzenDataGridColumn TItem="DailyExpenseType" Property="@nameof(DailyExpenseType.Description)" Title="Description" Width="350px" />
-                <RadzenDataGridColumn TItem="DailyExpenseType" Title="Deleted" Width="80px">
+                <RadzenDataGridColumn TItem="DailyExpenseType" Property="@nameof(DailyExpenseType.Name)" Title="খরচের ধরন" Width="200px" />
+                <RadzenDataGridColumn TItem="DailyExpenseType" Property="@nameof(DailyExpenseType.Description)" Title="বিবরণ" Width="350px" />
+                <RadzenDataGridColumn TItem="DailyExpenseType" Title="মুছে ফেলা" Width="80px">
                     <Template Context="item">
                         @{
                             bool isDisabled = item.IsDeleted == true;
@@ -30,12 +32,12 @@ else
                         <span class="@badgeColor">@text</span>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DailyExpenseType" Title="Actions" Width="60px">
+                <RadzenDataGridColumn TItem="DailyExpenseType" Title="কাজ" Width="60px">
                     <Template Context="product">
                         <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Small"
-                                      Click="() => Edit(product.Id)" style="margin-right: 5px;" title="Edit" />
+                                      Click="() => Edit(product.Id)" style="margin-right: 5px;" title="সম্পাদনা" />
                         <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
-                                      Click="() => ConfirmDelete(product.Id)" title="Delete" />
+                                      Click="() => ConfirmDelete(product.Id)" title="মুছে ফেলুন" />
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>
@@ -49,18 +51,18 @@ else
         <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
             <div class="modal-content card dataFormPop">
                 <div class="modal-header">
-                    <h3>@(DailyExpenseType.Id > 0 ? "Edit Daily Expense Type" : "Add Daily Expense Type")</h3>
+                    <h3>@(DailyExpenseType.Id > 0 ? "দৈনিক খরচের ধরন সম্পাদনা" : "দৈনিক খরচের ধরন যোগ করুন")</h3>
                 </div>
 
                 <EditForm Model="@DailyExpenseType" OnValidSubmit="HandleSubmit">
                     <div class="card dataForm ">
                         <div class="row m-3">
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk">Name</label>
+                                <label class="Asterisk">নাম</label>
                                 <InputText @bind-Value="DailyExpenseType.Name" class="form-control"></InputText>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label>Comments</label>
+                                <label>মন্তব্য</label>
                                 <InputText @bind-Value="DailyExpenseType.Description" class="form-control"></InputText>
                             </div>
                             @if (DailyExpenseType.Id > 0)
@@ -68,15 +70,15 @@ else
                                 <div class="col-md-4 mb-3">
                                     <div class="form-check mb-3 pt-4">
                                         <InputCheckbox @bind-Value="DailyExpenseType.IsDeleted" class="form-check-input custom-checkbox-lg" id="disableCheck" />
-                                        <label class="form-check-label" for="disableCheck">Deleted</label>
+                                        <label class="form-check-label" for="disableCheck">মুছে ফেলা</label>
                                     </div>
                                 </div>
                             }
                         </div>
                         <br />
                         <div class="col-md-12">
-                            <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
-                            <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
+                            <RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                            <RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
                         </div>
                     </div>
                 </EditForm>
@@ -158,12 +160,12 @@ else
     {
         var options = new ConfirmOptions()
             {
-                OkButtonText = "Yes, Delete",
-                CancelButtonText = "No, Keep",
+                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                CancelButtonText = "না, রাখুন",
                 ShowClose = true,
             };
 
-        bool? confirmed = await DialogService.Confirm("Are you absolutely sure you want to delete this item?", "Delete Confirmation", options);
+        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
 
         if (confirmed == true)
         {
@@ -174,7 +176,7 @@ else
     async Task Delete(int id)
     {
         m_Lookup.DeleteDailyExpenseType(id);
-        notificationComponent.Show("Delete Summary", "Daily Expense Type has been Deleted successfully", NotificationSeverity.Error);
+        notificationComponent.Show("মুছে ফেলার ফলাফল", "দৈনিক খরচের ধরন সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
 
         await LoadData();
         StateHasChanged(); // If you are managing the data source manually

@@ -3,19 +3,21 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
 
+<PageTitle>পণ্য</PageTitle>
+
 <Message @ref="notificationComponent" />
 
-<h3>Products</h3>
+<h3>পণ্য</h3>
 
 @if (Products == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
     <div class="card-body p-0">
         <div class="d-flex align-items-center mb-3" style="width: 100%;">
-            <RadzenButton Click="@AddNew" Text="Add New" ButtonStyle="ButtonStyle.Success" />
+            <RadzenButton Click="@AddNew" Text="নতুন যোগ করুন" ButtonStyle="ButtonStyle.Success" />
 
             <!-- Search Box -->
             <div class="d-flex align-items-center border rounded me-3 mx-3" style="width: fit-content;">
@@ -25,27 +27,27 @@ else
                 </span>
 
                 <!-- Search Text Box -->
-                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="Search..." @oninput="OnSearch"
+                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="খুঁজুন..." @oninput="OnSearch"
                                Style="border: none; box-shadow: none; padding-left: 0.5rem;" />
             </div>
 
             <!-- Export Button -->
             <div class="d-flex align-items-center border rounded" style="width: fit-content;">
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem;" Wrap="FlexWrap.Wrap" Style="padding-left: 0.10rem;">
-                    <RadzenButton Text="Export To PDF" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
+                    <RadzenButton Text="PDF এক্সপোর্ট" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
                 </RadzenStack>
             </div>
         </div>
 
-        <RadzenDataGrid Data="@FilterProducts" TItem="Product" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@FilterProducts" TItem="Product" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="Product" Property="@nameof(Product.ProductNo)" Title="Product No" Width="70px" />
-                <RadzenDataGridColumn TItem="Product" Title="Name" Width="150px">
+                <RadzenDataGridColumn TItem="Product" Property="@nameof(Product.ProductNo)" Title="পণ্য নম্বর" Width="70px" />
+                <RadzenDataGridColumn TItem="Product" Title="নাম" Width="150px">
                     <Template Context="product">
                         @($"{product.Name} {(product.ProductsSize?.Name != null ? $"-{product.ProductsSize.Name}" : "")}")
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="Product" Title="Company" Width="100px">
+                <RadzenDataGridColumn TItem="Product" Title="কোম্পানি" Width="100px">
                     <Template Context="product">
                         @product.Supplier?.Name
                     </Template>
@@ -64,7 +66,7 @@ else
                 </RadzenDataGridColumn>
                 @* <RadzenDataGridColumn TItem="Product" Property="@nameof(Product.StockQty)" Title="Stock" Width="70px" /> *@
 
-                <RadzenDataGridColumn TItem="Product" Title="Stock" Width="70px">
+                <RadzenDataGridColumn TItem="Product" Title="স্টক" Width="70px">
                     <Template Context="item">
                         <div>@item.QuantityFormatted</div>
                     </Template>
@@ -73,7 +75,7 @@ else
                     </FooterTemplate>
                 </RadzenDataGridColumn>
 
-                <RadzenDataGridColumn TItem="Product" Title="Stk-Price" Width="80px" TextAlign="TextAlign.Right">
+                <RadzenDataGridColumn TItem="Product" Title="স্টক দাম" Width="80px" TextAlign="TextAlign.Right">
                     <Template Context="item">
                         <div>@item.StockPrice.ToString("N2")</div>
                     </Template>
@@ -82,21 +84,21 @@ else
                     </FooterTemplate>
                 </RadzenDataGridColumn>
 
-                <RadzenDataGridColumn TItem="Product" Title="Gift" Width="40px">
+                <RadzenDataGridColumn TItem="Product" Title="গিফট" Width="40px">
                     <Template Context="context">
-                        @(context.IsFreeProductOffer ? "Yes" : "No")
+                        @(context.IsFreeProductOffer ? "হ্যাঁ" : "না")
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="Product" Title="Actions" Width="110px">
+                <RadzenDataGridColumn TItem="Product" Title="কাজ" Width="110px">
                     <Template Context="context">
                         <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Small"
-                                      Click="() => Edit(context.Id)" style="margin-right: 5px;" title="Edit" />
+                                      Click="() => Edit(context.Id)" style="margin-right: 5px;" title="সম্পাদনা" />
                         <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
-                                      Click="() => ConfirmDelete(context.Id)" style="margin-right: 5px;" title="Delete" />
+                                      Click="() => ConfirmDelete(context.Id)" style="margin-right: 5px;" title="মুছে ফেলুন" />
                         <RadzenButton Icon="history" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
-                                      Click="() => ShowSalesHistory(context.Id)" title="History" />
+                                      Click="() => ShowSalesHistory(context.Id)" title="হিস্টোরি" />
                         <RadzenButton Icon="local_offer" ButtonStyle="ButtonStyle.Warning" Size="ButtonSize.Small"
-                                      Click="() => FreeOffer(context.Id)" title="Free Product Offer" />
+                                      Click="() => FreeOffer(context.Id)" title="ফ্রি পণ্য অফার" />
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>
@@ -111,35 +113,35 @@ else
         <div class="modal-dialog" role="document" style="max-width: 60%; width: 60%;">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3>@(Product.Id > 0 ? "Edit Product" : "Add Product")</h3>
+                    <h3>@(Product.Id > 0 ? "পণ্য সম্পাদনা" : "পণ্য যোগ করুন")</h3>
                 </div>
 
                 <EditForm Model="@Product" OnValidSubmit="HandleSubmit">
                     <div class="card dataForm ">
                         <div class="row m-3">
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk">Name</label>
+                                <label class="Asterisk">নাম</label>
                                 <InputText @bind-Value="Product.Name" class="form-control"></InputText>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk" for="Supplier">Company</label>
+                                <label class="Asterisk" for="Supplier">কোম্পানি</label>
                                 <RadzenDropDown @bind-Value="Product.SupplierId"
                                                 Data="@Suppliers"
                                                 TextProperty="Name"
                                                 ValueProperty="Id"
-                                                Placeholder="Select Company"
+                                                Placeholder="কোম্পানি নির্বাচন করুন"
                                                 Class="w-100"
                                                 AllowClear="true"
                                                 AllowFiltering="true"
                                                 FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" />
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk" for="Category">Category</label>
+                                <label class="Asterisk" for="Category">ক্যাটাগরি</label>
                                 <RadzenDropDown @bind-Value="Product.ProductCategoryId"
                                                 Data="@ProductCategories"
                                                 TextProperty="Name"
                                                 ValueProperty="Id"
-                                                Placeholder="Select Category"
+                                                Placeholder="ক্যাটাগরি নির্বাচন করুন"
                                                 Class="w-100"
                                                 AllowClear="true"
                                                 AllowFiltering="true"
@@ -148,36 +150,36 @@ else
                         </div>
                         <div class="row m-3">
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk" for="UnitOfMeasurementId">Unit of Measurement</label>
+                                <label class="Asterisk" for="UnitOfMeasurementId">পরিমাপের একক</label>
                                 <RadzenDropDown @bind-Value="Product.UnitOfMeasurementId"
                                                 Data="@UnitOfMeasurements"
                                                 TextProperty="Name"
                                                 ValueProperty="Id"
-                                                Placeholder="Select Measurement"
+                                                Placeholder="একক নির্বাচন করুন"
                                                 Class="w-100"
                                                 AllowClear="true"
                                                 AllowFiltering="true"
                                                 FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" />
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label for="Sizes">Size</label>
+                                <label for="Sizes">সাইজ</label>
                                 <RadzenDropDown @bind-Value="Product.ProductsSizeId"
                                                 Data="@Sizes"
                                                 TextProperty="Name"
                                                 ValueProperty="Id"
-                                                Placeholder="Select Size"
+                                                Placeholder="সাইজ নির্বাচন করুন"
                                                 Class="w-100"
                                                 AllowClear="true"
                                                 AllowFiltering="true"
                                                 FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" />
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label for="Packaging">Packaging</label>
+                                <label for="Packaging">প্যাকেজিং</label>
                                 <RadzenDropDown @bind-Value="Product.PackagingId"
                                                 Data="@Packaging"
                                                 TextProperty="Name"
                                                 ValueProperty="Id"
-                                                Placeholder="Select Packaging"
+                                                Placeholder="প্যাকেজিং নির্বাচন করুন"
                                                 Class="w-100"
                                                 AllowClear="true"
                                                 AllowFiltering="true"
@@ -186,11 +188,11 @@ else
                         </div>
                         <div class="row m-3">
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk">C/B Piece</label>
+                                <label class="Asterisk">C/B পিস</label>
                                 <InputNumber @bind-Value="Product.CartunToPiece" class="form-control"></InputNumber>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk">P/D Piece</label>
+                                <label class="Asterisk">P/D পিস</label>
                                 <InputNumber @bind-Value="Product.BoxToPiece" class="form-control"></InputNumber>
                             </div>
                         </div>
@@ -205,14 +207,14 @@ else
                                 <InputNumber @bind-Value="Product.SellingPrice" class="form-control"></InputNumber>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label>ReOrder Level</label>
+                                <label>রি-অর্ডার লেভেল</label>
                                 <InputNumber @bind-Value="Product.ReOrderLevel" class="form-control"></InputNumber>
                             </div>
                         </div>
                         <br />
                         <div class="col-md-12">
-                            <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
-                            <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
+                            <RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                            <RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
                         </div>
                     </div>
                 </EditForm>
@@ -278,12 +280,12 @@ else
     {
         var options = new ConfirmOptions()
             {
-                OkButtonText = "Yes, Delete",
-                CancelButtonText = "No, Keep",
+                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                CancelButtonText = "না, রাখুন",
                 ShowClose = true,
             };
 
-        bool? confirmed = await DialogService.Confirm("Are you absolutely sure you want to delete this item?", "Delete Confirmation", options);
+        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
 
         if (confirmed == true)
         {
@@ -467,7 +469,7 @@ else
                 page.MarginRight(40);   // Right margin
 
                 page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10));
+                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
                 page.Header().Element(ComposeHeader);
 
@@ -490,14 +492,14 @@ else
                         // Header
                         table.Header(header =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Product No").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Product Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Company Name").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("পণ্য নম্বর").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("পণ্যের নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("কোম্পানির নাম").Bold();
                             header.Cell().Background("#f5f5f5").Padding(5).Text("DP").Bold();
-                            // header.Cell().Background("#f5f5f5").Padding(5).Text("Selling Price").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Stock Qty").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Stock Price").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Free ").Bold();
+                            // header.Cell().Background("#f5f5f5").Padding(5).Text("বিক্রয় দাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("স্টকের পরিমাণ").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("স্টক দাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("ফ্রি").Bold();
                         });
 
                         // Data rows
@@ -556,7 +558,7 @@ else
             {
                 column.Item().AlignCenter().Text($"{company.CompanyName}").Bold().FontSize(16);
                 column.Item().AlignCenter().Text($"{company.Address}").FontSize(10);
-                column.Item().AlignCenter().Text($"Product Histories Report").Bold().FontSize(10);
+                column.Item().AlignCenter().Text($"পণ্যের হিস্টোরি রিপোর্ট").Bold().FontSize(10);
             });
 
             row.ConstantItem(100);

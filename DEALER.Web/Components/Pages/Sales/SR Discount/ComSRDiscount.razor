@@ -4,33 +4,35 @@
 @inject NotificationService NotificationService
 @inject DialogService DialogService
 
+<PageTitle>ছাড়ের হিস্টোরি</PageTitle>
+
 <Message @ref="notificationComponent" />
 
-<h3>Discount History</h3>
+<h3>ছাড়ের হিস্টোরি</h3>
 
 @if (SRDiscountByOrderList == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
     <div class="card-body p-0">
-        <RadzenButton Text="Back" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
-        <RadzenButton Click="@AddNew" Text="Add New" ButtonStyle="ButtonStyle.Success"></RadzenButton>
+        <RadzenButton Text="পেছনে" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
+        <RadzenButton Click="@AddNew" Text="নতুন যোগ করুন" ButtonStyle="ButtonStyle.Success"></RadzenButton>
 
-        <RadzenDataGrid Data="@SRDiscountByOrderList" TItem="SRDiscountDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@SRDiscountByOrderList" TItem="SRDiscountDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="SRDiscountDTO" Title="Issued By" Width="100px">
+                <RadzenDataGridColumn TItem="SRDiscountDTO" Title="ইস্যু করেছেন" Width="100px">
                     <Template Context="item">
                         <div>@item.DSRName</div>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="SRDiscountDTO" Title="Referred By" Width="100px">
+                <RadzenDataGridColumn TItem="SRDiscountDTO" Title="রেফার করেছেন" Width="100px">
                     <Template Context="item">
                         <div>@item.SRName</div>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="SRDiscountDTO" Title="Amount" Width="100px" TextAlign="TextAlign.Right">
+                <RadzenDataGridColumn TItem="SRDiscountDTO" Title="টাকা" Width="100px" TextAlign="TextAlign.Right">
                     <Template Context="item">
                         <div>@item.DiscountAmount.ToString("N2")</div>
                     </Template>
@@ -39,12 +41,12 @@ else
                     </FooterTemplate>
                 </RadzenDataGridColumn>
 
-                <RadzenDataGridColumn TItem="SRDiscountDTO" Title="Actions" Width="60px">
+                <RadzenDataGridColumn TItem="SRDiscountDTO" Title="কাজ" Width="60px">
                     <Template Context="context">
                         <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Small"
-                                      Click="() => Edit(context.Id)" style="margin-right: 5px;" title="Edit" />
+                                      Click="() => Edit(context.Id)" style="margin-right: 5px;" title="সম্পাদনা" />
                         <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
-                                      Click="() => ConfirmDelete(context.Id)" title="Delete" />
+                                      Click="() => ConfirmDelete(context.Id)" title="মুছে ফেলুন" />
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>
@@ -58,37 +60,37 @@ else
         <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
             <div class="modal-content card dataFormPop">
                 <div class="modal-header">
-                    <h3>@(SRDiscount.Id > 0 ? "Edit Discount" : "Add Discount")</h3>
+                    <h3>@(SRDiscount.Id > 0 ? "ছাড় সম্পাদনা" : "ছাড় যোগ করুন")</h3>
                 </div>
 
                 <EditForm Model="@SRDiscount" OnValidSubmit="HandleSubmit">
                     <div class="card dataForm ">
                         <div class="row m-3">
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Person</label>
+                                <label class="Asterisk form-label">ব্যক্তি</label>
                                 <RadzenDropDown @bind-Value="SRDiscount.CustomerId"
                                                 Data="@CustomerList"
                                                 TextProperty="Name"
                                                 ValueProperty="Id"
-                                                Placeholder="Search SR"
+                                                Placeholder="SR খুঁজুন"
                                                 Class="w-100"
                                                 AllowClear="true"
                                                 AllowFiltering="true"
                                                 FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" />
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Discount Amount</label>
+                                <label class="Asterisk form-label">ছাড়ের পরিমাণ</label>
                                 <InputNumber @bind-Value="SRDiscount.DiscountAmount" class="form-control"></InputNumber>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="form-label">Date</label>
-                                <RadzenDatePicker @bind-Value="SRDiscount.Date" DateFormat="yyyy-MM-dd" Class="w-100" />
+                                <label class="form-label">তারিখ</label>
+                                <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="SRDiscount.Date" DateFormat="yyyy-MM-dd" Class="w-100" />
                             </div>
                         </div>
                         <br />
                         <div class="col-md-12">
-                            <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
-                            <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
+                            <RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                            <RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
                         </div>
                     </div>
                 </EditForm>
@@ -136,13 +138,13 @@ else
 
         if (SRDiscount.DiscountAmount <= 0)
         {
-            notificationComponent.Show("Empty Amount", "Discount Amount can not be 0.", NotificationSeverity.Warning);
+            notificationComponent.Show("টাকার পরিমাণ দিন", "ছাড়ের পরিমাণ ০ হতে পারবে না।", NotificationSeverity.Warning);
             return;
         }
 
         if (SRDiscount.CustomerId <= 0)
         {
-            notificationComponent.Show("Empty Person", "Person Must be select.", NotificationSeverity.Warning);
+            notificationComponent.Show("ব্যক্তি নির্বাচন করুন", "ব্যক্তি নির্বাচন করতে হবে।", NotificationSeverity.Warning);
             return;
         }
 
@@ -151,12 +153,12 @@ else
         if (SRDiscount.Id > 0)
         {
             m_SRDiscount.UpdateSRDiscount(SRDiscount);
-            notificationComponent.Show("Updated Summary", "SR Discount has been Updated successfully", NotificationSeverity.Warning);
+            notificationComponent.Show("আপডেটের ফলাফল", "SR ছাড় সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
         }
         else
         {
             m_SRDiscount.CreateSRDiscount(SRDiscount);
-            notificationComponent.Show("Added Summary", "SR Discount has been Added successfully", NotificationSeverity.Success);
+            notificationComponent.Show("যোগ করার ফলাফল", "SR ছাড় সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
         }
 
         LoadData();
@@ -188,12 +190,12 @@ else
     {
         var options = new ConfirmOptions()
         {
-            OkButtonText = "Yes, Delete",
-            CancelButtonText = "No, Keep",
+            OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+            CancelButtonText = "না, রাখুন",
             ShowClose = true,
         };
 
-        bool? confirmed = await DialogService.Confirm("Are you absolutely sure you want to delete this item?", "Delete Confirmation", options);
+        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
 
         if (confirmed == true)
         {
@@ -204,7 +206,7 @@ else
     async Task Delete(int id)
     {
         m_SRDiscount.DeleteSRDiscount(id);
-        notificationComponent.Show("Delete Summary", "SRDiscount has been Deleted successfully", NotificationSeverity.Error);
+        notificationComponent.Show("মুছে ফেলার ফলাফল", "SR ছাড় সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
 
         LoadData();
         StateHasChanged(); // If you are managing the data source manually

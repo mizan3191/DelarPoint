@@ -324,7 +324,7 @@ namespace DEALER.DataAccess
                 .Take(6)
                 .Select(r => new RecentReturnItem
                 {
-                    Type = "Sales return",
+                    Type = "বিক্রয় ফেরত",
                     Id = r.Id,
                     PartyName = r.Customer.Name,
                     Amount = r.TotalAmount,
@@ -339,7 +339,7 @@ namespace DEALER.DataAccess
                 .Take(6)
                 .Select(r => new RecentReturnItem
                 {
-                    Type = "Extra return",
+                    Type = "অতিরিক্ত ফেরত",
                     Id = r.Id,
                     PartyName = r.Customer.Name,
                     Amount = r.TotalAmount,
@@ -354,7 +354,7 @@ namespace DEALER.DataAccess
                 .Take(6)
                 .Select(r => new RecentReturnItem
                 {
-                    Type = "Damage return",
+                    Type = "ড্যামেজ ফেরত",
                     Id = r.Id,
                     PartyName = r.Customer.Name,
                     Amount = r.TotalAmount,
@@ -455,7 +455,7 @@ namespace DEALER.DataAccess
                     p.Id,
                     p.Name,
                     SizeName = p.ProductsSize != null ? p.ProductsSize.Name : string.Empty,
-                    CategoryName = p.ProductCategory != null ? p.ProductCategory.Name : "Uncategorized",
+                    CategoryName = p.ProductCategory != null ? p.ProductCategory.Name : "ক্যাটাগরি নেই",
                     SupplierName = p.Supplier != null ? p.Supplier.Name : string.Empty,
                     p.StockQty,
                     p.ReOrderLevel,
@@ -489,7 +489,7 @@ namespace DEALER.DataAccess
                 .ToList();
 
             summary.StockByCategory = products
-                .GroupBy(p => string.IsNullOrWhiteSpace(p.CategoryName) ? "Uncategorized" : p.CategoryName)
+                .GroupBy(p => string.IsNullOrWhiteSpace(p.CategoryName) ? "ক্যাটাগরি নেই" : p.CategoryName)
                 .Select(g => new CategoryStockItem
                 {
                     CategoryName = g.Key,
@@ -637,7 +637,7 @@ namespace DEALER.DataAccess
                 {
                     Year = month.Year,
                     Month = month.Month,
-                    Label = month.ToString("MMM", CultureInfo.InvariantCulture),
+                    Label = month.ToString("MMM", new CultureInfo("bn-BD")),
                     Sales = sales,
                     Expenses = expenses
                 });

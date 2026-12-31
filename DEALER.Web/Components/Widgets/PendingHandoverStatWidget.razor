@@ -1,12 +1,12 @@
 @if (Context?.Summary is not null)
 {
     var s = Context.Summary;
-    <StatCard Title="Pending Damage Handover"
+    <StatCard Title="অপেক্ষমাণ ড্যামেজ হস্তান্তর"
               Value="@WidgetFormat.Number(s.PendingHandoverCount)"
               Icon="fa-solid fa-people-carry-box"
               Color="#9333ea"
               Href="/DamageProductHandoverSummary"
-              Subtitle="@($"{WidgetFormat.Money(s.PendingHandoverValue, true)} not yet received")" />
+              Subtitle="@($"{WidgetFormat.Money(s.PendingHandoverValue, true)} এখনো গৃহীত হয়নি")" />
 }
 
 @code {

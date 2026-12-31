@@ -1,11 +1,13 @@
 ﻿@page "/ReOrders"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
+<PageTitle>রি-অর্ডার</PageTitle>
+
 <Message @ref="notificationComponent" />
-<h3>Re Order</h3>
+<h3>রি-অর্ডার</h3>
 
 @if (Products == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
@@ -21,28 +23,28 @@ else
                 </span>
 
                 <!-- Search Text Box -->
-                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="Search ..." @oninput="OnSearch"
+                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="খুঁজুন ..." @oninput="OnSearch"
                 Style="border: none; box-shadow: none; padding-left: 0.5rem;" />
             </div>
 
             <!-- Export Button -->
             <div class="d-flex align-items-center border rounded" style="width: fit-content;">
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem;" Wrap="FlexWrap.Wrap" Style="padding-left: 0.10rem;">
-                    <RadzenButton Text="Export To PDF" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
+                    <RadzenButton Text="PDF এক্সপোর্ট" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
                 </RadzenStack>
             </div>
         </div>
 
-        <RadzenDataGrid Data="@FilterProducts" TItem="ProductDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@FilterProducts" TItem="ProductDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="ProductDTO" Property="@nameof(ProductDTO.Id)" Title="Id" Width="100px" />
-                <RadzenDataGridColumn TItem="ProductDTO" Property="@nameof(ProductDTO.Name)" Title="Product Name" Width="100px" />
-                <RadzenDataGridColumn TItem="ProductDTO" Property="@nameof(ProductDTO.SupplierName)" Title="Company Name" Width="100px" />
-                <RadzenDataGridColumn TItem="ProductDTO" Property="@nameof(ProductDTO.ReOrderLevel)" Title="ReOrder Level" Width="100px" />
-                <RadzenDataGridColumn TItem="ProductDTO" Property="@nameof(ProductDTO.StockQty)" Title="Stock Qty" Width="100px" />
-                <RadzenDataGridColumn TItem="ProductDTO" Title="Actions" Width="100px">
+                <RadzenDataGridColumn TItem="ProductDTO" Property="@nameof(ProductDTO.Id)" Title="আইডি" Width="100px" />
+                <RadzenDataGridColumn TItem="ProductDTO" Property="@nameof(ProductDTO.Name)" Title="পণ্যের নাম" Width="100px" />
+                <RadzenDataGridColumn TItem="ProductDTO" Property="@nameof(ProductDTO.SupplierName)" Title="কোম্পানির নাম" Width="100px" />
+                <RadzenDataGridColumn TItem="ProductDTO" Property="@nameof(ProductDTO.ReOrderLevel)" Title="রি-অর্ডার লেভেল" Width="100px" />
+                <RadzenDataGridColumn TItem="ProductDTO" Property="@nameof(ProductDTO.StockQty)" Title="স্টকের পরিমাণ" Width="100px" />
+                <RadzenDataGridColumn TItem="ProductDTO" Title="কাজ" Width="100px">
                     <Template Context="product">
-                        <RadzenButton Text="Purchase" ButtonStyle="ButtonStyle.Primary" Click="() => ReOrder(product.SupplierId)" />
+                        <RadzenButton Text="ক্রয়" ButtonStyle="ButtonStyle.Primary" Click="() => ReOrder(product.SupplierId)" />
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>
@@ -125,7 +127,7 @@ else
                 page.MarginRight(40);   // Right margin
 
                 page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10));
+                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
                 page.Header().Element(ComposeHeader);
 
@@ -144,10 +146,10 @@ else
                         // Header
                         table.Header(header =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Product Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Company Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Re Order Level").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Current Stock Qty").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("পণ্যের নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("কোম্পানির নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("রি-অর্ডার লেভেল").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("বর্তমান স্টকের পরিমাণ").Bold();
                         });
 
                         // Data rows
@@ -192,7 +194,7 @@ else
             {
                 column.Item().AlignCenter().Text($"{company.CompanyName}").Bold().FontSize(16);
                 column.Item().AlignCenter().Text($"{company.Address}").FontSize(10);
-                column.Item().AlignCenter().Text($"Product Re Order List Report").Bold().FontSize(10);
+                column.Item().AlignCenter().Text($"পণ্যের রি-অর্ডার তালিকা রিপোর্ট").Bold().FontSize(10);
             });
         });
     }

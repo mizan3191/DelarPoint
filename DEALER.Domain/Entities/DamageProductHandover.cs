@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DEALER.Domain
 {
@@ -27,7 +27,7 @@ namespace DEALER.Domain
         public bool IsDeleted { get; set; }
 
         public DateTime Date { get; set; }
-        public string DateFormatted => Date.ToString("dd-MMM-yyyy (ddd)");
+        public string DateFormatted => Date.ToString("dd-MMM-yyyy (ddd)", new System.Globalization.CultureInfo("bn-BD"));
 
         public virtual ICollection<DamageProductHandoverDetails> DamageProductHandoverDetails { get; set; } = new List<DamageProductHandoverDetails>();
     }

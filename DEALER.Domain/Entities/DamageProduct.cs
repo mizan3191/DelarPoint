@@ -1,4 +1,4 @@
-﻿namespace DEALER.Domain
+namespace DEALER.Domain
 {
     public class DamageProduct
     {
@@ -17,7 +17,7 @@
         public int Quantity { get; set; }
         public bool IsReceived { get; set; }
         public DateTime Date { get; set; }
-        public string DateFormatted => Date.ToString("dd-MMM-yyyy (ddd)");
+        public string DateFormatted => Date.ToString("dd-MMM-yyyy (ddd)", new System.Globalization.CultureInfo("bn-BD"));
     }
 
     public class DamageProductSummaryDTO

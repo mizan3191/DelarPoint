@@ -1,4 +1,4 @@
-﻿namespace DEALER.DataAccess
+namespace DEALER.DataAccess
 {
     public class OrderPaymentHistoryManager : BaseDataManager, IOrderPaymentHistory
     {
@@ -222,7 +222,7 @@
                         CurrentBalance = existCurrentBalance + OrderPaymentHistory.AmountPaid,
                         Date = OrderPaymentHistory.Date,
                         OrderPaymentHistoryId = OrderPaymentHistory.Id,
-                        Resone = "DRS Payment",
+                        Resone = "DSR পেমেন্ট",
                     };
 
                     _dbContext.Add(transactionHistory);

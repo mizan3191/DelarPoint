@@ -1,4 +1,4 @@
-﻿namespace DEALER.DataAccess
+namespace DEALER.DataAccess
 {
     public class SRPaymentHistoryManager : BaseDataManager, ISRPaymentHistory
     {
@@ -110,7 +110,7 @@
                         CurrentBalance = existCurrentBalance + SRPaymentHistory.AmountPaid,
                         Date = SRPaymentHistory.PaymentDate,
                         SRPaymentHistoryId = SRPaymentHistory.Id,
-                        Resone = SRPaymentHistory.Customer?.Name != null ? $"SR {SRPaymentHistory.Customer.Name} Paid" : $"SR Payment",
+                        Resone = SRPaymentHistory.Customer?.Name != null ? $"SR {SRPaymentHistory.Customer.Name} পেমেন্ট" : "SR পেমেন্ট",
                     };
 
                     _dbContext.Add(transactionHistory);

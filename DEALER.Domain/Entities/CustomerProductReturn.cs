@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DEALER.Domain
 {
@@ -21,7 +21,7 @@ namespace DEALER.Domain
         public string PaymentMethod { get; set; }
         public double TotalAmount { get; set; }
         public DateTime Date { get; set; } = DateTime.Now;
-        public string DateFormatted => Date.ToString("dd-MMM-yyyy (ddd)");
+        public string DateFormatted => Date.ToString("dd-MMM-yyyy (ddd)", new System.Globalization.CultureInfo("bn-BD"));
         public bool IsDeleted { get; set; }
 
         public virtual ICollection<CustomerProductReturnDetails> CustomerProductReturnDetails { get; set; }

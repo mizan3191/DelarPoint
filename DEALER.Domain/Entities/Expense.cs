@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace DEALER.Domain
@@ -10,7 +10,7 @@ namespace DEALER.Domain
         [Required]
         [DataType(DataType.Date)]
         public DateTime ExpenseDate { get; set; } = DateTime.UtcNow;
-        public string DateFormatted => ExpenseDate.ToString("dd-MMM-yyyy (ddd)");
+        public string DateFormatted => ExpenseDate.ToString("dd-MMM-yyyy (ddd)", new System.Globalization.CultureInfo("bn-BD"));
 
         [Required]
         public int ExpenseTypeId { get; set; }

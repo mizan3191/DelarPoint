@@ -3,20 +3,22 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
 
+<PageTitle>ড্যামেজ পণ্য</PageTitle>
+
 <Message @ref="notificationComponent" />
 
-<h3>Damage Products </h3>
+<h3>ড্যামেজ পণ্য </h3>
 
 @if (DamageProductList == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
     <div class="card-body p-0">
         <div class="d-flex align-items-center mb-3" style="width: 100%;">
             <!-- Add New Button -->
-            <RadzenButton Click="@AddNew" Text="Add New" ButtonStyle="ButtonStyle.Success" class="me-3" />
+            <RadzenButton Click="@AddNew" Text="নতুন যোগ করুন" ButtonStyle="ButtonStyle.Success" class="me-3" />
 
             <!-- Search Box -->
             <div class="d-flex align-items-center border rounded me-3" style="width: fit-content;">
@@ -26,14 +28,14 @@ else
                 </span>
 
                 <!-- Search Text Box -->
-                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="Search..." @oninput="OnSearch"
+                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="খুঁজুন..." @oninput="OnSearch"
                                Style="border: none; box-shadow: none; padding-left: 0.5rem;" />
             </div>
 
             <!-- Export Button -->
             <div class="d-flex align-items-center border rounded me-3" style="width: fit-content;">
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem;" Wrap="FlexWrap.Wrap" Style="padding-left: 0.10rem;">
-                    <RadzenButton Text="Export To PDF" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
+                    <RadzenButton Text="PDF এক্সপোর্ট" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
                 </RadzenStack>
             </div>
 
@@ -43,48 +45,48 @@ else
             <!-- Date Filter - Now aligned to the right with consistent widths -->
             <div class="d-flex align-items-center">
                 <div class="d-flex align-items-center me-3">
-                    <RadzenDatePicker @bind-Value="fromDate" DateFormat="yyyy-MM-dd" Placeholder="Select Start Date"
+                    <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="fromDate" DateFormat="yyyy-MM-dd" Placeholder="শুরুর তারিখ নির্বাচন করুন"
                                       Style="width: 180px;" />
                 </div>
                 <div class="d-flex align-items-center">
-                    <RadzenDatePicker @bind-Value="toDate" DateFormat="yyyy-MM-dd" Placeholder="Select End Date"
+                    <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="toDate" DateFormat="yyyy-MM-dd" Placeholder="শেষ তারিখ নির্বাচন করুন"
                                       Style="width: 180px;" />
                 </div>
             </div>
         </div>
 
-        <RadzenDataGrid Data="@FilterDamageProductList" TItem="DamageProduct" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@FilterDamageProductList" TItem="DamageProduct" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="DamageProduct" Title="Company Name" Width="150px">
+                <RadzenDataGridColumn TItem="DamageProduct" Title="কোম্পানির নাম" Width="150px">
                     <Template Context="item">
                         <div>@item.Product.Supplier.Name</div>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DamageProduct" Title="Product Name" Width="150px">
+                <RadzenDataGridColumn TItem="DamageProduct" Title="পণ্যের নাম" Width="150px">
                     <Template Context="item">
                         <div>@item.Product.DisplayNameSize</div>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DamageProduct" Title="Unit Price" Width="100px" TextAlign="TextAlign.Right">
+                <RadzenDataGridColumn TItem="DamageProduct" Title="একক দাম" Width="100px" TextAlign="TextAlign.Right">
                     <Template Context="item">
                         <div>@item.UnitPrice.ToString("N2")</div>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DamageProduct" Property="@nameof(DamageProduct.Quantity)" Title="Quantity" Width="100px" />
-                <RadzenDataGridColumn TItem="DamageProduct" Property="@nameof(DamageProduct.DateFormatted)" Title="Date" Width="150px" />
-                <RadzenDataGridColumn TItem="DamageProduct" Title="Issue By" Width="150px">
+                <RadzenDataGridColumn TItem="DamageProduct" Property="@nameof(DamageProduct.Quantity)" Title="পরিমাণ" Width="100px" />
+                <RadzenDataGridColumn TItem="DamageProduct" Property="@nameof(DamageProduct.DateFormatted)" Title="তারিখ" Width="150px" />
+                <RadzenDataGridColumn TItem="DamageProduct" Title="ইস্যু করেছেন" Width="150px">
                     <Template Context="item">
                         <div>@item.Customer.Name</div>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DamageProduct" Title="Actions" Width="100px">
+                <RadzenDataGridColumn TItem="DamageProduct" Title="কাজ" Width="100px">
                     <Template Context="context">
                         <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Small"
-                                      Click="() => Edit(context.Id)" style="margin-right: 5px;" title="Edit" />
+                                      Click="() => Edit(context.Id)" style="margin-right: 5px;" title="সম্পাদনা" />
                         @* <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small"
                                       Click="() => ConfirmReceived(context.Id)" title="Received Product" /> *@
                         <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
-                                      Click="() => ConfirmDelete(context.Id)" title="Delete" />
+                                      Click="() => ConfirmDelete(context.Id)" title="মুছে ফেলুন" />
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>
@@ -98,23 +100,23 @@ else
         <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
             <div class="modal-content card dataFormPop">
                 <div class="modal-header">
-                    <h3>@(DamageProduct.Id > 0 ? "Edit Damage Product" : "Add Damage Product")</h3>
+                    <h3>@(DamageProduct.Id > 0 ? "ড্যামেজ পণ্য সম্পাদনা" : "ড্যামেজ পণ্য যোগ করুন")</h3>
                 </div>
 
                 <EditForm Model="@DamageProduct" OnValidSubmit="HandleSubmit">
                     <div class="card dataForm ">
                         <div class="row m-3">
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Date</label>
-                                <RadzenDatePicker @bind-Value="DamageProduct.Date" DateFormat="yyyy-MM-dd" Class="w-100" />
+                                <label class="Asterisk form-label">তারিখ</label>
+                                <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="DamageProduct.Date" DateFormat="yyyy-MM-dd" Class="w-100" />
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Product Name</label>
+                                <label class="Asterisk form-label">পণ্যের নাম</label>
                                 <RadzenDropDown @bind-Value="DamageProduct.ProductId"
                                                 Data="@ProductList"
                                                 TextProperty="Name"
                                                 ValueProperty="Id"
-                                                Placeholder="Search Product Name"
+                                                Placeholder="পণ্যের নাম খুঁজুন"
                                                 Class="w-100"
                                                 AllowClear="true"
                                                 AllowFiltering="true"
@@ -122,22 +124,22 @@ else
                             </div>
 
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Unit Price</label>
+                                <label class="Asterisk form-label">একক দাম</label>
                                 <InputNumber @bind-Value="DamageProduct.UnitPrice" class="form-control"></InputNumber>
                             </div>
                         </div>
                         <div class="row m-3">
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Quantity</label>
+                                <label class="Asterisk form-label">পরিমাণ</label>
                                 <InputNumber @bind-Value="DamageProduct.Quantity" class="form-control"></InputNumber>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Issued BY</label>
+                                <label class="Asterisk form-label">ইস্যু করেছেন</label>
                                 <RadzenDropDown @bind-Value="DamageProduct.CustomerId"
                                                 Data="@CustomerList"
                                                 TextProperty="Name"
                                                 ValueProperty="Id"
-                                                Placeholder="Search Name"
+                                                Placeholder="নাম খুঁজুন"
                                                 Class="w-100"
                                                 AllowClear="true"
                                                 AllowFiltering="true"
@@ -147,8 +149,8 @@ else
 
                         <br />
                         <div class="col-md-12">
-                            <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
-                            <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
+                            <RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                            <RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
                         </div>
                     </div>
                 </EditForm>
@@ -203,19 +205,19 @@ else
     {
         if (DamageProduct.ProductId <= 0)
         {
-            notificationComponent.Show("Validation Summary", "Please select a product.", NotificationSeverity.Warning);
+            notificationComponent.Show("যাচাইকরণ", "একটি পণ্য নির্বাচন করুন।", NotificationSeverity.Warning);
             return;
         }
 
         if (DamageProduct.CustomerId <= 0)
         {
-            notificationComponent.Show("Validation Summary", "Please select a issued by name.", NotificationSeverity.Warning);
+            notificationComponent.Show("যাচাইকরণ", "ইস্যুকারীর নাম নির্বাচন করুন।", NotificationSeverity.Warning);
             return;
         }
 
         if (DamageProduct.Quantity <= 0)
         {
-            notificationComponent.Show("Validation Summary", "Please enter a valid quantity greater than zero.", NotificationSeverity.Warning);
+            notificationComponent.Show("যাচাইকরণ", "শূন্যের বেশি সঠিক পরিমাণ লিখুন।", NotificationSeverity.Warning);
             return;
         }
 
@@ -225,12 +227,12 @@ else
         if (DamageProduct.Id > 0)
         {
             m_DamageProduct.UpdateDamageProduct(DamageProduct);
-            notificationComponent.Show("Updated Summary", "Damage Product has been Updated successfully", NotificationSeverity.Warning);
+            notificationComponent.Show("আপডেটের ফলাফল", "ড্যামেজ পণ্য সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
         }
         else
         {
             m_DamageProduct.CreateDamageProduct(DamageProduct);
-            notificationComponent.Show("Added Summary", "Damage Product has been Added successfully", NotificationSeverity.Success);
+            notificationComponent.Show("যোগ করার ফলাফল", "ড্যামেজ পণ্য সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
         }
 
         await LoadData();
@@ -260,12 +262,12 @@ else
     {
         var options = new ConfirmOptions()
             {
-                OkButtonText = "Yes, Received",
-                CancelButtonText = "No, Keep",
+                OkButtonText = "হ্যাঁ, গ্রহণ করুন",
+                CancelButtonText = "না, রাখুন",
                 ShowClose = true,
             };
 
-        bool? confirmed = await DialogService.Confirm("Are you absolutely sure you received this item?", "Received Confirmation", options);
+        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি গ্রহণ করেছেন?", "গ্রহণের নিশ্চিতকরণ", options);
 
         if (confirmed == true)
         {
@@ -277,7 +279,7 @@ else
     async Task Received(int id)
     {
         m_DamageProduct.ReceivedDamageProduct(id);
-        notificationComponent.Show("Received Summary", "Damage Product has been Received successfully", NotificationSeverity.Success);
+        notificationComponent.Show("গ্রহণের ফলাফল", "ড্যামেজ পণ্য সফলভাবে গ্রহণ করা হয়েছে", NotificationSeverity.Success);
 
         await LoadData();
         StateHasChanged();
@@ -287,12 +289,12 @@ else
     {
         var options = new ConfirmOptions()
             {
-                OkButtonText = "Yes, Delete",
-                CancelButtonText = "No, Keep",
+                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                CancelButtonText = "না, রাখুন",
                 ShowClose = true,
             };
 
-        bool? confirmed = await DialogService.Confirm("Are you absolutely sure you Delete this item?", "Delete Confirmation", options);
+        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
 
         if (confirmed == true)
         {
@@ -303,7 +305,7 @@ else
     async Task Delete(int id)
     {
         m_DamageProduct.DeleteDamageProduct(id);
-        notificationComponent.Show("Deleted Summary", "Damage Product has been Deleted successfully", NotificationSeverity.Success);
+        notificationComponent.Show("মুছে ফেলার ফলাফল", "ড্যামেজ পণ্য সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Success);
 
         await LoadData();
         StateHasChanged();
@@ -426,7 +428,7 @@ else
                 page.MarginRight(40);   // Right margin
 
                 page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10));
+                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
                 page.Header().Element(ComposeHeader);
 
@@ -447,12 +449,12 @@ else
                         // Header
                         table.Header(header =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Company Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Product Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Unit Price").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Quantity").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Issued By").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Date Time").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("কোম্পানির নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("পণ্যের নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("একক দাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("পরিমাণ").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("ইস্যু করেছেন").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ ও সময়").Bold();
                         });
 
                         // Data rows
@@ -468,7 +470,7 @@ else
 
 
                         // Total Row
-                        table.Cell().ColumnSpan(2).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("Total").Bold();
+                        table.Cell().ColumnSpan(2).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
                         table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDamageProductList.Sum(x => x.UnitPrice * x.Quantity):N2}").Bold();
                         table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold(); // Empty cell for Date column
                     });
@@ -505,7 +507,7 @@ else
             {
                 column.Item().AlignCenter().Text($"{company.CompanyName}").Bold().FontSize(16);
                 column.Item().AlignCenter().Text($"{company.Address}").FontSize(10);
-                column.Item().AlignCenter().Text($"Damage Product List Report").Bold().FontSize(10);
+                column.Item().AlignCenter().Text($"ড্যামেজ পণ্য তালিকা রিপোর্ট").Bold().FontSize(10);
             });
         });
     }

@@ -1,10 +1,10 @@
 @if (Context?.Summary is not null)
 {
     var items = Context.Summary.RecentCollections ?? new List<RecentCollectionItem>();
-    <WidgetShell Title="Recent Collections" Icon="fa-solid fa-hand-holding-dollar" Href="/CustomerDuesHistory">
+    <WidgetShell Title="সাম্প্রতিক আদায়" Icon="fa-solid fa-hand-holding-dollar" Href="/CustomerDuesHistory">
         @if (items.Count == 0)
         {
-            <div class="dp-empty">No collections recorded.</div>
+            <div class="dp-empty">কোনো আদায়ের রেকর্ড নেই।</div>
         }
         else
         {

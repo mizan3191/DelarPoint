@@ -1,10 +1,10 @@
 @if (Context?.Summary is not null)
 {
     var items = Context.Summary.TopCustomerDues ?? new List<PartyDueItem>();
-    <WidgetShell Title="Top DSR Dues" Icon="fa-solid fa-user-clock" Href="/CustomerDuesHistory">
+    <WidgetShell Title="সর্বোচ্চ DSR বাকি" Icon="fa-solid fa-user-clock" Href="/CustomerDuesHistory">
         @if (items.Count == 0)
         {
-            <div class="dp-empty">No DSR / staff dues. All clear.</div>
+            <div class="dp-empty">DSR / স্টাফের কোনো বাকি নেই। সব পরিষ্কার।</div>
         }
         else
         {

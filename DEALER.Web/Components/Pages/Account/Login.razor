@@ -7,21 +7,23 @@
 @using Microsoft.AspNetCore.Authentication.Cookies
 @inject NavigationManager navigationManager
 
+<PageTitle>লগইন</PageTitle>
+
 <div class="row">
     <div class="col-lg-4 offset-lg-4 pt-4 pb-4 border">
         <EditForm Model="@Model" OnValidSubmit="Authenticate" FormName="LoginForm">
             <DataAnnotationsValidator />
             <div class="mb-3 text-center flex-column">
                 <img src="/Unify_Logo.png" style="max-height:5rem;" />
-                <h3>LOGIN</h3>
+                <h3>লগইন</h3>
             </div>
             <div class="mb-3">
-                <label>User Name</label>
+                <label>ইউজার নাম</label>
                 <InputText @bind-Value="Model.UserName" class="form-control" placeholder="Username" />
                 <ValidationMessage For="@(() => Model.UserName)" />
             </div>
             <div class="mb-3">
-                <label>Password</label>
+                <label>পাসওয়ার্ড</label>
                 <InputText @bind-Value="Model.Password" placeholder="Password" type="password" class="form-control" />
                 <ValidationMessage For="@(() => Model.Password)" />
             </div>
@@ -29,7 +31,7 @@
                 <span class="text-danger">@errorMessage</span>
             </div>
             <div class="mb-3 d-grid gap-2">
-                <button type="submit" class="btn btn-primary">Login</button>
+                <button type="submit" class="btn btn-primary">লগইন</button>
             </div>
         </EditForm>
     </div>
@@ -54,7 +56,7 @@
        var   userAccount = m_Account.GetLoginUser(Model);
         if (userAccount == null)
         {
-            errorMessage = "Invalid User Name or Password";
+            errorMessage = "ইউজার নাম বা পাসওয়ার্ড সঠিক নয়";
             return;
         }
 

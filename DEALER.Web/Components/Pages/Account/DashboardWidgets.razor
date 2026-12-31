@@ -7,17 +7,17 @@
 @inject IWidgetManager m_Widgets
 @inject AuthenticationStateProvider AuthStateProvider
 
-<PageTitle>Dashboard Widgets</PageTitle>
+<PageTitle>ড্যাশবোর্ড উইজেট</PageTitle>
 
 <div class="dp-admin">
     <div class="dp-dash-head">
         <div>
-            <h3 class="dp-dash-title"><i class="fa-solid fa-table-columns me-2"></i>Dashboard Widgets</h3>
-            <div class="dp-dash-sub">Assign widgets per user, choose their type and control the display order.</div>
+            <h3 class="dp-dash-title"><i class="fa-solid fa-table-columns me-2"></i>ড্যাশবোর্ড উইজেট</h3>
+            <div class="dp-dash-sub">প্রতিটি ইউজারের জন্য উইজেট নির্ধারণ করুন, ধরন নির্বাচন করুন এবং দেখানোর ক্রম নিয়ন্ত্রণ করুন।</div>
         </div>
         <div class="dp-dash-actions">
             <a href="/" class="btn btn-sm btn-outline-secondary">
-                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+                <i class="fa-solid fa-arrow-left"></i> ড্যাশবোর্ডে ফিরে যান
             </a>
         </div>
     </div>
@@ -32,7 +32,7 @@
     <div class="dp-admin-card">
         <div class="row g-3 align-items-end">
             <div class="col-md-5">
-                <label class="form-label fw-semibold mb-1">Select User</label>
+                <label class="form-label fw-semibold mb-1">ইউজার নির্বাচন করুন</label>
                 <select class="form-select" @bind="selectedUserId" @bind:after="OnUserChangedAsync">
                     @foreach (var u in Users)
                     {
@@ -49,9 +49,9 @@
                             <div class="dp-selected-name">@SelectedUser.Name</div>
                             <div class="dp-selected-meta">
                                 <span class="dp-role-pill">@SelectedUser.Role</span>
-                                <span>@assignedWidgets.Count assigned</span>
+                                <span>@assignedWidgets.Count টি নির্ধারিত</span>
                                 <span class="dp-muted">·</span>
-                                <span>@availableWidgets.Count available</span>
+                                <span>@availableWidgets.Count টি উপলব্ধ</span>
                             </div>
                         </div>
                     </div>
@@ -64,7 +64,7 @@
     {
         <div class="dp-loading">
             <span class="spinner-border spinner-border-sm text-primary"></span>
-            <span>Loading widgets...</span>
+            <span>উইজেট লোড হচ্ছে...</span>
         </div>
     }
     else if (SelectedUser is not null)
@@ -73,16 +73,16 @@
             <div class="col-lg-7">
                 <div class="dp-admin-panel">
                     <div class="dp-admin-panel-head">
-                        <h5><i class="fa-solid fa-table-columns"></i> Assigned Widgets <span class="dp-count">@assignedWidgets.Count</span></h5>
+                        <h5><i class="fa-solid fa-table-columns"></i> নির্ধারিত উইজেট <span class="dp-count">@assignedWidgets.Count</span></h5>
                         <button type="button" class="btn btn-sm btn-outline-warning" @onclick="ResetToRoleDefaultsAsync" disabled="@Busy">
-                            <i class="fa-solid fa-rotate-left"></i> Reset to Role Defaults
+                            <i class="fa-solid fa-rotate-left"></i> রোলের ডিফল্টে রিসেট
                         </button>
                     </div>
 
                     @if (assignedWidgets.Count == 0)
                     {
                         <div class="dp-empty">
-                            No widgets assigned to this user yet. Add widgets from the right panel.
+                            এই ইউজারের জন্য এখনো কোনো উইজেট নির্ধারণ করা হয়নি। ডান পাশের প্যানেল থেকে উইজেট যোগ করুন।
                         </div>
                     }
                     else
@@ -99,15 +99,15 @@
                                     </div>
                                     <span class="dp-type-badge" style="@TypeBadgeStyle(w.WidgetType)">@w.WidgetType.GetDisplayName()</span>
                                     <div class="dp-assign-actions">
-                                        <button type="button" class="btn btn-sm btn-light" title="Move up"
+                                        <button type="button" class="btn btn-sm btn-light" title="উপরে নিন"
                                                 @onclick='() => MoveAsync(w, "up")' disabled="@(Busy || i == 0)">
                                             <i class="fa-solid fa-arrow-up"></i>
                                         </button>
-                                        <button type="button" class="btn btn-sm btn-light" title="Move down"
+                                        <button type="button" class="btn btn-sm btn-light" title="নিচে নিন"
                                                 @onclick='() => MoveAsync(w, "down")' disabled="@(Busy || i == assignedWidgets.Count - 1)">
                                             <i class="fa-solid fa-arrow-down"></i>
                                         </button>
-                                        <button type="button" class="btn btn-sm btn-outline-danger" title="Remove"
+                                        <button type="button" class="btn btn-sm btn-outline-danger" title="সরান"
                                                 @onclick="() => RemoveAsync(w)" disabled="@Busy">
                                             <i class="fa-solid fa-trash"></i>
                                         </button>
@@ -122,9 +122,9 @@
             <div class="col-lg-5">
                 <div class="dp-admin-panel">
                     <div class="dp-admin-panel-head">
-                        <h5><i class="fa-solid fa-circle-plus"></i> Add Widget <span class="dp-count">@availableWidgets.Count</span></h5>
+                        <h5><i class="fa-solid fa-circle-plus"></i> উইজেট যোগ করুন <span class="dp-count">@availableWidgets.Count</span></h5>
                         <select class="form-select form-select-sm dp-group-filter" @bind="groupFilter">
-                            <option value="All">All groups</option>
+                            <option value="All">সব গ্রুপ</option>
                             @foreach (var g in AllGroups)
                             {
                                 <option value="@g">@g</option>
@@ -140,7 +140,7 @@
 
                     @if (visibleWidgets.Count == 0)
                     {
-                        <div class="dp-empty">All widgets are assigned, or none match the selected group.</div>
+                        <div class="dp-empty">সব উইজেট ইতিমধ্যে যোগ করা আছে, অথবা নির্বাচিত গ্রুপে কোনোটি নেই।</div>
                     }
                     else
                     {
@@ -153,7 +153,7 @@
                                     <div class="dp-pick-row">
                                         <div class="dp-pick-info">
                                             <div class="dp-pick-name">@component.GetDisplayName()</div>
-                                            <div class="dp-pick-meta">For: @component.GetRoles()</div>
+                                            <div class="dp-pick-meta">রোল: @component.GetRoles()</div>
                                         </div>
                                         <select class="form-select form-select-sm dp-type-select"
                                                 value="@((int)GetDraftType(component))"
@@ -163,7 +163,7 @@
                                                 <option value="@((int)type)">@type.GetDisplayName()</option>
                                             }
                                         </select>
-                                        <button type="button" class="btn btn-sm btn-primary" title="Add widget"
+                                        <button type="button" class="btn btn-sm btn-primary" title="উইজেট যোগ করুন"
                                                 @onclick="() => AddAsync(component)" disabled="@Busy">
                                             <i class="fa-solid fa-plus"></i>
                                         </button>
@@ -178,7 +178,7 @@
     }
     else
     {
-        <div class="dp-empty-panel mt-3">No user accounts found.</div>
+        <div class="dp-empty-panel mt-3">কোনো ইউজার অ্যাকাউন্ট পাওয়া যায়নি।</div>
     }
 </div>
 
@@ -223,7 +223,7 @@
         }
         catch (Exception ex)
         {
-            SetStatus("Widgets could not be loaded. " + ex.Message, true);
+            SetStatus("উইজেট লোড করা যায়নি। " + ex.Message, true);
         }
         finally
         {
@@ -242,7 +242,7 @@
         }
         catch (Exception ex)
         {
-            SetStatus("Widgets could not be loaded. " + ex.Message, true);
+            SetStatus("উইজেট লোড করা যায়নি। " + ex.Message, true);
         }
         finally
         {
@@ -296,12 +296,12 @@
             else
             {
                 await LoadSelectedUserAsync();
-                SetStatus($"'{component.GetDisplayName()}' added.", false);
+                SetStatus($"'{component.GetDisplayName()}' যোগ হয়েছে।", false);
             }
         }
         catch (Exception ex)
         {
-            SetStatus("Widget could not be added. " + ex.Message, true);
+            SetStatus("উইজেট যোগ করা যায়নি। " + ex.Message, true);
         }
         finally
         {
@@ -323,16 +323,16 @@
             if (removed)
             {
                 await LoadSelectedUserAsync();
-                SetStatus($"'{widget.WidgetComponentId.GetDisplayName()}' removed.", false);
+                SetStatus($"'{widget.WidgetComponentId.GetDisplayName()}' সরানো হয়েছে।", false);
             }
             else
             {
-                SetStatus("Widget was not found.", true);
+                SetStatus("উইজেট পাওয়া যায়নি।", true);
             }
         }
         catch (Exception ex)
         {
-            SetStatus("Widget could not be removed. " + ex.Message, true);
+            SetStatus("উইজেট সরানো যায়নি। " + ex.Message, true);
         }
         finally
         {
@@ -356,7 +356,7 @@
         }
         catch (Exception ex)
         {
-            SetStatus("Order could not be changed. " + ex.Message, true);
+            SetStatus("অর্ডার পরিবর্তন করা যায়নি। " + ex.Message, true);
         }
         finally
         {
@@ -376,11 +376,11 @@
         {
             await m_Widgets.ResetUserWidgetsAsync(selectedUserId, SelectedUser.Role.ToString());
             await LoadSelectedUserAsync();
-            SetStatus($"Widgets reset to the default set for role '{SelectedUser.Role}'.", false);
+            SetStatus($"'{SelectedUser.Role}' রোলের ডিফল্ট সেটে উইজেট রিসেট হয়েছে।", false);
         }
         catch (Exception ex)
         {
-            SetStatus("Widgets could not be reset. " + ex.Message, true);
+            SetStatus("উইজেট রিসেট করা যায়নি। " + ex.Message, true);
         }
         finally
         {

@@ -69,7 +69,7 @@ namespace DEALER.DataAccess
         {
             if (widget == null)
             {
-                return (null, "Widget data is missing.");
+                return (null, "উইজেটের তথ্য অনুপস্থিত।");
             }
 
             if (widget.UserId <= 0)
@@ -79,22 +79,22 @@ namespace DEALER.DataAccess
 
             if (!Enum.IsDefined(typeof(WidgetComponents), widget.WidgetComponentId))
             {
-                return (null, "The selected widget is not valid.");
+                return (null, "নির্বাচিত উইজেটটি সঠিক নয়।");
             }
 
             if (!Enum.IsDefined(typeof(WidgetType), widget.WidgetType))
             {
-                return (null, "The selected widget type is not valid.");
+                return (null, "নির্বাচিত উইজেটের ধরনটি সঠিক নয়।");
             }
 
             if (!await _db.Users.AnyAsync(u => u.Id == widget.UserId))
             {
-                return (null, "Selected user was not found.");
+                return (null, "নির্বাচিত ইউজার পাওয়া যায়নি।");
             }
 
             if (await IsAssignedAsync(widget.UserId, widget.WidgetComponentId))
             {
-                return (null, "Widget is already assigned to this user.");
+                return (null, "উইজেটটি এই ইউজারের জন্য ইতিমধ্যে যোগ করা আছে।");
             }
 
             int maxOrder = await _db.Widgets
@@ -114,7 +114,7 @@ namespace DEALER.DataAccess
             {
                 Debug.WriteLine(ex);
                 _db.Entry(widget).State = EntityState.Detached;
-                return (null, "Widget could not be assigned. It may already exist for this user.");
+                return (null, "উইজেট যোগ করা যায়নি। এটি এই ইউজারের জন্য ইতিমধ্যে থাকতে পারে।");
             }
         }
 

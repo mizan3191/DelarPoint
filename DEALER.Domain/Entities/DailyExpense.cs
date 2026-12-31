@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace DEALER.Domain
 {
@@ -19,7 +19,7 @@ namespace DEALER.Domain
         public string Description { get; set; }
         public double Amount { get; set; }
         public DateTime Date { get; set; } = DateTime.UtcNow;
-        public string DateFormatted => Date.ToString("dd-MMM-yyyy (ddd)");
+        public string DateFormatted => Date.ToString("dd-MMM-yyyy (ddd)", new System.Globalization.CultureInfo("bn-BD"));
         public bool IsDeleted { get; set; } = false;
     }
 }

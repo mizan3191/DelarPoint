@@ -4,6 +4,8 @@
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
+<PageTitle>ক্রয় এন্ট্রি</PageTitle>
+
 <Message @ref="notificationComponent" />
 
 <style>
@@ -90,7 +92,7 @@
         }
 </style>
 
-<h3>Purchase Entry</h3>
+<h3>ক্রয় এন্ট্রি</h3>
 <div class="row">
 
     <div class="col-md-3">
@@ -99,7 +101,7 @@
                         Data="@SupplierList"
                         TextProperty="Name"
                         ValueProperty="Id"
-                        Placeholder="Search Company"
+                        Placeholder="কোম্পানি খুঁজুন"
                         AllowClear="true"
                         Disabled="@IsLock"
                         AllowFiltering="true"
@@ -114,7 +116,7 @@
                         Data="@CategoryList"
                         TextProperty="Name"
                         ValueProperty="Id"
-                        Placeholder="Select Category"
+                        Placeholder="ক্যাটাগরি নির্বাচন করুন"
                         AllowClear="true"
                         AllowFiltering="true"
                         FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
@@ -130,7 +132,7 @@
                         Data="@FilteredProduct"
                         TextProperty="DisplayNameSize"
                         ValueProperty="Id"
-                        Placeholder="Search Products"
+                        Placeholder="পণ্য খুঁজুন"
                         FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
                         AllowFiltering="true"
                         AllowClear="true"
@@ -142,7 +144,7 @@
 
     <div class="col-md-3 mb-3">
         <RadzenButton Disabled="@(SelectedProductIds == null || !SelectedProductIds.Any())"
-                      Text="Add"
+                      Text="যোগ করুন"
                       Style="width:25%"
                       ButtonStyle="ButtonStyle.Secondary"
                       Click="AddProducts" />
@@ -154,7 +156,7 @@
     <table class="table">
         <thead>
             <tr>
-                <th>Product</th>
+                <th>পণ্য</th>
                 <th>C/B</th>
                 <th>P/D</th>
                 <th>P/Q</th>
@@ -162,8 +164,8 @@
                 <th>U/P</th>
                 @* <th>Dis%</th>
                 <th>D/A</th> *@
-                <th>Free</th>
-                <th class="text-end">Price</th>
+                <th>ফ্রি</th>
+                <th class="text-end">দাম</th>
                 <th></th>
             </tr>
         </thead>
@@ -177,7 +179,7 @@
                                         Data="@AllProducts"
                                         TextProperty="Name"
                                         ValueProperty="Id"
-                                        Placeholder="Select a product"
+                                        Placeholder="একটি পণ্য নির্বাচন করুন"
                                         FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
                                         AllowFiltering="false"
                                         Change="@(value => OnProductChanged(PurchaseDetail, value))">
@@ -208,7 +210,7 @@
                     @* <td>@PurchaseDetail.DiscountAmount.ToString("N2")</td> *@
                     <td>@PurchaseDetail.FreeQuantity</td>
                     <td class="text-end">@PurchaseDetail.Price.ToString("N2")</td>
-                    <td><RadzenButton Icon="delete" title="Delete" ButtonStyle="ButtonStyle.Danger" Click="() => RemoveProduct(PurchaseDetail)" /></td>
+                    <td><RadzenButton Icon="delete" title="মুছে ফেলুন" ButtonStyle="ButtonStyle.Danger" Click="() => RemoveProduct(PurchaseDetail)" /></td>
                 </tr>
                 <tr>
                     <td colspan="11">
@@ -216,9 +218,9 @@
                             <div class="col-md-12">
                                 @if (PurchaseDetail.FreeProductOffer != null && PurchaseDetail.FreeProductOffer.BuyQuantity > 0)
                                 {
-                                    <strong>Gift Item:</strong> @PurchaseDetail.FreeProductOffer.ProductName
-                                    <strong> Buy Quantity: </strong> @PurchaseDetail.FreeProductOffer.BuyQuantity
-                                    <strong> Free Quantity:</strong> @PurchaseDetail.FreeProductOffer.FreeQuantity
+                                    <strong>গিফট আইটেম:</strong> @PurchaseDetail.FreeProductOffer.ProductName
+                                    <strong> কেনা পরিমাণ: </strong> @PurchaseDetail.FreeProductOffer.BuyQuantity
+                                    <strong> ফ্রি পরিমাণ:</strong> @PurchaseDetail.FreeProductOffer.FreeQuantity
                                 }
                             </div>
                         </div>
@@ -229,7 +231,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="7" class="text-end"><strong>Total:</strong></td>
+                <td colspan="7" class="text-end"><strong>মোট:</strong></td>
                 @* <td colspan="1" class="text-end"><strong>@PurchaseDetails.Sum(od => od.DiscountAmount).ToString("N2")</strong></td> *@
                 <td colspan="2" class="text-end"><strong>@PurchaseDetails.Sum(od => od.Price).ToString("N2")</strong></td>
             </tr>
@@ -258,12 +260,12 @@
 
         </div> *@
         <div class="col-md-4 mb-3">
-            <label for="shippingMethod" class="form-label">Shipping Method</label>
+            <label for="shippingMethod" class="form-label">শিপিং মাধ্যম</label>
             <RadzenDropDown @bind-Value="Purchase.ShippingMethodId"
                             Data="@ShippingMethodList"
                             TextProperty="Name"
                             ValueProperty="Id"
-                            Placeholder="Select Shipping Method"
+                            Placeholder="শিপিং মাধ্যম নির্বাচন করুন"
                             Class="w-100"
                             AllowFiltering="true"
                             AllowClear="true"
@@ -271,8 +273,8 @@
                             FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" />
         </div>
         <div class="col-md-4 mb-3">
-            <label class="form-label">Date</label>
-            <RadzenDatePicker @bind-Value="Purchase.Date" DateFormat="yyyy-MM-dd" Class="w-100" />
+            <label class="form-label">তারিখ</label>
+            <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="Purchase.Date" DateFormat="yyyy-MM-dd" Class="w-100" />
         </div>
     </div>
 
@@ -303,29 +305,29 @@
         } *@
 
         <div class="col-md-4 mb-3">
-            <label class="form-label">Adjustment</label>
+            <label class="form-label">সমন্বয়</label>
             <input type="number" class="form-control" @bind="Purchase.Adjustment" @onblur="(e) => OnTotalPayChanged()" />
         </div>
 
         <div class="col-md-4 mb-3">
-            <label for="discount" class="form-label">Discount</label>
+            <label for="discount" class="form-label">ছাড়</label>
             <input id="discount" type="number" class="form-control" @bind="Purchase.Discount" @onblur="(e) => OnTotalPayChanged()" />
         </div>
     </div>
     <div class="row m-3 ">
         <div class="col-md-8 mb-3">
-            <label>Comments</label>
+            <label>মন্তব্য</label>
             <textarea @bind="Purchase.Comments" class="form-control"></textarea>
         </div>
     </div>
 
     <div class="row m-3 ">
         <div class="col-md-4 mb-3">
-            <label for="deliveryCharge" class="form-label">Delivery Charge</label>
+            <label for="deliveryCharge" class="form-label">ডেলিভারি চার্জ</label>
             <input id="deliveryCharge" type="number" class="form-control" @bind="Purchase.DeliveryCharge" @onblur="(e) => OnDeliveryChargeChanged()" />
         </div>
         <div class="col-md-4 mb-3">
-            <label for="totalPay" class="form-label">Total Pay</label>
+            <label for="totalPay" class="form-label">মোট পরিশোধ</label>
             <input id="totalPay" type="number" class="form-control" @bind="Purchase.TotalPay" @onblur="(e) => OnTotalPayChanged()" />
         </div>
     </div>
@@ -334,11 +336,11 @@
     <div class="row m-3 ">
         <div class="row">
             <div class="col-md-4 mb-3">
-                <label for="totalAmount" class="form-label">Total Amount</label>
+                <label for="totalAmount" class="form-label">মোট টাকা</label>
                 <input id="totalAmount" type="number" class="form-control" @bind="Purchase.TotalAmount" readonly />
             </div>
             <div class="col-md-4 mb-3">
-                <label for="totalDue" class="form-label">Total Due</label>
+                <label for="totalDue" class="form-label">মোট বাকি</label>
                 <input id="totalDue" type="number" class="form-control"
                        value="@Purchase.TotalDue.ToString("0.00")" readonly />
             </div>
@@ -346,8 +348,8 @@
     </div>
 </div>
 
-<RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Click="SavePurchase" class="mt-2 mb-2" />
-<RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
+<RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Click="SavePurchase" class="mt-2 mb-2" />
+<RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
 
 
 @code {
@@ -637,7 +639,7 @@
     "ক্রয় সংরক্ষণ করতে কোম্পানি নির্বাচন করা আবশ্যক।",
     NotificationSeverity.Warning);
 
-            Console.WriteLine("SupplierId is required to save the Purchase.");
+            Console.WriteLine("ক্রয় সংরক্ষণ করতে সাপ্লায়ার আইডি আবশ্যক।");
             return;
         }
 

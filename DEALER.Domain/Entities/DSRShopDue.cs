@@ -1,4 +1,4 @@
-﻿namespace DEALER.Domain
+namespace DEALER.Domain
 {
     public class DSRShopDue
     {
@@ -19,7 +19,7 @@
         public double DueAmount { get; set; }
         public bool IsDeleted { get; set; }
         public DateTime Date { get; set; } = DateTime.Now;
-        public string DateFormatted => Date.ToString("dd-MMM-yyyy (ddd)");
+        public string DateFormatted => Date.ToString("dd-MMM-yyyy (ddd)", new System.Globalization.CultureInfo("bn-BD"));
 
         public string DueHistory
         {

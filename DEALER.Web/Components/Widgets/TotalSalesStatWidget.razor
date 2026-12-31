@@ -1,12 +1,12 @@
 @if (Context?.Summary is not null)
 {
     var s = Context.Summary;
-    <StatCard Title="All-time Sales"
+    <StatCard Title="সর্বকালের বিক্রয়"
               Value="@WidgetFormat.Money(s.TotalSales)"
               Icon="fa-solid fa-sack-dollar"
               Color="#0f766e"
               Href="/Sales"
-              Subtitle="@($"{WidgetFormat.Number(s.TotalOrders)} total orders")" />
+              Subtitle="@($"মোট {WidgetFormat.Number(s.TotalOrders)} টি অর্ডার")" />
 }
 
 @code {

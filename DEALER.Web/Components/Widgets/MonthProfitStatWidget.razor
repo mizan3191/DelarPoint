@@ -1,12 +1,12 @@
 @if (Context?.Summary is not null)
 {
     var s = Context.Summary;
-    <StatCard Title="This Month Profit"
+    <StatCard Title="এই মাসের লাভ"
               Value="@WidgetFormat.Money(s.MonthProfit)"
               Icon="fa-solid fa-chart-pie"
               Color="@(s.MonthProfit >= 0 ? "#0891b2" : "#dc2626")"
               Href="/Graphs"
-              Subtitle="@($"Month expense {WidgetFormat.Money(s.MonthExpense)}")" />
+              Subtitle="@($"মাসের খরচ {WidgetFormat.Money(s.MonthExpense)}")" />
 }
 
 @code {

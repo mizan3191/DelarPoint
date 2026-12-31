@@ -3,19 +3,21 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
 
+<PageTitle>ড্যামেজ হস্তান্তর সারসংক্ষেপ</PageTitle>
+
 <Message @ref="notificationComponent" />
 
-<h3>Damage Handover Summary</h3>
+<h3>ড্যামেজ হস্তান্তর সারসংক্ষেপ</h3>
 
 @if (FilterDamageProductHandoverSummaryList == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
     <div class="card-body p-0">
         <div class="d-flex align-items-center mb-3" style="width: 100%;">
-            <RadzenButton Click="@AddNew" Text="Add New" ButtonStyle="ButtonStyle.Success" />
+            <RadzenButton Click="@AddNew" Text="নতুন যোগ করুন" ButtonStyle="ButtonStyle.Success" />
 
             <!-- Search Box -->
             <div class="d-flex align-items-center border rounded me-3 mx-3" style="width: fit-content;">
@@ -25,22 +27,22 @@ else
                 </span>
 
                 <!-- Search Text Box -->
-                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="Search..." @oninput="OnSearch"
+                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="খুঁজুন..." @oninput="OnSearch"
                                Style="border: none; box-shadow: none; padding-left: 0.5rem;" />
             </div>
 
             <!-- Export Button -->
             <div class="d-flex align-items-center border rounded" style="width: fit-content;">
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem;" Wrap="FlexWrap.Wrap" Style="padding-left: 0.10rem;">
-                    <RadzenButton Text="Export To PDF" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
+                    <RadzenButton Text="PDF এক্সপোর্ট" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
                 </RadzenStack>
             </div>
         </div>
 
-        <RadzenDataGrid Data="@FilterDamageProductHandoverSummaryList" TItem="DamageProductHandoverSummary" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@FilterDamageProductHandoverSummaryList" TItem="DamageProductHandoverSummary" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="DamageProductHandoverSummary" Property="@nameof(DamageProductHandoverSummary.SupplierName)" Title="Company Name" Width="200px" />
-                <RadzenDataGridColumn TItem="DamageProductHandoverSummary" Title="Total Due" Width="200px" TextAlign="TextAlign.Right">
+                <RadzenDataGridColumn TItem="DamageProductHandoverSummary" Property="@nameof(DamageProductHandoverSummary.SupplierName)" Title="কোম্পানির নাম" Width="200px" />
+                <RadzenDataGridColumn TItem="DamageProductHandoverSummary" Title="মোট বাকি" Width="200px" TextAlign="TextAlign.Right">
                     <Template Context="item">
                         <div>@item.TotalDueAmount.ToString("N2")</div>
                     </Template>
@@ -48,17 +50,17 @@ else
                         <div class="text-end fw-bold">@FilterDamageProductHandoverSummaryList.Sum(o => o.TotalDueAmount).ToString("N2")</div>
                     </FooterTemplate>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DamageProductHandoverSummary" Title="Actions" Width="180px">
+                <RadzenDataGridColumn TItem="DamageProductHandoverSummary" Title="কাজ" Width="180px">
                     <Template Context="context">
 
                         <RadzenButton Icon="view_list" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
-                                      Click="() => DamageProductHandoverList(context.SupplierId)" style="margin-right: 5px;" title="Damage Product Handover List" />
+                                      Click="() => DamageProductHandoverList(context.SupplierId)" style="margin-right: 5px;" title="ড্যামেজ পণ্য হস্তান্তর তালিকা" />
 
                         <RadzenButton Icon="description" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small"
-                                      Click="() => OrderDetails(context.SupplierId)" style="margin-right: 5px;" title="Details" />
+                                      Click="() => OrderDetails(context.SupplierId)" style="margin-right: 5px;" title="বিস্তারিত" />
 
                         <RadzenButton Icon="account_balance_wallet" ButtonStyle="ButtonStyle.Warning" Size="ButtonSize.Small"
-                                      Click="() => DuePaymentSummary(context.SupplierId)" style="margin-right: 5px;" title="Due Payment Summary" />
+                                      Click="() => DuePaymentSummary(context.SupplierId)" style="margin-right: 5px;" title="বাকি পেমেন্টের সারসংক্ষেপ" />
 
                     </Template>
                 </RadzenDataGridColumn>
@@ -74,25 +76,25 @@ else
         <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
             <div class="modal-content card dataFormPop">
                 <div class="modal-header">
-                    <h3>@(DamageProductHandoverPaymentHistory.Id > 0 ? "Edit Damage Handover Payment" : "Add Damage Handover Payment")</h3>
+                    <h3>@(DamageProductHandoverPaymentHistory.Id > 0 ? "ড্যামেজ হস্তান্তর পেমেন্ট সম্পাদনা" : "ড্যামেজ হস্তান্তর পেমেন্ট যোগ করুন")</h3>
                 </div>
 
                 <EditForm Model="@DamageProductHandoverPaymentHistory" OnValidSubmit="HandleSubmit">
                     <div class="card dataForm ">
                         <div class="row m-3">
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Date</label>
-                                <RadzenDatePicker @bind-Value="DamageProductHandoverPaymentHistory.Date" DateFormat="yyyy-MM-dd" Class="w-100" />
+                                <label class="Asterisk form-label">তারিখ</label>
+                                <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="DamageProductHandoverPaymentHistory.Date" DateFormat="yyyy-MM-dd" Class="w-100" />
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Company</label>
+                                <label class="Asterisk form-label">কোম্পানি</label>
                                 <RadzenDropDown @bind-Value="DamageProductHandoverPaymentHistory.SupplierId"
                                                 Data="@SupplierList"
                                                 TextProperty="Name"
                                                 ValueProperty="Id"
                                                 Class="w-100"
                                                 AllowClear="true"
-                                                Placeholder="Search Company"
+                                                Placeholder="কোম্পানি খুঁজুন"
                                                 AllowFiltering="true"
                                                 FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
                                                 Change="@OnCustomerChanged" />
@@ -100,12 +102,12 @@ else
                         </div>
                         <div class="row m-3">
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Due Amount</label>
+                                <label class="Asterisk form-label">বাকির পরিমাণ</label>
                                 <InputNumber @bind-Value="DueAmount" class="form-control" disabled></InputNumber>
                             </div>
 
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Amount Paid</label>
+                                <label class="Asterisk form-label">পরিশোধিত টাকা</label>
                                 <InputNumber @bind-Value="DamageProductHandoverPaymentHistory.AmountPaid" class="form-control"></InputNumber>
                             </div>
                             @* <div class="col-md-4 mb-3">
@@ -122,8 +124,8 @@ else
                         </div>
                         <br />
                         <div class="col-md-12">
-                            <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
-                            <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
+                            <RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                            <RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
                         </div>
                     </div>
                 </EditForm>
@@ -199,19 +201,19 @@ else
 
         // if (DamageProductHandoverPaymentHistory.CustomerId <= 0 || DamageProductHandoverPaymentHistory.CustomerId is null)
         // {
-        //     notificationComponent.Show("Validation Error", "Please select an Issued By Name before proceeding.", NotificationSeverity.Warning);
+        //     notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে ইস্যুকারীর নাম নির্বাচন করুন।", NotificationSeverity.Warning);
         //     return;
         // }
 
         if (DamageProductHandoverPaymentHistory.SupplierId <= 0)
         {
-            notificationComponent.Show("Validation Error", "Please select an Company Name before proceeding.", NotificationSeverity.Warning);
+            notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে কোম্পানির নাম নির্বাচন করুন।", NotificationSeverity.Warning);
             return;
         }
 
         if (DamageProductHandoverPaymentHistory.AmountPaid <= 0)
         {
-            notificationComponent.Show("Validation Error", "Paid amount must be greater than zero.", NotificationSeverity.Warning);
+            notificationComponent.Show("যাচাইকরণ ত্রুটি", "পরিশোধিত টাকা শূন্যের বেশি হতে হবে।", NotificationSeverity.Warning);
             return;
         }
 
@@ -220,12 +222,12 @@ else
         if (DamageProductHandoverPaymentHistory.Id > 0)
         {
             m_DamageProductHandoverPaymentHistory.UpdateDamageProductHandoverPaymentHistory(DamageProductHandoverPaymentHistory);
-            notificationComponent.Show("Updated Summary", "SR Payment History has been Updated successfully", NotificationSeverity.Warning);
+            notificationComponent.Show("আপডেটের ফলাফল", "SR পেমেন্ট হিস্টোরি সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
         }
         else
         {
             m_DamageProductHandoverPaymentHistory.CreateDamageProductHandoverPaymentHistory(DamageProductHandoverPaymentHistory);
-            notificationComponent.Show("Added Summary", "SR Payment History has been Added successfully", NotificationSeverity.Success);
+            notificationComponent.Show("যোগ করার ফলাফল", "SR পেমেন্ট হিস্টোরি সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
         }
 
         DueAmount = 0;
@@ -304,7 +306,7 @@ else
                 page.MarginRight(40);   // Right margin
 
                 page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10));
+                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
                 page.Header().Element(ComposeHeader);
 
@@ -321,8 +323,8 @@ else
                         // Header
                         table.Header(header =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Total Amount").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("মোট টাকা").Bold();
                         });
 
                         // Data rows
@@ -333,7 +335,7 @@ else
                         }
 
                         // Total Row
-                        table.Cell().ColumnSpan(1).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("Total").Bold();
+                        table.Cell().ColumnSpan(1).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
                         table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDamageProductHandoverSummaryList.Sum(x => x.TotalDueAmount):N2}").Bold();
 
                     });
@@ -369,7 +371,7 @@ else
             {
                 column.Item().AlignCenter().Text($"{company.CompanyName}").Bold().FontSize(16);
                 column.Item().AlignCenter().Text($"{company.Address}").FontSize(10);
-                column.Item().AlignCenter().Text($"Damage Product Handover Summary Report").Bold().FontSize(10);
+                column.Item().AlignCenter().Text($"ড্যামেজ পণ্য হস্তান্তর সারসংক্ষেপ রিপোর্ট").Bold().FontSize(10);
             });
         });
     }

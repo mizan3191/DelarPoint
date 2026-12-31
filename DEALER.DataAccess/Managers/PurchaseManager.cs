@@ -1,4 +1,4 @@
-﻿namespace DEALER.DataAccess
+namespace DEALER.DataAccess
 {
     public class PurchaseManager : BaseDataManager, IPurchase
     {
@@ -87,7 +87,7 @@
                         CurrentBalance = existCurrentBalance - purchase.TotalPay,
                         Date = purchase.Date,
                         PurchaseId = purchase.Id,
-                        Resone = purchase.Supplier?.Name != null ? $"Purchase from {purchase.Supplier.Name}." : $"Purchase Payment",
+                        Resone = purchase.Supplier?.Name != null ? $"{purchase.Supplier.Name} থেকে ক্রয়" : "ক্রয় পেমেন্ট",
                     };
 
                     _dbContext.Add(transactionHistory);

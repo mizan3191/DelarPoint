@@ -3,6 +3,8 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject NotificationService NotificationService
 
+<PageTitle>অতিরিক্ত ফেরত পণ্য এন্ট্রি</PageTitle>
+
 <Message @ref="notificationComponent" />
 
 <style>
@@ -55,7 +57,7 @@
         }
 </style>
 
-<h3>Extra Return Product Entry</h3>
+<h3>অতিরিক্ত ফেরত পণ্য এন্ট্রি</h3>
 
 <div class="card dataForm ">
     <div class="row mt-3 ">
@@ -65,7 +67,7 @@
                             Data="@SupplierList"
                             TextProperty="Name"
                             ValueProperty="Id"
-                            Placeholder="Select Company"
+                            Placeholder="কোম্পানি নির্বাচন করুন"
                             AllowClear="true"
                             AllowFiltering="true"
                             FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
@@ -80,7 +82,7 @@
                             Data="@Products"
                             TextProperty="DisplayNameSize"
                             ValueProperty="Id"
-                            Placeholder="Select Product"
+                            Placeholder="পণ্য নির্বাচন করুন"
                             AllowClear="true"
                             AllowFiltering="true"
                             FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
@@ -90,7 +92,7 @@
 
         <div class="col-md-4 mb-3">
             <RadzenButton Disabled="@(SelectedProductId == null)"
-                          Text="Add"
+                          Text="যোগ করুন"
                           Style="width:25%"
                           ButtonStyle="ButtonStyle.Secondary"
                           Click="AddProduct" />
@@ -101,10 +103,10 @@
     <table class="table">
         <thead>
             <tr>
-                <th>Product</th>
-                <th class="text-end">Unit P</th>
-                <th>Qty</th>
-                <th class="text-end">Price</th>
+                <th>পণ্য</th>
+                <th class="text-end">একক দাম</th>
+                <th>পরিমাণ</th>
+                <th class="text-end">দাম</th>
                 <th class="text-end"></th>
             </tr>
         </thead>
@@ -118,7 +120,7 @@
                                         Data="@AllProducts"
                                         TextProperty="DisplayNameSize"
                                         ValueProperty="Id"
-                                        Placeholder="Select a product"
+                                        Placeholder="একটি পণ্য নির্বাচন করুন"
                                         FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
                                         AllowFiltering="false"
                                         Change="@(args => OnProductChanged(ExtraReturnProductDetail, args))">
@@ -135,13 +137,13 @@
                         <input type="number" @bind="ExtraReturnProductDetail.Quantity" @onblur="(e) => OnQuantityChanged(ExtraReturnProductDetail)" />
                     </td>
                     <td class="text-end">@ExtraReturnProductDetail.Price.ToString("N2")</td>
-                    <td class="text-end"><RadzenButton Icon="delete" title="Delete" ButtonStyle="ButtonStyle.Danger" Click="() => RemoveProduct(ExtraReturnProductDetail)" /></td>
+                    <td class="text-end"><RadzenButton Icon="delete" title="মুছে ফেলুন" ButtonStyle="ButtonStyle.Danger" Click="() => RemoveProduct(ExtraReturnProductDetail)" /></td>
                 </tr>
             }
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                <td colspan="3" class="text-end"><strong>মোট:</strong></td>
                 <td colspan="1" class="text-end"><strong>@Details.Sum(od => od.Price).ToString("N2")</strong></td>
             </tr>
         </tfoot>
@@ -154,8 +156,8 @@
 <hr />
 
 
-<RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Click="SaveExtraReturnProduct" class="mt-2 mb-2" />
-<RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
+<RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Click="SaveExtraReturnProduct" class="mt-2 mb-2" />
+<RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
 
 
 @code {

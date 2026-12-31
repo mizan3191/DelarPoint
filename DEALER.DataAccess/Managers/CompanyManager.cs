@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using System.IO.Compression;
 
@@ -105,7 +105,7 @@ namespace DEALER.DataAccess
             }
             catch (Exception ex)
             {
-                throw new Exception($"Backup failed: {ex.Message}");
+                throw new Exception($"ব্যাকআপ ব্যর্থ হয়েছে: {ex.Message}");
             }
         }
     }

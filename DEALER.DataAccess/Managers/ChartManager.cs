@@ -1,7 +1,9 @@
-﻿namespace DEALER.DataAccess
+namespace DEALER.DataAccess
 {
     public class ChartManager : BaseDataManager, IChart
     {
+        // Chart labels are shown to Bengali users (month names in Bangla).
+        private static readonly System.Globalization.CultureInfo BnCulture = new System.Globalization.CultureInfo("bn-BD");
         public ChartManager(DEALERContext model) : base(model)
         {
         }
@@ -27,7 +29,7 @@
                 .GroupBy(x => x.SaleDate)
                 .Select(g => new BarGraphDTO
                 {
-                    MonthName = g.Key.ToString("MMM-dd"),
+                    MonthName = g.Key.ToString("MMM-dd", BnCulture),
                     Amount = (decimal)Math.Round(g.Sum(x => (x.Quantity - x.ReturnQuantity) * x.UnitPrice), 2)
                 })
                 .ToList();
@@ -62,7 +64,7 @@
                 .ToList() // move data to memory
                 .Select(g => new BarGraphDTO
                 {
-                    MonthName = g.Date.ToString("MMM-dd"),
+                    MonthName = g.Date.ToString("MMM-dd", BnCulture),
                     Amount = (decimal)Math.Round(g.Amount, 2)
                 })
                 .OrderBy(g => g.MonthName) // Optional: keep the correct date order
@@ -131,12 +133,12 @@
 
                     return new BarGraphDTO
                     {
-                        MonthName = date.ToString("MMM-dd"),
+                        MonthName = date.ToString("MMM-dd", BnCulture),
                         Amount = (decimal)Math.Round(profit - expense, 2)
                     };
                 })
                 .Where(x => x.Amount > 1)
-                .OrderBy(r => DateTime.ParseExact(r.MonthName, "MMM-dd", null))
+                .OrderBy(r => DateTime.ParseExact(r.MonthName, "MMM-dd", BnCulture))
                 .ToList();
 
             return result;
@@ -161,7 +163,7 @@
                 .Select(g => new ProductSalesDTO
                 {
                     Date = g.Key,
-                    FormattedDate = g.Key.ToString("MMM dd"),
+                    FormattedDate = g.Key.ToString("MMM dd", BnCulture),
                     QuantitySold = g.Sum(od => (od.Quantity - (od.ReturnQuantity ?? 0)))
                 })
                 .OrderBy(ps => ps.Date)
@@ -211,10 +213,10 @@
                 .GroupBy(x => new { x.Year, x.Month })
                 .Select(g => new BarGraphDTO
                 {
-                    MonthName = new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMM yyyy"),
+                    MonthName = new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMM yyyy", BnCulture),
                     Amount = (decimal)g.Sum(x => Math.Round(x.Amount, 2))
                 })
-                .OrderBy(x => DateTime.ParseExact(x.MonthName, "MMM yyyy", null))
+                .OrderBy(x => DateTime.ParseExact(x.MonthName, "MMM yyyy", BnCulture))
                 .ToList();
 
             return combinedData;
@@ -294,7 +296,7 @@
 
                 return new BarGraphDTO
                 {
-                    MonthName = new DateTime(m.Year, m.Month, 1).ToString("MMM yyyy"),
+                    MonthName = new DateTime(m.Year, m.Month, 1).ToString("MMM yyyy", BnCulture),
                     Amount = (decimal)Math.Round(profit - dailyExp - otherExp, 2)
                 };
             }).Where(x => x.Amount != 0).ToList();
@@ -341,7 +343,7 @@
                 var match = salesRaw.FirstOrDefault(x => x.Year == d.Year && x.Month == d.Month);
                 return new BarGraphDTO
                 {
-                    MonthName = d.ToString("MMM yy"),
+                    MonthName = d.ToString("MMM yy", BnCulture),
                     Amount = Math.Round((decimal)(match?.Amount ?? 0), 2)
                 };
             }).ToList();
@@ -383,7 +385,7 @@
                 var match = salesRaw.FirstOrDefault(x => x.Date.Date == d.Date);
                 return new BarGraphDTO
                 {
-                    MonthName = d.ToString("MMM dd"), // Show month and day
+                    MonthName = d.ToString("MMM dd", BnCulture), // Show month and day
                     Amount = Math.Round((decimal)(match?.Amount ?? 0), 2)
                 };
             }).ToList();

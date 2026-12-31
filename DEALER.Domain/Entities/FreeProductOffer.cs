@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DEALER.Domain
@@ -34,13 +34,13 @@ namespace DEALER.Domain
 
     public enum GiftType
     {
-        [Display(Name = "Same Product")]
+        [Display(Name = "একই পণ্য")]
         SameProduct = 1,
 
-        [Display(Name = "Different Product")]
+        [Display(Name = "ভিন্ন পণ্য")]
         DifferentProduct = 2,
 
-        [Display(Name = "Custom Item")]
+        [Display(Name = "কাস্টম আইটেম")]
         CustomItem = 3
     }
 }

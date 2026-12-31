@@ -3,27 +3,29 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
 
+<PageTitle>দোকান</PageTitle>
+
 <Message @ref="notificationComponent" />
 
-<h3>Shop</h3>
+<h3>দোকান</h3>
 
 @if (ShopList == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
     <div class="card-body p-0">
-        <RadzenButton Click="@AddNew" Text="Add New" ButtonStyle="ButtonStyle.Success"></RadzenButton>
+        <RadzenButton Click="@AddNew" Text="নতুন যোগ করুন" ButtonStyle="ButtonStyle.Success"></RadzenButton>
 
-        <RadzenDataGrid Data="@ShopList" TItem="Shop" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@ShopList" TItem="Shop" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="Shop" Property="@nameof(Shop.Name)" Title="Shop Name" Width="100px" />
-                <RadzenDataGridColumn TItem="Shop" Property="@nameof(Shop.ShopOwner)" Title="Owner Name" Width="100px" />
-                <RadzenDataGridColumn TItem="Shop" Property="@nameof(Shop.Number)" Title="Number" Width="100px" />
-                <RadzenDataGridColumn TItem="Shop" Property="@nameof(Shop.Area)" Title="Area" Width="200px" />
-                <RadzenDataGridColumn TItem="Shop" Property="@nameof(Shop.Description)" Title="Description" Width="150px" />
-                <RadzenDataGridColumn TItem="Shop" Title="Deleted" Width="80px">
+                <RadzenDataGridColumn TItem="Shop" Property="@nameof(Shop.Name)" Title="দোকানের নাম" Width="100px" />
+                <RadzenDataGridColumn TItem="Shop" Property="@nameof(Shop.ShopOwner)" Title="মালিকের নাম" Width="100px" />
+                <RadzenDataGridColumn TItem="Shop" Property="@nameof(Shop.Number)" Title="নম্বর" Width="100px" />
+                <RadzenDataGridColumn TItem="Shop" Property="@nameof(Shop.Area)" Title="এলাকা" Width="200px" />
+                <RadzenDataGridColumn TItem="Shop" Property="@nameof(Shop.Description)" Title="বিবরণ" Width="150px" />
+                <RadzenDataGridColumn TItem="Shop" Title="মুছে ফেলা" Width="80px">
                     <Template Context="item">
                         @{
                             bool isDisabled = item.IsDeleted == true;
@@ -33,12 +35,12 @@ else
                         <span class="@badgeColor">@text</span>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="Shop" Title="Actions" Width="60px">
+                <RadzenDataGridColumn TItem="Shop" Title="কাজ" Width="60px">
                     <Template Context="context">
                         <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Small"
-                                      Click="() => Edit(context.Id)" style="margin-right: 5px;" title="Edit" />
+                                      Click="() => Edit(context.Id)" style="margin-right: 5px;" title="সম্পাদনা" />
                         <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
-                                      Click="() => ConfirmDelete(context.Id)" title="Delete" />
+                                      Click="() => ConfirmDelete(context.Id)" title="মুছে ফেলুন" />
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>
@@ -52,32 +54,32 @@ else
         <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
             <div class="modal-content card dataFormPop">
                 <div class="modal-header">
-                    <h3>@(Shop.Id > 0 ? "Edit Shop" : "Add Shop")</h3>
+                    <h3>@(Shop.Id > 0 ? "দোকান সম্পাদনা" : "দোকান যোগ করুন")</h3>
                 </div>
 
                 <EditForm Model="@Shop" OnValidSubmit="HandleSubmit">
                     <div class="card dataForm ">
                         <div class="row m-3">
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk">Name</label>
+                                <label class="Asterisk">নাম</label>
                                 <InputText @bind-Value="Shop.Name" class="form-control"></InputText>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk">Owner Name</label>
+                                <label class="Asterisk">মালিকের নাম</label>
                                 <InputText @bind-Value="Shop.ShopOwner" class="form-control"></InputText>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk">Number</label>
+                                <label class="Asterisk">নম্বর</label>
                                 <InputText @bind-Value="Shop.Number" class="form-control"></InputText>
                             </div>
                             </div>
                         <div class="row m-3">
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk">Area</label>
+                                <label class="Asterisk">এলাকা</label>
                                 <InputText @bind-Value="Shop.Area" class="form-control"></InputText>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label>Comments</label>
+                                <label>মন্তব্য</label>
                                 <InputText @bind-Value="Shop.Description" class="form-control"></InputText>
                             </div>
                             @if (Shop.Id > 0)
@@ -85,15 +87,15 @@ else
                                 <div class="col-md-4 mb-3">
                                     <div class="form-check mb-3 pt-4">
                                         <InputCheckbox @bind-Value="Shop.IsDeleted" class="form-check-input custom-checkbox-lg" id="disableCheck" />
-                                        <label class="form-check-label" for="disableCheck">Deleted</label>
+                                        <label class="form-check-label" for="disableCheck">মুছে ফেলা</label>
                                     </div>
                                 </div>
                             }
                         </div>
                         <br />
                         <div class="col-md-12">
-                            <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
-                            <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
+                            <RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                            <RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
                         </div>
                     </div>
                 </EditForm>
@@ -125,7 +127,7 @@ else
     {
         if (string.IsNullOrWhiteSpace(Shop.Name))
         {
-            notificationComponent.Show("Validation Summary", "Shop name is required.", NotificationSeverity.Warning);
+            notificationComponent.Show("যাচাইকরণ", "দোকানের নাম আবশ্যক।", NotificationSeverity.Warning);
             return;
         }
 
@@ -135,12 +137,12 @@ else
         if (Shop.Id > 0)
         {
             m_Lookup.UpdateShop(Shop);
-            notificationComponent.Show("Updated Summary", "Shop has been Updated successfully", NotificationSeverity.Warning);
+            notificationComponent.Show("আপডেটের ফলাফল", "দোকান সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
         }
         else
         {
             m_Lookup.CreateShop(Shop);
-            notificationComponent.Show("Added Summary", "Shop has been Added successfully", NotificationSeverity.Success);
+            notificationComponent.Show("যোগ করার ফলাফল", "দোকান সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
         }
 
         await LoadData();
@@ -167,12 +169,12 @@ else
     {
         var options = new ConfirmOptions()
             {
-                OkButtonText = "Yes, Delete",
-                CancelButtonText = "No, Keep",
+                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                CancelButtonText = "না, রাখুন",
                 ShowClose = true,
             };
 
-        bool? confirmed = await DialogService.Confirm("Are you absolutely sure you want to delete this item?", "Delete Confirmation", options);
+        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
 
         if (confirmed == true)
         {
@@ -185,10 +187,10 @@ else
         bool isDeleted = m_Lookup.DeleteShop(id);
         if (isDeleted)
         {
-            notificationComponent.Show("Delete Summary", "Shop has been Deleted successfully", NotificationSeverity.Error);
+            notificationComponent.Show("মুছে ফেলার ফলাফল", "দোকান সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
         }else
         {
-            notificationComponent.Show("Delete Summary", "The shop could not be deleted because it is already linked to other entity.", NotificationSeverity.Error);
+            notificationComponent.Show("মুছে ফেলার ফলাফল", "দোকানটি মুছে ফেলা যায়নি কারণ এটি অন্য তথ্যের সাথে যুক্ত আছে।", NotificationSeverity.Error);
         }
 
         await LoadData();

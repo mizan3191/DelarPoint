@@ -1,10 +1,10 @@
 @if (Context?.Summary is not null)
 {
     var orders = Context.Summary.RecentOrders ?? new List<RecentOrderItem>();
-    <WidgetShell Title="Recent Orders" Icon="fa-solid fa-receipt" Href="/Sales">
+    <WidgetShell Title="সাম্প্রতিক অর্ডার" Icon="fa-solid fa-receipt" Href="/Sales">
         @if (orders.Count == 0)
         {
-            <div class="dp-empty">No orders yet.</div>
+            <div class="dp-empty">এখনো কোনো অর্ডার নেই।</div>
         }
         else
         {
@@ -12,12 +12,12 @@
                 <table class="dp-table">
                     <thead>
                         <tr>
-                            <th>Order</th>
-                            <th>Date</th>
-                            <th>DSR / Staff</th>
-                            <th class="text-end">Total</th>
-                            <th class="text-end">Paid</th>
-                            <th class="text-end">Due</th>
+                            <th>অর্ডার</th>
+                            <th>তারিখ</th>
+                            <th>DSR / স্টাফ</th>
+                            <th class="text-end">মোট</th>
+                            <th class="text-end">পরিশোধিত</th>
+                            <th class="text-end">বাকি</th>
                         </tr>
                     </thead>
                     <tbody>

@@ -3,19 +3,21 @@
 @using DEALER.Domain
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
+<PageTitle>কোম্পানি অনুযায়ী অর্ডার</PageTitle>
+
 <Message @ref="notificationComponent" />
-<h3>Purchases List</h3>
+<h3>ক্রয় তালিকা</h3>
 
 @if (Orders == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
     <div class="card-body p-0">
 
         <div class="d-flex align-items-center mb-3" style="width: 100%;">
-            <RadzenButton Text="Back" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
+            <RadzenButton Text="পেছনে" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
 
             <!-- Search Box -->
             <div class="d-flex align-items-center border rounded me-3 mx-3" style="width: fit-content;">
@@ -25,24 +27,24 @@ else
                 </span>
 
                 <!-- Search Text Box -->
-                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="Search..." @oninput="OnSearch"
+                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="খুঁজুন..." @oninput="OnSearch"
                 Style="border: none; box-shadow: none; padding-left: 0.5rem;" />
             </div>
 
             <!-- Export Button -->
             <div class="d-flex align-items-center border rounded" style="width: fit-content;">
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem;" Wrap="FlexWrap.Wrap" Style="padding-left: 0.10rem;">
-                    <RadzenButton Text="Export To PDF" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
+                    <RadzenButton Text="PDF এক্সপোর্ট" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
                 </RadzenStack>
             </div>
         </div>
 
 
-        <RadzenDataGrid Data="@FilteredOrders" TItem="OrdersByPersonDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@FilteredOrders" TItem="OrdersByPersonDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="OrdersByPersonDTO" Property="@nameof(OrdersByPersonDTO.OrderId)" Title="ID" Width="50px" />
-                <RadzenDataGridColumn TItem="OrdersByPersonDTO" Property="@nameof(OrdersByPersonDTO.ProductsName)" Title="Name" Width="550px" />
-                <RadzenDataGridColumn TItem="OrdersByPersonDTO" Property="@nameof(OrdersByPersonDTO.DateFormatted)" Title="Date" Width="100px" />
+                <RadzenDataGridColumn TItem="OrdersByPersonDTO" Property="@nameof(OrdersByPersonDTO.OrderId)" Title="আইডি" Width="50px" />
+                <RadzenDataGridColumn TItem="OrdersByPersonDTO" Property="@nameof(OrdersByPersonDTO.ProductsName)" Title="নাম" Width="550px" />
+                <RadzenDataGridColumn TItem="OrdersByPersonDTO" Property="@nameof(OrdersByPersonDTO.DateFormatted)" Title="তারিখ" Width="100px" />
             </Columns>
         </RadzenDataGrid>
     </div>
@@ -126,7 +128,7 @@ else
                 page.MarginRight(40);   // Right margin
 
                 page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10));
+                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
                 page.Header().Element(ComposeHeader);
 
@@ -144,9 +146,9 @@ else
                         // Header
                         table.Header(header =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Order ID").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Products Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Date").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("অর্ডার আইডি").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("পণ্যের নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
                         });
 
                         // Data rows
@@ -190,7 +192,7 @@ else
             {
                 column.Item().AlignCenter().Text($"{company.CompanyName}").Bold().FontSize(16);
                 column.Item().AlignCenter().Text($"{company.Address}").FontSize(10);
-                column.Item().AlignCenter().Text($"{ClientName} Purchases History Report").Bold().FontSize(10);
+                column.Item().AlignCenter().Text($"{ClientName} ক্রয় হিস্টোরি রিপোর্ট").Bold().FontSize(10);
             });
         });
     }

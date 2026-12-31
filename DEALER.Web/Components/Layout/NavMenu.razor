@@ -10,7 +10,7 @@
     </div>
 </div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+<input type="checkbox" title="নেভিগেশন মেনু" class="navbar-toggler" />
 
 <div class="nav-scrollable">
     <nav class="flex-column">
@@ -19,7 +19,7 @@
             <Authorized>
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                        <span class="nav-menu" aria-hidden="true"></span> Dashboard
+                        <span class="nav-menu" aria-hidden="true"></span> ড্যাশবোর্ড
                     </NavLink>
                 </div>
             </Authorized>
@@ -30,29 +30,24 @@
             <Authorized>
                 <div class="nav-group">
                     <div class="nav-group-title" @onclick="@(() => ToggleSection("sales"))">
-                        Sales
+                        বিক্রয়
                         <span class="toggle-icon">@GetToggleIcon("sales")</span>
                     </div>
                     <div class="nav-submenu @(IsSectionOpen("sales") ? "show" : "")">
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="Sales">
-                                <span class="nav-menu" aria-hidden="true"></span> Sales Order
+                                <span class="nav-menu" aria-hidden="true"></span> বিক্রয় অর্ডার
                             </NavLink>
                         </div>
                         
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="ProductSalesHistory">
-                                <span class="nav-menu" aria-hidden="true"></span>Product Sales History
+                                <span class="nav-menu" aria-hidden="true"></span>পণ্য বিক্রয় হিস্টোরি
                             </NavLink>
                         </div>
-                        @* <div class="nav-item px-3">
-                            <NavLink class="nav-link" href="SalesReturn">
-                                <span class="nav-menu" aria-hidden="true"></span> Sales Return History
-                            </NavLink>
-                        </div> *@
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="DRSSalesReturn">
-                                <span class="nav-menu" aria-hidden="true"></span> DRS Sales History
+                                <span class="nav-menu" aria-hidden="true"></span> DRS বিক্রয় হিস্টোরি
                             </NavLink>
                         </div>
                        
@@ -67,44 +62,30 @@
             <Authorized>
                 <div class="nav-group">
                     <div class="nav-group-title" @onclick="@(() => ToggleSection("due"))">
-                        Due & Payment
+                        বাকি ও পেমেন্ট
                         <span class="toggle-icon">@GetToggleIcon("due")</span>
                     </div>
                     <div class="nav-submenu @(IsSectionOpen("due") ? "show" : "")">
 
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="CustomerDuesHistory">
-                                <span class="nav-menu" aria-hidden="true"></span>DSR Due History
+                                <span class="nav-menu" aria-hidden="true"></span>DSR বাকির হিস্টোরি
                             </NavLink>
                         </div>
-                       @*  <div class="nav-item px-3">
-                            <NavLink class="nav-link" href="SRDiscountList">
-                                <span class="nav-menu" aria-hidden="true"></span> SR Due List
-                            </NavLink>
-                        </div>
-                        <div class="nav-item px-3">
-                            <NavLink class="nav-link" href="ShopDues">
-                                <span class="nav-menu" aria-hidden="true"></span> Shop Due List
-                            </NavLink>
-                        </div> *@
-                        @* <div class="nav-item px-3">
-                            <NavLink class="nav-link" href="PaymentHistory">
-                                <span class="nav-menu" aria-hidden="true"></span>DSR Payment History
-                            </NavLink>
-                        </div> *@
+                       
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="SRPaymentHistory">
-                                <span class="nav-menu" aria-hidden="true"></span> SR Payment History
+                                <span class="nav-menu" aria-hidden="true"></span> SR পেমেন্ট হিস্টোরি
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="ShopPaymentHistory">
-                                <span class="nav-menu" aria-hidden="true"></span>Shop Payment History
+                                <span class="nav-menu" aria-hidden="true"></span>দোকান পেমেন্ট হিস্টোরি
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="ShopDuePayment">
-                                <span class="nav-menu" aria-hidden="true"></span>Shop Due Payment List
+                                <span class="nav-menu" aria-hidden="true"></span>দোকান বাকি পেমেন্ট তালিকা
                             </NavLink>
                         </div>
                     </div>
@@ -117,24 +98,24 @@
             <Authorized>
                 <div class="nav-group">
                     <div class="nav-group-title" @onclick="@(() => ToggleSection("purchases"))">
-                        Purchases
+                        ক্রয়
                         <span class="toggle-icon">@GetToggleIcon("purchases")</span>
                     </div>
                     <div class="nav-submenu @(IsSectionOpen("purchases") ? "show" : "")">
                         
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="Purchases">
-                                <span class="nav-menu" aria-hidden="true"></span> Purchases
+                                <span class="nav-menu" aria-hidden="true"></span> ক্রয়
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="SupplierDuesHistory">
-                                <span class="nav-menu" aria-hidden="true"></span> Due List
+                                <span class="nav-menu" aria-hidden="true"></span> বাকির তালিকা
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="SupplierPaymentHistory">
-                                <span class="nav-menu" aria-hidden="true"></span> Payment History
+                                <span class="nav-menu" aria-hidden="true"></span> পেমেন্ট হিস্টোরি
                             </NavLink>
                         </div>
                        
@@ -148,19 +129,19 @@
             <Authorized>
                 <div class="nav-group">
                     <div class="nav-group-title" @onclick="@(() => ToggleSection("products"))">
-                        Products
+                        পণ্য
                         <span class="toggle-icon">@GetToggleIcon("products")</span>
                     </div>
                     <div class="nav-submenu @(IsSectionOpen("products") ? "show" : "")">
                        
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="Products">
-                                <span class="nav-menu" aria-hidden="true"></span> Products
+                                <span class="nav-menu" aria-hidden="true"></span> পণ্য
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="ReOrders">
-                                <span class="nav-menu" aria-hidden="true"></span> Re-Orders List
+                                <span class="nav-menu" aria-hidden="true"></span> রি-অর্ডার তালিকা
                             </NavLink>
                         </div>
                     </div>
@@ -174,24 +155,24 @@
             <Authorized>
                 <div class="nav-group">
                     <div class="nav-group-title" @onclick="@(() => ToggleSection("expenses"))">
-                        Expenses
+                        খরচ
                         <span class="toggle-icon">@GetToggleIcon("expenses")</span>
                     </div>
                     <div class="nav-submenu @(IsSectionOpen("expenses") ? "show" : "")">
                         
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="ProductAdjustment">
-                                <span class="nav-menu" aria-hidden="true"></span> Stock Adjustment
+                                <span class="nav-menu" aria-hidden="true"></span> স্টক সমন্বয়
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="Expenses">
-                                <span class="nav-menu" aria-hidden="true"></span> Monthly Expenses
+                                <span class="nav-menu" aria-hidden="true"></span> মাসিক খরচ
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="DailyExpense">
-                                <span class="nav-menu" aria-hidden="true"></span> Daily Expenses
+                                <span class="nav-menu" aria-hidden="true"></span> দৈনিক খরচ
                             </NavLink>
                         </div>
                     </div>
@@ -204,38 +185,19 @@
             <Authorized>
                 <div class="nav-group">
                     <div class="nav-group-title" @onclick="@(() => ToggleSection("damageProduct"))">
-                        Damage Product
+                        ড্যামেজ পণ্য
                         <span class="toggle-icon">@GetToggleIcon("damageProduct")</span>
                     </div>
                     <div class="nav-submenu @(IsSectionOpen("damageProduct") ? "show" : "")">
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="DamageStock">
-                                <span class="nav-menu" aria-hidden="true"></span> Damage Stock
+                                <span class="nav-menu" aria-hidden="true"></span> ড্যামেজ স্টক
                             </NavLink>
                         </div>
-                        @* <div class="nav-item px-3">
-                            <NavLink class="nav-link" href="DamageProductStockList">
-                                <span class="nav-menu" aria-hidden="true"></span> Damage Product Stock
-                            </NavLink>
-                        </div>
-                        <div class="nav-item px-3">
-                            <NavLink class="nav-link" href="DamageProducts">
-                                <span class="nav-menu" aria-hidden="true"></span> Damage Product List
-                            </NavLink>
-                        </div>
-                        <div class="nav-item px-3">
-                            <NavLink class="nav-link" href="DamageProductHandover">
-                                <span class="nav-menu" aria-hidden="true"></span> Damage Handover
-                            </NavLink>
-                        </div> 
-                        <div class="nav-item px-3">
-                            <NavLink class="nav-link" href="DamageProductHandoverList">
-                                <span class="nav-menu" aria-hidden="true"></span> Product Handover List
-                            </NavLink>
-                        </div>*@
+                       
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="DamageProductHandoverSummary">
-                                <span class="nav-menu" aria-hidden="true"></span> Handover Summary
+                                <span class="nav-menu" aria-hidden="true"></span> হস্তান্তর সারসংক্ষেপ
                             </NavLink>
                         </div>
 
@@ -249,73 +211,73 @@
             <Authorized>
                 <div class="nav-group">
                     <div class="nav-group-title" @onclick="@(() => ToggleSection("lookup"))">
-                        Shared Data
+                        শেয়ার্ড ডেটা
                         <span class="toggle-icon">@GetToggleIcon("lookup")</span>
                     </div>
                     <div class="nav-submenu @(IsSectionOpen("lookup") ? "show" : "")">
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="ProductCategory">
-                                <span class="nav-menu" aria-hidden="true"></span> Categories
+                                <span class="nav-menu" aria-hidden="true"></span> ক্যাটাগরি
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="Packaging">
-                                <span class="nav-menu" aria-hidden="true"></span> Packaging
+                                <span class="nav-menu" aria-hidden="true"></span> প্যাকেজিং
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="UnitOfMeasurement">
-                                <span class="nav-menu" aria-hidden="true"></span> Unit of Measurement
+                                <span class="nav-menu" aria-hidden="true"></span> পরিমাপের একক
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="Size">
-                                <span class="nav-menu" aria-hidden="true"></span> Product Size
+                                <span class="nav-menu" aria-hidden="true"></span> পণ্যের সাইজ
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="CustomerType">
-                                <span class="nav-menu" aria-hidden="true"></span> Staff Type
+                                <span class="nav-menu" aria-hidden="true"></span> স্টাফের ধরন
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="ExpenseType">
-                                <span class="nav-menu" aria-hidden="true"></span>  Monthly Expenses Type
+                                <span class="nav-menu" aria-hidden="true"></span>  মাসিক খরচের ধরন
                             </NavLink>
                         </div>
 
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="DailyExpenseType">
-                                <span class="nav-menu" aria-hidden="true"></span> Daily Expense Type
+                                <span class="nav-menu" aria-hidden="true"></span> দৈনিক খরচের ধরন
                             </NavLink>
                         </div>
 
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="PaymentMethod">
-                                <span class="nav-menu" aria-hidden="true"></span> Payment Method
+                                <span class="nav-menu" aria-hidden="true"></span> পেমেন্ট মাধ্যম
                             </NavLink>
                         </div>
 
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="ShippingMethod">
-                                <span class="nav-menu" aria-hidden="true"></span> Shipping Method
+                                <span class="nav-menu" aria-hidden="true"></span> শিপিং মাধ্যম
                             </NavLink>
                         </div>
 
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="ReasonofAdjustment">
-                                <span class="nav-menu" aria-hidden="true"></span> Adjustment
+                                <span class="nav-menu" aria-hidden="true"></span> সমন্বয়
                             </NavLink>
                         </div>
 
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="Road">
-                                <span class="nav-menu" aria-hidden="true"></span> Road
+                                <span class="nav-menu" aria-hidden="true"></span> রোড
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="Shop">
-                                <span class="nav-menu" aria-hidden="true"></span> Shop
+                                <span class="nav-menu" aria-hidden="true"></span> দোকান
                             </NavLink>
                         </div>
                     </div>
@@ -328,42 +290,42 @@
             <Authorized>
                 <div class="nav-group">
                     <div class="nav-group-title" @onclick="@(() => ToggleSection("admin"))">
-                        Manage User
+                        ইউজার ম্যানেজ
                         <span class="toggle-icon">@GetToggleIcon("admin")</span>
                     </div>
                     <div class="nav-submenu @(IsSectionOpen("admin") ? "show" : "")">
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="Customers">
-                                <span class="nav-menu" aria-hidden="true"></span> Staff
+                                <span class="nav-menu" aria-hidden="true"></span> স্টাফ
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="StaffSalary">
-                                <span class="nav-menu" aria-hidden="true"></span> Staff Salary
+                                <span class="nav-menu" aria-hidden="true"></span> স্টাফের বেতন
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="AddEditSupplier">
-                                <span class="nav-menu" aria-hidden="true"></span> Company
+                                <span class="nav-menu" aria-hidden="true"></span> কোম্পানি
                             </NavLink>
                         </div>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="ManageUser">
-                                <span class="nav-menu" aria-hidden="true"></span> Manage User
+                                <span class="nav-menu" aria-hidden="true"></span> ইউজার ম্যানেজ
                             </NavLink>
                         </div>
                         <AuthorizeView Roles="Admin,Administrator">
                             <Authorized Context="dashboardWidgetsNavContext">
                                 <div class="nav-item px-3">
                                     <NavLink class="nav-link" href="DashboardWidgets">
-                                        <span class="nav-menu" aria-hidden="true"></span> Dashboard Widgets
+                                        <span class="nav-menu" aria-hidden="true"></span> ড্যাশবোর্ড উইজেট
                                     </NavLink>
                                 </div>
                             </Authorized>
                         </AuthorizeView>
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="MyCompany">
-                                <span class="nav-menu" aria-hidden="true"></span> My Business
+                                <span class="nav-menu" aria-hidden="true"></span> আমার ব্যবসা
                             </NavLink>
                         </div>
                     </div>
@@ -376,19 +338,14 @@
             <Authorized>
                 <div class="nav-group">
                     <div class="nav-group-title" @onclick="@(() => ToggleSection("history"))">
-                        History
+                        হিস্টোরি
                         <span class="toggle-icon">@GetToggleIcon("history")</span>
                     </div>
                     <div class="nav-submenu @(IsSectionOpen("history") ? "show" : "")">
                         
                         <div class="nav-item px-3">
                             <NavLink class="nav-link" href="TransactionHistory">
-                                <span class="nav-menu" aria-hidden="true"></span> Transaction History
-                            </NavLink>
-                        </div>
-                        <div class="nav-item px-3">
-                            <NavLink class="nav-link" href="Graphs">
-                                <span class="nav-menu" aria-hidden="true"></span> Chart History
+                                <span class="nav-menu" aria-hidden="true"></span> লেনদেন হিস্টোরি
                             </NavLink>
                         </div>
                     </div>
@@ -400,7 +357,7 @@
             <Authorized>
                 <div class="nav-item px-3">
                     <a class="nav-link" href="javascript:void(0)" @onclick="OpenBackupModal">
-                        <span class="nav-menu" aria-hidden="true"></span> Database Backup
+                        <span class="nav-menu" aria-hidden="true"></span> ডেটাবেস ব্যাকআপ
                     </a>
                 </div>
             </Authorized>
@@ -414,7 +371,7 @@
         <div class="modal-backdrop-custom" @onclick="CloseBackupModal"></div>
         <div class="modal-custom">
             <div class="modal-content-custom">
-                <h5>Database Backup</h5>
+                <h5>ডেটাবেস ব্যাকআপ</h5>
                 <p>আপনি কি ডাটাবেস ব্যাকআপ ডাউনলোড করতে চান?</p>
 
                 @if (!string.IsNullOrEmpty(errorMessage))
@@ -424,17 +381,17 @@
 
                 <div class="modal-actions">
                     <button class="btn btn-secondary" @onclick="CloseBackupModal" disabled="@isDownloading">
-                        Cancel
+                        বাতিল
                     </button>
                     <button class="btn btn-primary" @onclick="ConfirmBackup" disabled="@isDownloading">
                         @if (isDownloading)
                         {
                             <span class="spinner-border spinner-border-sm me-1"></span>
-                            <span>Downloading...</span>
+                            <span>ডাউনলোড হচ্ছে...</span>
                         }
                         else
                         {
-                            <span>Yes, Download</span>
+                            <span>হ্যাঁ, ডাউনলোড করুন</span>
                         }
                     </button>
                 </div>

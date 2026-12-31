@@ -1,7 +1,7 @@
 @if (Context?.Summary is not null)
 {
     var s = Context.Summary;
-    <StatCard Title="Low Stock Alert"
+    <StatCard Title="কম স্টকের সতর্কতা"
               Value="@WidgetFormat.Number(s.LowStockCount)"
               Icon="fa-solid fa-triangle-exclamation"
               Color="@(s.LowStockCount > 0 ? "#dc2626" : "#16a34a")"

@@ -42,17 +42,17 @@
             {
                 <div class="license-block-overlay">
                     <div class="license-block-box">
-                        <h2>⚠️ System Locked</h2>
+                        <h2>⚠️ সিস্টেম লক করা আছে</h2>
                         <p>@licenseMessage</p>
                         <button class="btn btn-primary mt-3" @onclick="RecheckLicense" disabled="@isChecking">
                             @if (isChecking)
                             {
                                 <span class="spinner-border spinner-border-sm me-1"></span>
-                                <span>Checking...</span>
+                                <span>যাচাই হচ্ছে...</span>
                             }
                             else
                             {
-                                <span>🔄 Refresh</span>
+                                <span>🔄 রিফ্রেশ</span>
                             }
                         </button>
                     </div>

@@ -1,10 +1,10 @@
 @if (Context?.Summary is not null)
 {
     var items = Context.Summary.TopDsrThisMonth ?? new List<TopDsrItem>();
-    <WidgetShell Title="Top DSR This Month" Icon="fa-solid fa-trophy" Href="/Sales">
+    <WidgetShell Title="এই মাসের সেরা DSR" Icon="fa-solid fa-trophy" Href="/Sales">
         @if (items.Count == 0)
         {
-            <div class="dp-empty">No sales this month yet.</div>
+            <div class="dp-empty">এই মাসে এখনো কোনো বিক্রয় হয়নি।</div>
         }
         else
         {
@@ -16,7 +16,7 @@
                         <span class="dp-rank">@(i + 1)</span>
                         <div class="dp-rank-main">
                             <div class="dp-rank-name" title="@item.Name">@item.Name</div>
-                            <div class="dp-rank-sub">@item.Orders order(s)</div>
+                            <div class="dp-rank-sub">@item.Orders টি অর্ডার</div>
                         </div>
                         <div class="dp-rank-amount">@WidgetFormat.Money(item.Sales, true)</div>
                     </div>

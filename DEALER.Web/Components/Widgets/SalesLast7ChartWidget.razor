@@ -5,10 +5,10 @@
     double total = points.Sum(p => p.Sales);
     int orders = points.Sum(p => p.Orders);
 
-    <WidgetShell Title="Sales Last 7 Days" Icon="fa-solid fa-chart-column" Href="/Graphs">
+    <WidgetShell Title="গত ৭ দিনের বিক্রয়" Icon="fa-solid fa-chart-column" Href="/Graphs">
         @if (points.Count == 0 || total == 0)
         {
-            <div class="dp-empty">No sales in the last 7 days.</div>
+            <div class="dp-empty">গত ৭ দিনে কোনো বিক্রয় হয়নি।</div>
         }
         else
         {
@@ -16,23 +16,23 @@
                 @foreach (var p in points)
                 {
                     double pct = max > 0 ? Math.Max(4, p.Sales / max * 100) : 4;
-                    <div class="dp-bar-col" title="@($"{p.Day:dd MMM}: {WidgetFormat.Money(p.Sales)} ({p.Orders} orders)")">
+                    <div class="dp-bar-col" title="@($"{p.Day:dd MMM}: {WidgetFormat.Money(p.Sales)} ({p.Orders} টি অর্ডার)")">
                         <div class="dp-bar-value">@WidgetFormat.Money(p.Sales, true)</div>
                         <div class="dp-bar-track">
                             <div class="dp-bar-fill" style="@($"height:{pct.ToString("0.#", CultureInfo.InvariantCulture)}%")"></div>
                         </div>
                         <div class="dp-bar-label">
-                            @p.Day.ToString("ddd")
+                            @p.Day.ToString("ddd", new CultureInfo("bn-BD"))
                             <small>@p.Day.ToString("dd MMM")</small>
                         </div>
                     </div>
                 }
             </div>
             <div class="dp-chart-foot">
-                <span>7-day total</span>
+                <span>৭ দিনের মোট</span>
                 <strong>@WidgetFormat.Money(total)</strong>
                 <span class="dp-chart-foot-sep">·</span>
-                <span>@orders order(s)</span>
+                <span>@orders টি অর্ডার</span>
             </div>
         }
     </WidgetShell>

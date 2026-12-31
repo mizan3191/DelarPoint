@@ -1,12 +1,12 @@
 @if (Context?.Summary is not null)
 {
     var s = Context.Summary;
-    <StatCard Title="Total Payable / Supplier Due"
+    <StatCard Title="মোট প্রদেয় / সাপ্লায়ার বাকি"
               Value="@WidgetFormat.Money(s.PayableTotal)"
               Icon="fa-solid fa-file-invoice"
               Color="#b45309"
               Href="/SupplierDuesHistory"
-              Subtitle="@($"{s.PayableCount} supplier(s) payable")" />
+              Subtitle="@($"{s.PayableCount} জন সাপ্লায়ারের পাওনা আছে")" />
 }
 
 @code {

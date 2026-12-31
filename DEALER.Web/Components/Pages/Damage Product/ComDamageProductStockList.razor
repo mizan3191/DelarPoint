@@ -2,12 +2,14 @@
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
+<PageTitle>ড্যামেজ পণ্যের স্টক তালিকা</PageTitle>
+
 <Message @ref="notificationComponent" />
-<h3>Damage  Product Stock List </h3>
+<h3>ড্যামেজ পণ্যের স্টক তালিকা </h3>
 
 @if (DamageProductList == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
@@ -22,23 +24,23 @@ else
                 </span>
 
                 <!-- Search Text Box -->
-                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="Search..." @oninput="OnSearch"
+                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="খুঁজুন..." @oninput="OnSearch"
                                Style="border: none; box-shadow: none; padding-left: 0.5rem;" />
             </div>
 
             <!-- Export Button -->
             <div class="d-flex align-items-center border rounded me-3" style="width: fit-content;">
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem;" Wrap="FlexWrap.Wrap" Style="padding-left: 0.10rem;">
-                    <RadzenButton Text="Export To PDF" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
+                    <RadzenButton Text="PDF এক্সপোর্ট" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
                 </RadzenStack>
             </div>
 
         </div>
-        <RadzenDataGrid Data="@FilterDamageProductList" TItem="DamageProductSummaryDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@FilterDamageProductList" TItem="DamageProductSummaryDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="DamageProductSummaryDTO" Property="@nameof(DamageProductSummaryDTO.SupplierName)" Title="Company Name" Width="200px" />
-                <RadzenDataGridColumn TItem="DamageProductSummaryDTO" Property="@nameof(DamageProductSummaryDTO.ProductName)" Title="Product Name" Width="200px" />
-                <RadzenDataGridColumn TItem="DamageProductSummaryDTO" Title="Quantity" Width="100px">
+                <RadzenDataGridColumn TItem="DamageProductSummaryDTO" Property="@nameof(DamageProductSummaryDTO.SupplierName)" Title="কোম্পানির নাম" Width="200px" />
+                <RadzenDataGridColumn TItem="DamageProductSummaryDTO" Property="@nameof(DamageProductSummaryDTO.ProductName)" Title="পণ্যের নাম" Width="200px" />
+                <RadzenDataGridColumn TItem="DamageProductSummaryDTO" Title="পরিমাণ" Width="100px">
                     <Template Context="item">
                         <div>@item.TotalQuantity</div>
                     </Template>
@@ -46,7 +48,7 @@ else
                         <div class="fw-bold">@FilterDamageProductList.Sum(o => o.TotalQuantity)</div>
                     </FooterTemplate>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DamageProductSummaryDTO" Title="Total Price" Width="100px" TextAlign="TextAlign.Right">
+                <RadzenDataGridColumn TItem="DamageProductSummaryDTO" Title="মোট দাম" Width="100px" TextAlign="TextAlign.Right">
                     <Template Context="item">
                         <div>@item.TotalPrice.ToString("N2")</div>
                     </Template>
@@ -124,7 +126,7 @@ else
                 page.MarginRight(40);   // Right margin
 
                 page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10));
+                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
                 page.Header().Element(ComposeHeader);
 
@@ -143,10 +145,10 @@ else
                         // Header
                         table.Header(header =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Company Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Product Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Quantity").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Price").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("কোম্পানির নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("পণ্যের নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("পরিমাণ").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("দাম").Bold();
                         });
 
                         // Data rows
@@ -160,7 +162,7 @@ else
 
 
                         // Total Row
-                        table.Cell().ColumnSpan(2).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("Total").Bold();
+                        table.Cell().ColumnSpan(2).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
                         table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDamageProductList.Sum(x => x.TotalQuantity)}").Bold();
                         table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDamageProductList.Sum(x => x.TotalPrice):N2}").Bold();
                     });
@@ -196,7 +198,7 @@ else
             {
                 column.Item().AlignCenter().Text($"{company.CompanyName}").Bold().FontSize(16);
                 column.Item().AlignCenter().Text($"{company.Address}").FontSize(10);
-                column.Item().AlignCenter().Text($"Damage Product Stock List Report").Bold().FontSize(10);
+                column.Item().AlignCenter().Text($"ড্যামেজ পণ্য স্টক তালিকা রিপোর্ট").Bold().FontSize(10);
             });
         });
     }

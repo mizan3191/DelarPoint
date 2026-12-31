@@ -36,7 +36,7 @@ public static class WidgetFormat
         return "৳" + value.ToString("N0", Culture);
     }
 
-    public static string? Trend(double current, double previous, string suffix = "vs previous")
+    public static string? Trend(double current, double previous, string suffix = "আগের তুলনায়")
     {
         if (previous == 0)
         {

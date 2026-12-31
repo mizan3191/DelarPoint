@@ -1,12 +1,12 @@
 @if (Context?.Summary is not null)
 {
     var s = Context.Summary;
-    <StatCard Title="This Month Expense"
+    <StatCard Title="এই মাসের খরচ"
               Value="@WidgetFormat.Money(s.MonthExpense)"
               Icon="fa-solid fa-money-bill-wave"
               Color="#be123c"
               Href="/Expenses"
-              Subtitle="@($"{DateTime.Today:MMMM yyyy} total")" />
+              Subtitle="@($"{DateTime.Today:MMMM yyyy} এর মোট")" />
 }
 
 @code {

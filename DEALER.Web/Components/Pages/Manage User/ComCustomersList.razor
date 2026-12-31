@@ -2,6 +2,8 @@
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
+<PageTitle>স্টাফ</PageTitle>
+
 <link rel="stylesheet" href="~/boniyadistyle.css" />
 
 @inject DialogService DialogService
@@ -19,11 +21,11 @@
     }
 </style>
 
-<h3>Staffs</h3>
+<h3>স্টাফ</h3>
 
 @if (Customers == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
@@ -31,7 +33,7 @@ else
 
         <div class="d-flex align-items-center mb-3" style="width: 100%;">
             <!-- Add New Button -->
-            <RadzenButton Click="@AddNew" Text="Add New" ButtonStyle="ButtonStyle.Success" class="me-3" />
+            <RadzenButton Click="@AddNew" Text="নতুন যোগ করুন" ButtonStyle="ButtonStyle.Success" class="me-3" />
 
             <!-- Search Box -->
             <div class="d-flex align-items-center border rounded me-3" style="width: fit-content;">
@@ -41,30 +43,30 @@ else
                 </span>
 
                 <!-- Search Text Box -->
-                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="Search..." @oninput="OnSearch"
+                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="খুঁজুন..." @oninput="OnSearch"
                                Style="border: none; box-shadow: none; padding-left: 0.5rem;" />
             </div>
 
             <!-- Export Button -->
             <div class="d-flex align-items-center border rounded me-3" style="width: fit-content;">
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem;" Wrap="FlexWrap.Wrap" Style="padding-left: 0.10rem;">
-                    <RadzenButton Text="Export To PDF" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
+                    <RadzenButton Text="PDF এক্সপোর্ট" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
                 </RadzenStack>
             </div>
 
         </div>
 
-        <RadzenDataGrid Data="@FilterCustomers" TItem="Customer" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@FilterCustomers" TItem="Customer" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="Customer" Property="@nameof(Customer.Name)" Title="Name" Width="150px" />
-                <RadzenDataGridColumn TItem="Customer" Title="Staff Type" Width="100px">
+                <RadzenDataGridColumn TItem="Customer" Property="@nameof(Customer.Name)" Title="নাম" Width="150px" />
+                <RadzenDataGridColumn TItem="Customer" Title="স্টাফের ধরন" Width="100px">
                     <Template Context="item">
                         <div>@item.CustomerType.Name</div>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="Customer" Property="@nameof(Customer.Phone)" Title="Phone" Width="100px" />
-                <RadzenDataGridColumn TItem="Customer" Property="@nameof(Customer.FullAddress)" Title="Address" Width="250px" />
-                <RadzenDataGridColumn TItem="Customer" Title="Disable" Width="80px">
+                <RadzenDataGridColumn TItem="Customer" Property="@nameof(Customer.Phone)" Title="ফোন" Width="100px" />
+                <RadzenDataGridColumn TItem="Customer" Property="@nameof(Customer.FullAddress)" Title="ঠিকানা" Width="250px" />
+                <RadzenDataGridColumn TItem="Customer" Title="নিষ্ক্রিয়" Width="80px">
                     <Template Context="item">
                         @{
                             bool isDisabled = item.IsDisable == true;
@@ -74,16 +76,16 @@ else
                         <span class="@badgeColor">@text</span>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="Customer" Title="Actions" Width="120px">
+                <RadzenDataGridColumn TItem="Customer" Title="কাজ" Width="120px">
                     <Template Context="customer">
                         <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Small"
-                                      Click="() => Edit(customer.Id)" style="margin-right: 5px;" title="Edit" />
+                                      Click="() => Edit(customer.Id)" style="margin-right: 5px;" title="সম্পাদনা" />
                         @* <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
                                       Click="() => ConfirmDelete(customer.Id)" title="Delete" /> *@
                         <RadzenButton Icon="visibility" ButtonStyle="ButtonStyle.Secondary" Size="ButtonSize.Small"
-                                      Click="() => ViewOrder(customer.Id)" style="margin-right: 5px;" title="View" />
+                                      Click="() => ViewOrder(customer.Id)" style="margin-right: 5px;" title="দেখুন" />
                         <RadzenButton Icon="payment" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
-                                      Click="() => MakePayment(customer.Id)" title="Payment" />
+                                      Click="() => MakePayment(customer.Id)" title="পেমেন্ট" />
                     </Template>
                 </RadzenDataGridColumn>
 
@@ -99,36 +101,36 @@ else
         <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
             <div class="modal-content card dataFormPop">
                 <div class="modal-header">
-                    <h3>@(Customer.Id > 0 ? "Edit Staff" : "Add Staff")</h3>
+                    <h3>@(Customer.Id > 0 ? "স্টাফ সম্পাদনা" : "স্টাফ যোগ করুন")</h3>
                 </div>
 
                 <EditForm Model="@Customer" OnValidSubmit="HandleSubmit">
                     <div class="card dataForm ">
                         <div class="row m-3 ">
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk" for="CustomerType">Staff Type</label>
+                                <label class="Asterisk" for="CustomerType">স্টাফের ধরন</label>
                                 <RadzenDropDown @bind-Value="Customer.CustomerTypeId"
                                                 Data="@CustomerTypeList"
                                                 TextProperty="Name"
                                                 ValueProperty="Id"
-                                                Placeholder="Select Customer Type"
+                                                Placeholder="স্টাফের ধরন নির্বাচন করুন"
                                                 Class="w-100"
                                                 AllowClear="true"
                                                 AllowFiltering="true"
                                                 FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" />
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk">Name</label>
+                                <label class="Asterisk">নাম</label>
                                 <InputText @bind-Value="Customer.Name" class="form-control"></InputText>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label>Phone</label>
+                                <label>ফোন</label>
                                 <InputText @bind-Value="Customer.Phone" class="form-control"></InputText>
                             </div>
                         </div>
                         <div class="row m-3 ">
                             <div class="col-md-4 mb-3">
-                                <label>Email</label>
+                                <label>ইমেইল</label>
                                 <InputText @bind-Value="Customer.Email" class="form-control"></InputText>
                             </div>
                             @* <div class="col-md-4 mb-3">
@@ -141,22 +143,22 @@ else
                             </div> *@
                        
                             <div class="col-md-4 mb-3">
-                                <label>Village</label>
+                                <label>গ্রাম</label>
                                 <InputText @bind-Value="Customer.Village" class="form-control"></InputText>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label>Upazilla</label>
+                                <label>উপজেলা</label>
                                 <InputText @bind-Value="Customer.Upazilla" class="form-control"></InputText>
                             </div>
                         </div>
                         <div class="row m-3 ">
                             <div class="col-md-4 mb-3">
-                                <label>District</label>
+                                <label>জেলা</label>
                                 <InputText @bind-Value="Customer.District" class="form-control"></InputText>
                             </div>
 
                             <div class="col-md-4 mb-3">
-                                <label>Optional Phone</label>
+                                <label>ফোন (ঐচ্ছিক)</label>
                                 <InputText @bind-Value="Customer.OptionalPhone" class="form-control"></InputText>
                             </div>
 
@@ -165,7 +167,7 @@ else
                                 <div class="col-md-4 mb-3">
                                     <div class="form-check mb-3 pt-4">
                                         <InputCheckbox @bind-Value="Customer.IsDisable" class="form-check-input custom-checkbox-lg" id="disableCheck" />
-                                        <label class="form-check-label" for="disableCheck">Disable</label>
+                                        <label class="form-check-label" for="disableCheck">নিষ্ক্রিয়</label>
                                     </div>
                                 </div>
                             }
@@ -173,8 +175,8 @@ else
 
                             <br />
                             <div class="col-md-12">
-                                <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
-                                <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
+                                <RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                                <RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
                             </div>
                         </div>
                     </div>
@@ -313,12 +315,12 @@ else
     {
         var options = new ConfirmOptions()
         {
-            OkButtonText = "Yes, Delete",
-            CancelButtonText = "No, Keep",
+            OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+            CancelButtonText = "না, রাখুন",
             ShowClose = true,
         };
 
-        bool? confirmed = await DialogService.Confirm("Are you absolutely sure you want to delete this item?", "Delete Confirmation", options);
+        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
 
         if (confirmed == true)
         {
@@ -386,7 +388,7 @@ else
                 page.MarginRight(40);   // Right margin
 
                 page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10));
+                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
                 page.Header().Element(ComposeHeader);
 
@@ -405,10 +407,10 @@ else
                         // Header
                         table.Header(header =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Customer Type").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Phone").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Address").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("স্টাফের ধরন").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("ফোন").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("ঠিকানা").Bold();
                         });
 
                         // Data rows
@@ -454,7 +456,7 @@ else
             {
                 column.Item().AlignCenter().Text($"{company.CompanyName}").Bold().FontSize(16);
                 column.Item().AlignCenter().Text($"{company.Address}").FontSize(10);
-                column.Item().AlignCenter().Text($"Customer List Report").Bold().FontSize(10);
+                column.Item().AlignCenter().Text($"কাস্টমার তালিকা রিপোর্ট").Bold().FontSize(10);
             });
         });
     }

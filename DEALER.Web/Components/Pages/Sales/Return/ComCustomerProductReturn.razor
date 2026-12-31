@@ -4,6 +4,8 @@
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
+<PageTitle>বিক্রয় ফেরত এন্ট্রি</PageTitle>
+
 <Message @ref="notificationComponent" />
 
 <style>
@@ -82,14 +84,14 @@
         }
 </style>
 
-<h3>Sales Return Entry</h3>
+<h3>বিক্রয় ফেরত এন্ট্রি</h3>
 
 <div class="card dataForm mt-3 ">
     <table class="table">
         <thead>
             <tr>
-                <th>Product</th>
-                <th>T Qty</th>
+                <th>পণ্য</th>
+                <th>মোট পরিমাণ</th>
                 <th>C/B</th>
                 <th>P/D</th>
                 <th>P/Q</th>
@@ -98,7 +100,7 @@
                 <th class="text-center">U/P</th>
                 @* <th class="text-end">D A</th> *@
                 <th class="text-end">R/P</th>
-                <th class="text-end">Price</th>
+                <th class="text-end">দাম</th>
             </tr>
         </thead>
         <tbody>
@@ -163,9 +165,9 @@
                 {
                     <tr>
                         <td colspan="8">
-                            <strong>Gift Item:</strong> @orderDetail.FreeProductOffer.ProductName
-                            <strong>Buy Quantity: </strong>@orderDetail.FreeProductOffer.BuyQuantity
-                            <strong>Free Quantity:</strong> @orderDetail.FreeProductOffer.FreeQuantity
+                            <strong>গিফট আইটেম:</strong> @orderDetail.FreeProductOffer.ProductName
+                            <strong>কেনা পরিমাণ: </strong>@orderDetail.FreeProductOffer.BuyQuantity
+                            <strong>ফ্রি পরিমাণ:</strong> @orderDetail.FreeProductOffer.FreeQuantity
                         </td>
                     </tr>
                 }
@@ -173,7 +175,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="8" class="text-end"><strong>Total Price:</strong></td>
+                <td colspan="8" class="text-end"><strong>মোট দাম:</strong></td>
                 <td colspan="1" class="text-end"><strong>@ReturnOrderDetails.Sum(od => od.ReturnPrice).ToString("N2")</strong></td>
                 <td colspan="1" class="text-end"><strong>@ReturnOrderDetails.Sum(od => od.Price).ToString("N2")</strong></td>
             </tr>
@@ -181,8 +183,8 @@
     </table>
 </div>
 
-<RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Click="SaveOrder" class="mt-2 mb-2" />
-<RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
+<RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Click="SaveOrder" class="mt-2 mb-2" />
+<RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
 
 @code {
     [Parameter]
@@ -298,7 +300,7 @@ notificationComponent.Show(
     {
         if (CustomerProductReturn.CustomerId <= 0)
         {
-            Console.WriteLine("CustomerId is required to save the order.");
+            Console.WriteLine("অর্ডার সংরক্ষণ করতে কাস্টমার আইডি আবশ্যক।");
             return;
         }
 

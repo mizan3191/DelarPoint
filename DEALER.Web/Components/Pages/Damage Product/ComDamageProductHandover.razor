@@ -4,9 +4,11 @@
 
 @inject NotificationService NotificationService
 
+<PageTitle>ড্যামেজ পণ্য হস্তান্তর</PageTitle>
+
 <Message @ref="notificationComponent" />
 
-<h3>Damage Product Handover</h3>
+<h3>ড্যামেজ পণ্য হস্তান্তর</h3>
 @* 
 <div class="row">
     <div class="col-md-4">
@@ -44,27 +46,27 @@
                 FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" />
             </div> *@
             <div class="col-md-4 mb-3">
-                <label class="Asterisk">Total Price</label>
+                <label class="Asterisk">মোট দাম</label>
                 <InputNumber @bind-Value="DamageProductHandover.TotalPrice" class="form-control" disabled></InputNumber>
             </div>
        @*  </div>
         <div class="row m-3"> *@
             <div class="col-md-4 mb-3">
-                <label class="Asterisk">Extra Price</label>
+                <label class="Asterisk">অতিরিক্ত দাম</label>
                 <InputNumber @bind-Value="DamageProductHandover.ExtraPrice" class="form-control"></InputNumber>
             </div>
             <div class="col-md-4 mb-3">
-                <label class="Asterisk">Discount Price</label>
+                <label class="Asterisk">ছাড়ের দাম</label>
                 <InputNumber @bind-Value="DamageProductHandover.DiscountPrice" class="form-control"></InputNumber>
             </div>
             <div class="col-md-4 d-flex align-items-end">
-                <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                <RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
             </div>
         </div>
     </div>
 </EditForm>
 
-<RadzenDataGrid @ref="grid"
+<RadzenDataGrid EmptyText="কোনো ডেটা নেই" @ref="grid"
 AllowRowSelectOnRowClick="@allowRowSelectOnRowClick"
 AllowFiltering="true"
 AllowPaging="true"
@@ -79,7 +81,7 @@ SelectionMode="DataGridSelectionMode.Multiple"
                 <RadzenCheckBox TabIndex="-1"
                 TriState="false"
                 TValue="bool?"
-                InputAttributes="@(new Dictionary<string,object>(){ { "aria-label", "Select all items" }})"
+                InputAttributes="@(new Dictionary<string,object>(){ { "aria-label", "সব নির্বাচন করুন" }})"
                 Value="@(selectedItems == null || selectedItems?.Any() != true ? false : !damageProductList.All(i => selectedItems.Contains(i)) ? null : damageProductList.Any(i => selectedItems.Contains(i)))"
                 Change="@(args => selectedItems = args == true ? damageProductList.ToList() : new List<DamageProductHandoverDTO>())" />
             </HeaderTemplate>
@@ -87,7 +89,7 @@ SelectionMode="DataGridSelectionMode.Multiple"
                 <RadzenCheckBox TabIndex="-1"
                 TriState="false"
                 Value="@(selectedItems != null && selectedItems.Contains(data))"
-                InputAttributes="@(new Dictionary<string,object>(){ { "aria-label", "Select item" }})"
+                InputAttributes="@(new Dictionary<string,object>(){ { "aria-label", "আইটেম নির্বাচন করুন" }})"
                 TValue="bool"
                 Change="@((args) => { if (!allowRowSelectOnRowClick) { grid.SelectRow(data); }})" />
             </Template>
@@ -95,14 +97,14 @@ SelectionMode="DataGridSelectionMode.Multiple"
 
 @*         <RadzenDataGridColumn Property="Id" Title="ID" />
         <RadzenDataGridColumn Property="DamageReturnIdList" Title="Return ID List" /> *@
-        <RadzenDataGridColumn Property="Products" Title="Products" />
-        <RadzenDataGridColumn Property="Quantity" Title="Quantity" />
-        <RadzenDataGridColumn Property="UnitPrice" Title="Unit Price" TextAlign="TextAlign.Right">
+        <RadzenDataGridColumn Property="Products" Title="পণ্য" />
+        <RadzenDataGridColumn Property="Quantity" Title="পরিমাণ" />
+        <RadzenDataGridColumn Property="UnitPrice" Title="একক দাম" TextAlign="TextAlign.Right">
             <Template Context="item">
                 <div>@item.UnitPrice.ToString("N2")</div>
             </Template>
         </RadzenDataGridColumn>
-        <RadzenDataGridColumn Property="TotalPrice" Title="Total Price" TextAlign="TextAlign.Right">
+        <RadzenDataGridColumn Property="TotalPrice" Title="মোট দাম" TextAlign="TextAlign.Right">
             <Template Context="item">
                 <div>@item.TotalPrice.ToString("N2")</div>
             </Template>
@@ -222,7 +224,7 @@ SelectionMode="DataGridSelectionMode.Multiple"
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error initializing component: {ex.Message}");
+            Console.WriteLine($"কম্পোনেন্ট চালু করতে ত্রুটি: {ex.Message}");
             // Handle error
         }
     }
@@ -264,25 +266,25 @@ SelectionMode="DataGridSelectionMode.Multiple"
 
             if (DamageProductHandover.DamageProductHandoverDetails == null || !DamageProductHandover.DamageProductHandoverDetails.Any())
             {
-                notificationComponent.Show("Empty Handover", "You must add at least one product", NotificationSeverity.Warning);
+                notificationComponent.Show("হস্তান্তর নির্বাচন করুন", "আপনাকে অন্তত একটি পণ্য যোগ করতে হবে", NotificationSeverity.Warning);
                 return;
             }
 
             if (DamageProductHandover.CustomerId <= 0)
             {
-                notificationComponent.Show("Validation Summary", "Issued By must be select Handover on Company", NotificationSeverity.Error);
+                notificationComponent.Show("যাচাইকরণ", "হস্তান্তরের জন্য ইস্যুকারী নির্বাচন করতে হবে", NotificationSeverity.Error);
                 return;
             }
 
             if (DamageProductHandover.Id > 0)
             {
                 m_DamageProductHandover.UpdateDamageProductHandover(DamageProductHandover);
-                notificationComponent.Show("Update Summary", "Damage Product has been successfully Handover on Company", NotificationSeverity.Warning);
+                notificationComponent.Show("আপডেটের ফলাফল", "ড্যামেজ পণ্য সফলভাবে কোম্পানিতে হস্তান্তর করা হয়েছে", NotificationSeverity.Warning);
             }
             else
             {
                 m_DamageProductHandover.CreateDamageProductHandover(DamageProductHandover);
-                notificationComponent.Show("Added Summary", "Damage Product has been successfully Handover on Company", NotificationSeverity.Success);
+                notificationComponent.Show("যোগ করার ফলাফল", "ড্যামেজ পণ্য সফলভাবে কোম্পানিতে হস্তান্তর করা হয়েছে", NotificationSeverity.Success);
             }
 
             _navigationManager.NavigateTo($"/DamageStock", true);

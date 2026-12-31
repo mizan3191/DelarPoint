@@ -1,7 +1,7 @@
 @if (Context?.Summary is not null)
 {
     var s = Context.Summary;
-    <StatCard Title="Today's Expense"
+    <StatCard Title="আজকের খরচ"
               Value="@WidgetFormat.Money(s.TodayExpense)"
               Icon="fa-solid fa-wallet"
               Color="#dc2626"

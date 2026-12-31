@@ -1,10 +1,10 @@
 @if (Context?.Summary is not null)
 {
     var items = Context.Summary.RecentExpenses ?? new List<RecentExpenseItem>();
-    <WidgetShell Title="Recent Expenses" Icon="fa-solid fa-wallet" Href="/DailyExpense">
+    <WidgetShell Title="সাম্প্রতিক খরচ" Icon="fa-solid fa-wallet" Href="/DailyExpense">
         @if (items.Count == 0)
         {
-            <div class="dp-empty">No expenses recorded.</div>
+            <div class="dp-empty">কোনো খরচের রেকর্ড নেই।</div>
         }
         else
         {

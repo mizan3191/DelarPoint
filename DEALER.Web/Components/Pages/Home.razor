@@ -7,20 +7,20 @@
 @inject IWidgetManager m_Widgets
 @inject AuthenticationStateProvider AuthStateProvider
 
-<PageTitle>Dashboard</PageTitle>
+<PageTitle>ড্যাশবোর্ড</PageTitle>
 
 <div class="dp-dashboard">
     <div class="dp-dash-head">
         <div>
-            <h3 class="dp-dash-title">@(summary?.CompanyName ?? "DelarPoint") Dashboard</h3>
+            <h3 class="dp-dash-title">@(summary?.CompanyName ?? "DelarPoint") ড্যাশবোর্ড</h3>
             <div class="dp-dash-sub">
-                Welcome back, <strong>@username</strong>
+                স্বাগতম, <strong>@username</strong>
                 <span class="dp-dash-dot">·</span>
-                @DateTime.Now.ToString("dddd, dd MMMM yyyy")
+                @DateTime.Now.ToString("dddd, dd MMMM yyyy", new CultureInfo("bn-BD"))
                 @if (summary is not null)
                 {
                     <span class="dp-dash-dot">·</span>
-                    <span>Updated @WidgetFormat.Time(summary.GeneratedAt)</span>
+                    <span>আপডেট: @WidgetFormat.Time(summary.GeneratedAt)</span>
                 }
             </div>
         </div>
@@ -29,14 +29,14 @@
             @if (isAdmin)
             {
                 <a href="/DashboardWidgets" class="btn btn-sm btn-outline-primary">
-                    <i class="fa-solid fa-sliders"></i> Manage Widgets
+                    <i class="fa-solid fa-sliders"></i> উইজেট ম্যানেজ
                 </a>
             }
             <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="ResetToDefaultsAsync" disabled="@(loading || resetting)">
-                <i class="fa-solid fa-rotate-left @(resetting ? "fa-spin" : "")"></i> Reset Layout
+                <i class="fa-solid fa-rotate-left @(resetting ? "fa-spin" : "")"></i> লেআউট রিসেট
             </button>
             <button type="button" class="btn btn-sm btn-primary" @onclick="RefreshAsync" disabled="@loading">
-                <i class="fa-solid fa-arrows-rotate @(loading ? "fa-spin" : "")"></i> Refresh
+                <i class="fa-solid fa-arrows-rotate @(loading ? "fa-spin" : "")"></i> রিফ্রেশ
             </button>
         </div>
     </div>
@@ -59,7 +59,7 @@
     {
         <div class="dp-loading">
             <span class="spinner-border spinner-border-sm text-primary"></span>
-            <span>Loading dashboard...</span>
+            <span>ড্যাশবোর্ড লোড হচ্ছে...</span>
         </div>
     }
     else if (summary is not null)
@@ -68,8 +68,8 @@
         {
             <div class="dp-empty-panel">
                 <i class="fa-solid fa-table-columns fa-2x"></i>
-                <div class="mt-2">No widgets are assigned to your account yet.</div>
-                <div class="dp-muted mt-1">Use <strong>Reset Layout</strong> to load the default widgets for your role.</div>
+                <div class="mt-2">আপনার অ্যাকাউন্টে এখনো কোনো উইজেট নির্ধারণ করা হয়নি।</div>
+                <div class="dp-muted mt-1">ব্যবহার করুন <strong>লেআউট রিসেট</strong> আপনার রোলের ডিফল্ট উইজেট লোড করতে।</div>
             </div>
         }
         else
@@ -185,7 +185,7 @@
         }
         catch (Exception ex)
         {
-            errorMessage = "Dashboard data could not be loaded. " + ex.Message;
+            errorMessage = "ড্যাশবোর্ডের ডেটা লোড করা যায়নি। " + ex.Message;
         }
         finally
         {
@@ -209,11 +209,11 @@
             await m_Widgets.EnsureWidgetsTableAsync();
             await m_Widgets.ResetUserWidgetsAsync(userId, role);
             await LoadAsync();
-            infoMessage = "Your dashboard has been reset to the default widgets for your role.";
+            infoMessage = "আপনার ড্যাশবোর্ড আপনার রোলের ডিফল্ট উইজেটে রিসেট হয়েছে।";
         }
         catch (Exception ex)
         {
-            errorMessage = "Layout could not be reset. " + ex.Message;
+            errorMessage = "লেআউট রিসেট করা যায়নি। " + ex.Message;
         }
         finally
         {

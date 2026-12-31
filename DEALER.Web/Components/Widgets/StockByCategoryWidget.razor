@@ -2,10 +2,10 @@
 {
     var items = Context.Summary.StockByCategory ?? new List<CategoryStockItem>();
     double max = items.Count > 0 ? items.Max(x => x.StockValue) : 0;
-    <WidgetShell Title="Stock by Category" Icon="fa-solid fa-layer-group" Href="/Products">
+    <WidgetShell Title="ক্যাটাগরি অনুযায়ী স্টক" Icon="fa-solid fa-layer-group" Href="/Products">
         @if (items.Count == 0)
         {
-            <div class="dp-empty">No products found.</div>
+            <div class="dp-empty">কোনো পণ্য পাওয়া যায়নি।</div>
         }
         else
         {
@@ -21,7 +21,7 @@
                         <div class="dp-progress-track">
                             <div class="dp-progress-fill" style="@($"width:{pct.ToString("0.#", CultureInfo.InvariantCulture)}%")"></div>
                         </div>
-                        <div class="dp-progress-sub">@item.ProductCount product(s) · @WidgetFormat.Number(item.StockQty) pcs</div>
+                        <div class="dp-progress-sub">@item.ProductCount টি পণ্য · @WidgetFormat.Number(item.StockQty) পিস</div>
                     </div>
                 }
             </div>

@@ -1,4 +1,4 @@
-﻿namespace DEALER.DataAccess
+namespace DEALER.DataAccess
 {
     public class ProductReturnManager : BaseDataManager, IProductReturn
     {
@@ -305,7 +305,7 @@
                         OrderId = order.Id,
                         CustomerId = order.CustomerId,
                         Date = DateTime.UtcNow,
-                        PaymentMethod = "Product Return",
+                        PaymentMethod = "পণ্য ফেরত",
                         TotalAmount = order.TotalAmount,
                         CustomerProductReturnDetails = order.OrderDetails.Select(od => new CustomerProductReturnDetails
                         {
@@ -419,7 +419,7 @@
         //            OrderId = order.Id,
         //            CustomerId = order.CustomerId,
         //            Date = DateTime.UtcNow,
-        //            PaymentMethod = "Product Return",
+        //            PaymentMethod = "পণ্য ফেরত",
         //            TotalAmount = order.TotalAmount,
         //            CustomerProductReturnDetails = order.OrderDetails.Select(od => new CustomerProductReturnDetails
         //            {

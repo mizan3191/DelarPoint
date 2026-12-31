@@ -4,9 +4,11 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
 
+<PageTitle>ফ্রি পণ্য অফার</PageTitle>
+
 <Message @ref="notificationComponent" />
 
-<h3>Free Product Offer</h3>
+<h3>ফ্রি পণ্য অফার</h3>
 @if (FreeProductOffer != null)
 {
     <div class="card dataForm ">
@@ -14,12 +16,12 @@
             <div class="card dataForm">
                 <div class="row m-3">
                     <div class="col-md-4 mb-3">
-                        <label class="Asterisk">Product Name</label>
+                        <label class="Asterisk">পণ্যের নাম</label>
                         <InputText @bind-Value="ProductName" class="form-control" disabled />
                     </div>
 
                     <div class="col-md-4 mb-3">
-                        <label class="Asterisk">Gift Type</label>
+                        <label class="Asterisk">গিফটের ধরন</label>
                         <InputSelect @bind-Value="FreeProductOffer.GiftType" class="form-control">
                             @foreach (GiftType type in Enum.GetValues(typeof(GiftType)))
                             {
@@ -31,9 +33,9 @@
                     @if (FreeProductOffer.GiftType == GiftType.DifferentProduct)
                     {
                         <div class="col-md-4 mb-3">
-                            <label class="Asterisk">Select Free Product</label>
+                            <label class="Asterisk">ফ্রি পণ্য নির্বাচন করুন</label>
                             <InputSelect @bind-Value="FreeProductOffer.FreeProductId" class="form-control">
-                                <option value="">-- Select Product --</option>
+                                <option value="">-- পণ্য নির্বাচন করুন --</option>
                                 @foreach (var product in Products)
                                 {
                                     <option value="@product.Id">@product.Name</option>
@@ -45,7 +47,7 @@
                     @if (FreeProductOffer.GiftType == GiftType.CustomItem)
                     {
                         <div class="col-md-4 mb-3">
-                            <label class="Asterisk">Custom Gift Item</label>
+                            <label class="Asterisk">কাস্টম গিফট আইটেম</label>
                             <InputText @bind-Value="FreeProductOffer.CustomItem" class="form-control" />
                         </div>
                     }
@@ -53,22 +55,22 @@
 
                 <div class="row m-3">
                     <div class="col-md-4 mb-3">
-                        <label class="Asterisk">Buy Quantity</label>
+                        <label class="Asterisk">কেনা পরিমাণ</label>
                         <InputNumber @bind-Value="FreeProductOffer.BuyQuantity" class="form-control" />
                     </div>
                     <div class="col-md-4 mb-3">
-                        <label class="Asterisk">Free Quantity</label>
+                        <label class="Asterisk">ফ্রি পরিমাণ</label>
                         <InputNumber @bind-Value="FreeProductOffer.FreeQuantity" class="form-control" />
                     </div>
                     <div class="col-md-4 mb-3 d-flex align-items-center Asterisk">
                         <RadzenCheckBox @bind-Value="FreeProductOffer.IsActive" Name="IsActive" />
-                        <RadzenLabel Text="Active" Component="IsActive" class="ms-2" />
+                        <RadzenLabel Text="সক্রিয়" Component="IsActive" class="ms-2" />
                     </div>
                 </div>
 
                 <div class="col-md-12">
-                    <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
-                    <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
+                    <RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                    <RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
                 </div>
             </div>
         </EditForm>
@@ -76,7 +78,7 @@
 }
 else
 {
-    <p>Loading...</p>
+    <p>লোড হচ্ছে...</p>
 }
 
 @code {

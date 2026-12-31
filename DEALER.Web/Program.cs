@@ -72,6 +72,9 @@ builder.Services.AddScoped<ILicense, LicenseManager>();
 #endregion Services
 
 QuestPDF.Settings.License = LicenseType.Community;
+// Bengali text is rendered with the "Nirmala UI" font (see PdfFonts). Do not throw
+// if a machine lacks a glyph; fall back gracefully instead of failing the export.
+QuestPDF.Settings.CheckIfAllTextGlyphsAreAvailable = false;
 
 builder.Services.AddServerSideBlazor().AddCircuitOptions(options => {
     options.DetailedErrors = true;

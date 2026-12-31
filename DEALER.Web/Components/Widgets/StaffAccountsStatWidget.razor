@@ -1,12 +1,12 @@
 @if (Context?.Summary is not null)
 {
     var s = Context.Summary;
-    <StatCard Title="Staff Login Accounts"
+    <StatCard Title="স্টাফ লগইন অ্যাকাউন্ট"
               Value="@WidgetFormat.Number(s.TotalLoginUsers)"
               Icon="fa-solid fa-users-gear"
               Color="#475569"
               Href="/ManageUser"
-              Subtitle="@($"{s.ActiveLoginUsers} active login account(s)")" />
+              Subtitle="@($"{s.ActiveLoginUsers} টি সক্রিয় লগইন অ্যাকাউন্ট")" />
 }
 
 @code {

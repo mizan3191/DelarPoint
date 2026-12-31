@@ -5,6 +5,8 @@
 
 @attribute [Authorize(Roles = "Administrator")]
 
+<PageTitle>ইউজার ম্যানেজ</PageTitle>
+
 <Message @ref="notificationComponent" />
 
 @rendermode @(new InteractiveServerRenderMode(prerender:false))
@@ -15,7 +17,7 @@
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Manager User</h5>
+                    <h5 class="modal-title">ইউজার ম্যানেজ</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @onclick="HidePopup"></button>
                 </div>
 
@@ -23,21 +25,21 @@
                     <div class="modal-body">
                         <div class="row m-3 ">
                             <div class="col-md-4 mb-3">
-                                <label>Name</label>
+                                <label>নাম</label>
                                 <InputText @bind-Value="User.Name" class="form-control"></InputText>
                             </div>
 
                             @if (User.Id == 0)
                             {
                                 <div class="col-md-4 mb-3">
-                                    <label>Login Id</label>
+                                    <label>লগইন আইডি</label>
                                     <InputText @bind-Value="User.UserName" class="form-control"></InputText>
                                 </div>
                             }
                             else
                             {
                                 <div class="col-md-4 mb-3">
-                                    <label>Login Id</label>
+                                    <label>লগইন আইডি</label>
                                     <InputText @bind-Value="User.UserName" disabled class="form-control"></InputText>
                                 </div>
                             }
@@ -45,13 +47,13 @@
                             @if (User.Id == 0)
                             {
                                 <div class="col-md-4 mb-3">
-                                    <label>Password</label>
+                                    <label>পাসওয়ার্ড</label>
                                     <InputText @bind-Value="User.Password" class="form-control"></InputText>
                                 </div>
                             }
 
                             <div class="col-md-4 mb-3">
-                                <label>User Roles</label>
+                                <label>ইউজারের রোল</label>
                                 <InputSelect @bind-Value="User.UserRole" class="form-select">
                                     @foreach (Roles status in Enum.GetValues(typeof(Roles)))
                                     {
@@ -61,17 +63,17 @@
                             </div>
 
                             <div class="col-md-4 mb-3">
-                                <label>Email</label>
+                                <label>ইমেইল</label>
                                 <InputText @bind-Value="User.Email" class="form-control"></InputText>
                             </div>
 
                             @if (User.Id > 0)
                             {
                                 <div class="col-md-4 mb-3">
-                                    <label>Current Status</label>
+                                    <label>বর্তমান অবস্থা</label>
                                     <InputSelect @bind-Value="User.IsDisable" class="form-control">
-                                        <option value="true">Disable</option>
-                                        <option value="false">Active</option>
+                                        <option value="true">নিষ্ক্রিয়</option>
+                                        <option value="false">সক্রিয়</option>
                                     </InputSelect>
                                 </div>
                             }
@@ -81,14 +83,14 @@
                     <div class="modal-footer">
                         @if (User.Id == 0)
                         {
-                            <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                            <RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
                         }
                         else
                         {
-                            <RadzenButton Text="Update" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                            <RadzenButton Text="আপডেট" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
                         }
 
-                        <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="HidePopup" Class="m-2" />
+                        <RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="HidePopup" Class="m-2" />
 
                     </div>
                 </EditForm>
@@ -100,23 +102,23 @@
 
 @if (Users == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
     <div class="card-body p-0">
-        <RadzenButton Click="@Create" Text="Add New" ButtonStyle="ButtonStyle.Success"></RadzenButton>
+        <RadzenButton Click="@Create" Text="নতুন যোগ করুন" ButtonStyle="ButtonStyle.Success"></RadzenButton>
 
-        <RadzenDataGrid Data="@Users" TItem="AppUsersDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@Users" TItem="AppUsersDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="AppUsersDTO" Property="@nameof(AppUsersDTO.Name)" Title="Name" Width="250px" />
-                <RadzenDataGridColumn TItem="AppUsersDTO" Property="@nameof(AppUsersDTO.UserName)" Title="User Name" Width="200px" />
-                <RadzenDataGridColumn TItem="AppUsersDTO" Property="@nameof(AppUsersDTO.Role)" Title="Role" Width="150px" />
-                <RadzenDataGridColumn TItem="AppUsersDTO" Property="@nameof(AppUsersDTO.Email)" Title="Email" Width="200px" />
+                <RadzenDataGridColumn TItem="AppUsersDTO" Property="@nameof(AppUsersDTO.Name)" Title="নাম" Width="250px" />
+                <RadzenDataGridColumn TItem="AppUsersDTO" Property="@nameof(AppUsersDTO.UserName)" Title="ইউজার নাম" Width="200px" />
+                <RadzenDataGridColumn TItem="AppUsersDTO" Property="@nameof(AppUsersDTO.Role)" Title="রোল" Width="150px" />
+                <RadzenDataGridColumn TItem="AppUsersDTO" Property="@nameof(AppUsersDTO.Email)" Title="ইমেইল" Width="200px" />
 
-                <RadzenDataGridColumn TItem="AppUsersDTO" Title="Actions" Width="100px">
+                <RadzenDataGridColumn TItem="AppUsersDTO" Title="কাজ" Width="100px">
                     <Template Context="AppUsersDTO">
-                        <RadzenButton Text="Edit" ButtonStyle="ButtonStyle.Primary" Click="() => Edit(AppUsersDTO.Id)" />
+                        <RadzenButton Text="সম্পাদনা" ButtonStyle="ButtonStyle.Primary" Click="() => Edit(AppUsersDTO.Id)" />
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>
@@ -170,12 +172,12 @@ else
         if (User.Id > 0)
         {
             m_Account.UpdateUser(User);
-            notificationComponent.Show("Updated Summary", "User has been Updated successfully", NotificationSeverity.Warning);
+            notificationComponent.Show("আপডেটের ফলাফল", "ইউজার সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
         }
         else
         {
             m_Account.CreateUser(User);
-            notificationComponent.Show("Updated Summary", "User has been Added successfully", NotificationSeverity.Success);
+            notificationComponent.Show("আপডেটের ফলাফল", "ইউজার সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
         }
 
         LoadData();

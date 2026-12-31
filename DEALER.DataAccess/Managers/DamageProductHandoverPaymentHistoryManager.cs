@@ -1,4 +1,4 @@
-﻿
+
 namespace DEALER.DataAccess
 {
     public class DamageProductHandoverPaymentHistoryManager : BaseDataManager, IDamageProductHandoverPaymentHistory
@@ -31,7 +31,7 @@ namespace DEALER.DataAccess
                         CurrentBalance = existCurrentBalance + DamageProductHandoverPaymentHistory.AmountPaid,
                         Date = DamageProductHandoverPaymentHistory.Date,
                         DamageProductHandoverPaymentHistoryId = DamageProductHandoverPaymentHistory.Id,
-                        Resone = "Damage Product Due Payment",
+                        Resone = "ড্যামেজ পণ্য বাকি পেমেন্ট",
                     };
 
                     _dbContext.Add(transactionHistory);

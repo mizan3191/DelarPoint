@@ -7,8 +7,8 @@ namespace DEALER.Web.Components.Pages
         public static bool ValidateAndNotify<T>(
             IEnumerable<T> data,
             Message notificationComponent,
-            string title = "Warning",
-            string message = "Data is not available")
+            string title = "সতর্কতা",
+            string message = "কোনো ডেটা নেই")
         {
             if (data == null || !data.Any())
             {

@@ -1,10 +1,10 @@
 @if (Context?.Summary is not null)
 {
     var items = Context.Summary.LowStockProducts ?? new List<LowStockItem>();
-    <WidgetShell Title="Low Stock Products" Icon="fa-solid fa-triangle-exclamation" Href="/ReOrders">
+    <WidgetShell Title="কম স্টকের পণ্য" Icon="fa-solid fa-triangle-exclamation" Href="/ReOrders">
         @if (items.Count == 0)
         {
-            <div class="dp-empty">All products are above their reorder level.</div>
+            <div class="dp-empty">সব পণ্যের স্টক রি-অর্ডার লেভেলের উপরে আছে।</div>
         }
         else
         {
@@ -20,11 +20,11 @@
                                     <span>@item.SupplierName</span>
                                     <span>·</span>
                                 }
-                                <span>Reorder at @item.ReOrderLevel</span>
+                                <span>রি-অর্ডার লেভেল: @item.ReOrderLevel</span>
                             </div>
                         </div>
                         <span class="dp-badge @(item.StockQty <= 0 ? "dp-badge-danger" : "dp-badge-warning")">
-                            @item.StockQty pcs
+                            @item.StockQty পিস
                         </span>
                     </div>
                 }

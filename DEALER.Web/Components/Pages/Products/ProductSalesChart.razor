@@ -2,6 +2,8 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
 
+<PageTitle>পণ্য বিক্রয় চার্ট</PageTitle>
+
 @if (ProductId > 0)
 {
     <!-- Product Header -->
@@ -11,18 +13,18 @@
                 <h3>@ProductInfo.Name</h3>
             </div>
             <div class="col-md-6">
-                <strong>Company Name : </strong><span>@ProductInfo.Supplier.Name</span>
+                <strong>কোম্পানির নাম : </strong><span>@ProductInfo.Supplier.Name</span>
                 <br />
-                <strong>Re Order Level : </strong><span>@ProductInfo.ReOrderLevel</span>
+                <strong>রি-অর্ডার লেভেল : </strong><span>@ProductInfo.ReOrderLevel</span>
                 <br />
-                <strong>Stock Quantity : </strong><span>@ProductInfo.StockQty</span>
+                <strong>স্টকের পরিমাণ : </strong><span>@ProductInfo.StockQty</span>
             </div>
             <div class="col-md-6">
-                <strong>Category : </strong><span>@ProductInfo.ProductCategory.Name</span>
+                <strong>ক্যাটাগরি : </strong><span>@ProductInfo.ProductCategory.Name</span>
                 <br />
-                <strong>Packaging : </strong><span>@ProductInfo.Packaging.Name</span>
+                <strong>প্যাকেজিং : </strong><span>@ProductInfo.Packaging.Name</span>
                 <br />
-                <strong>Size : </strong><span>@ProductInfo.DisplayNameSize</span>
+                <strong>সাইজ : </strong><span>@ProductInfo.DisplayNameSize</span>
             </div>
         </div>
     </div>
@@ -32,13 +34,13 @@
     @* <h3>Product Sales @ProductInfo.Name History</h3> *@
     <div class="row p-2">
         <div class="col-md-4">
-            <RadzenDatePicker @bind-Value="startDate" DateFormat="yyyy-MM-dd" Placeholder="Select Start Date" Change="OnStartDateChanged" />
+            <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="startDate" DateFormat="yyyy-MM-dd" Placeholder="শুরুর তারিখ নির্বাচন করুন" Change="OnStartDateChanged" />
         </div>
         <div class="col-md-4">
-            <RadzenDatePicker @bind-Value="endDate" DateFormat="yyyy-MM-dd" Placeholder="Select End Date" Change="OnEndDateChanged" />
+            <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="endDate" DateFormat="yyyy-MM-dd" Placeholder="শেষ তারিখ নির্বাচন করুন" Change="OnEndDateChanged" />
         </div>
         <div class="col-md-4">
-            <RadzenButton Text="Filter" Click="FilterSalesData" Style="margin-top:5px;" />
+            <RadzenButton Text="ফিল্টার" Click="FilterSalesData" Style="margin-top:5px;" />
         </div>
     </div>
 </div>
@@ -46,7 +48,7 @@
 <div class="rz-p-0 rz-p-md-12">
     @if (ProductSales == null || !ProductSales.Any())
     {
-        <p>No data available.</p>
+        <p>কোনো ডেটা নেই।</p>
     }
     else
     {

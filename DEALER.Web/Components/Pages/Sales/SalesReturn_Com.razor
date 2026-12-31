@@ -2,13 +2,15 @@
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
+<PageTitle>বিক্রয় ফেরত হিস্টোরি</PageTitle>
+
 <Message @ref="notificationComponent" />
 
-<h3>Sales Return History</h3>
+<h3>বিক্রয় ফেরত হিস্টোরি</h3>
 
 @if (SalesReturnList == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
@@ -24,14 +26,14 @@ else
                 </span>
 
                 <!-- Search Text Box -->
-                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="Search..." @oninput="OnSearch"
+                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="খুঁজুন..." @oninput="OnSearch"
                                Style="border: none; box-shadow: none; padding-left: 0.5rem;" />
             </div>
 
             <!-- Export Button -->
             <div class="d-flex align-items-center border rounded me-3" style="width: fit-content;">
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem;" Wrap="FlexWrap.Wrap" Style="padding-left: 0.10rem;">
-                    <RadzenButton Text="Export To PDF" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
+                    <RadzenButton Text="PDF এক্সপোর্ট" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
                 </RadzenStack>
             </div>
 
@@ -41,26 +43,26 @@ else
             <!-- Date Filter - Now aligned to the right with consistent widths -->
             <div class="d-flex align-items-center">
                 <div class="d-flex align-items-center me-3">
-                    <RadzenDatePicker @bind-Value="fromDate" DateFormat="yyyy-MM-dd" Placeholder="Select Start Date"
+                    <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="fromDate" DateFormat="yyyy-MM-dd" Placeholder="শুরুর তারিখ নির্বাচন করুন"
                                       Style="width: 180px;" />
                 </div>
                 <div class="d-flex align-items-center">
-                    <RadzenDatePicker @bind-Value="toDate" DateFormat="yyyy-MM-dd" Placeholder="Select End Date"
+                    <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="toDate" DateFormat="yyyy-MM-dd" Placeholder="শেষ তারিখ নির্বাচন করুন"
                                       Style="width: 180px;" />
                 </div>
             </div>
         </div>
 
-        <RadzenDataGrid Data="@FilterSalesReturnList" TItem="SalesReturnDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowGrouping="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@FilterSalesReturnList" TItem="SalesReturnDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowGrouping="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="SalesReturnDTO" Property="@nameof(SalesReturnDTO.OrderId)" Title="ID" Width="50px" />
-                <RadzenDataGridColumn TItem="SalesReturnDTO" Property="@nameof(SalesReturnDTO.SupplierName)" Title="Company Name" Width="150px" />
-                <RadzenDataGridColumn TItem="SalesReturnDTO" Property="@nameof(SalesReturnDTO.Area)" Title="Area" Width="150px" />
+                <RadzenDataGridColumn TItem="SalesReturnDTO" Property="@nameof(SalesReturnDTO.OrderId)" Title="আইডি" Width="50px" />
+                <RadzenDataGridColumn TItem="SalesReturnDTO" Property="@nameof(SalesReturnDTO.SupplierName)" Title="কোম্পানির নাম" Width="150px" />
+                <RadzenDataGridColumn TItem="SalesReturnDTO" Property="@nameof(SalesReturnDTO.Area)" Title="এলাকা" Width="150px" />
                 @* <RadzenDataGridColumn TItem="SalesReturnDTO" Property="@nameof(SalesReturnDTO.Quentity)" Title="Quentity" Width="80px" />
                 <RadzenDataGridColumn TItem="SalesReturnDTO" Property="@nameof(SalesReturnDTO.SellQuentity)" Title="Selling Qty" Width="80px" />
                 <RadzenDataGridColumn TItem="SalesReturnDTO" Property="@nameof(SalesReturnDTO.ReturnQuentity)" Title="Return Qty" Width="80px" />
  *@
-                <RadzenDataGridColumn TItem="SalesReturnDTO" Title="Quentity" Width="80px">
+                <RadzenDataGridColumn TItem="SalesReturnDTO" Title="পরিমাণ" Width="80px">
                     <Template Context="item">
                         <div>@item.QuentityFormattd</div>
                     </Template>
@@ -69,7 +71,7 @@ else
                     </FooterTemplate>
                 </RadzenDataGridColumn>
 
-                <RadzenDataGridColumn TItem="SalesReturnDTO" Title="Return Qty" Width="80px">
+                <RadzenDataGridColumn TItem="SalesReturnDTO" Title="ফেরতের পরিমাণ" Width="80px">
                     <Template Context="item">
                         <div>@item.ReturnQuentityFormattd</div>
                     </Template>
@@ -78,7 +80,7 @@ else
                     </FooterTemplate>
                 </RadzenDataGridColumn>
 
-                <RadzenDataGridColumn TItem="SalesReturnDTO" Title="Selling Qty" Width="80px">
+                <RadzenDataGridColumn TItem="SalesReturnDTO" Title="বিক্রয় পরিমাণ" Width="80px">
                     <Template Context="item">
                         <div>@item.SellQuentityFormattd</div>
                     </Template>
@@ -88,7 +90,7 @@ else
                 </RadzenDataGridColumn>
 
 
-                <RadzenDataGridColumn TItem="SalesReturnDTO" Title="Total Amount" Width="100px" TextAlign="TextAlign.Right">
+                <RadzenDataGridColumn TItem="SalesReturnDTO" Title="মোট টাকা" Width="100px" TextAlign="TextAlign.Right">
                     <Template Context="item">
                         <div>@item.TotalAmount.ToString("N2")</div>
                     </Template>
@@ -97,7 +99,7 @@ else
                     </FooterTemplate>
                 </RadzenDataGridColumn>
 
-                <RadzenDataGridColumn TItem="SalesReturnDTO" Title="Return Amount" Width="100px" TextAlign="TextAlign.Right">
+                <RadzenDataGridColumn TItem="SalesReturnDTO" Title="ফেরতের টাকা" Width="100px" TextAlign="TextAlign.Right">
                     <Template Context="item">
                         <div>@item.ReturnAmount.ToString("N2")</div>
                     </Template>
@@ -115,7 +117,7 @@ else
                     </FooterTemplate>
                 </RadzenDataGridColumn>
 
-                <RadzenDataGridColumn TItem="SalesReturnDTO" Property="@nameof(SalesReturnDTO.DateFormatted)" Title="Date" Width="100px" />
+                <RadzenDataGridColumn TItem="SalesReturnDTO" Property="@nameof(SalesReturnDTO.DateFormatted)" Title="তারিখ" Width="100px" />
             </Columns>
         </RadzenDataGrid>
     </div>
@@ -242,7 +244,7 @@ else
                 page.MarginRight(40);   // Right margin
 
                 page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10));
+                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
                 page.Header().Element(ComposeHeader);
 
@@ -267,16 +269,16 @@ else
                         // Header
                         table.Header(header =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("ID").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Company Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Area").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("T-Qty").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("R-Qty").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("S-Qty").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("T-Amt").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("আইডি").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("কোম্পানির নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("এলাকা").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("মোট পরিমাণ").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("ফেরত পরিমাণ").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("বিক্রয় পরিমাণ").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("মোট টাকা").Bold();
                             header.Cell().Background("#f5f5f5").Padding(5).Text("D-Amt").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("T-Amt").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Date").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("মোট টাকা").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
                         });
 
                         // Data rows
@@ -297,7 +299,7 @@ else
                         }
 
                         // Total Row
-                        table.Cell().ColumnSpan(3).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("Total:").Bold();
+                        table.Cell().ColumnSpan(3).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট:").Bold();
                         table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesReturnList.Sum(x => x.Quentity)}").Bold();
                         table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesReturnList.Sum(x => x.ReturnQuentity)}").Bold();
                         table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesReturnList.Sum(x => x.SellQuentity)}").Bold();
@@ -339,7 +341,7 @@ else
             {
                 column.Item().AlignCenter().Text($"{company.CompanyName}").Bold().FontSize(16);
                 column.Item().AlignCenter().Text($"{company.Address}").FontSize(10);
-                column.Item().AlignCenter().Text($"Sales Return Histories Report").Bold().FontSize(10);
+                column.Item().AlignCenter().Text($"বিক্রয় ফেরত হিস্টোরি রিপোর্ট").Bold().FontSize(10);
             });
         });
     }

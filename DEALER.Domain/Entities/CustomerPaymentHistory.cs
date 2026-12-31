@@ -1,4 +1,4 @@
-﻿using static System.Runtime.InteropServices.JavaScript.JSType;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace DEALER.Domain
 {
@@ -38,7 +38,7 @@ namespace DEALER.Domain
         public double TotalDueBeforePayment { get; set; } // Due before this payment
         public double TotalDueAfterPayment { get; set; }  // Due after this payment
         public DateTime PaymentDate { get; set; } = DateTime.Now;
-        public string DateFormatted => PaymentDate.ToString("dd-MMM-yyyy (ddd)");
+        public string DateFormatted => PaymentDate.ToString("dd-MMM-yyyy (ddd)", new System.Globalization.CultureInfo("bn-BD"));
 
         public int? PaymentMethodId { get; set; }  // Cash, Card, etc.
         public PaymentMethod PaymentMethod { get; set; }  // Cash, Card, etc.

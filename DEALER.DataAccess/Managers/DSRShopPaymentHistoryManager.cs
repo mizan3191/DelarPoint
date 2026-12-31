@@ -1,4 +1,4 @@
-﻿namespace DEALER.DataAccess
+namespace DEALER.DataAccess
 {
     public class DSRShopPaymentHistoryManager : BaseDataManager, IDSRShopPaymentHistory
     {
@@ -104,7 +104,7 @@
                         CurrentBalance = existCurrentBalance + DSRShopPaymentHistory.AmountPaid,
                         Date = DSRShopPaymentHistory.PaymentDate,
                         DSRShopPaymentHistoryId = DSRShopPaymentHistory.Id,
-                        Resone = DSRShopPaymentHistory.Shop?.Name != null ? $"{DSRShopPaymentHistory.Shop.Name} Shop Paid " : $"Shop Payment",
+                        Resone = DSRShopPaymentHistory.Shop?.Name != null ? $"{DSRShopPaymentHistory.Shop.Name} দোকান পেমেন্ট" : "দোকান পেমেন্ট",
                     };
 
                     _dbContext.Add(transactionHistory);

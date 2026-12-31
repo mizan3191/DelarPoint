@@ -4,23 +4,25 @@
 @inject NotificationService NotificationService
 @inject DialogService DialogService
 
+<PageTitle>অর্ডার পেমেন্ট হিস্টোরি</PageTitle>
+
 <Message @ref="notificationComponent" />
 
-<h3>Order Payment History</h3>
+<h3>অর্ডার পেমেন্ট হিস্টোরি</h3>
 
 @if (OrderPaymentHistoryByOrderList == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
     <div class="card-body p-0">
-        <RadzenButton Text="Back" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="mx-2" />
-        <RadzenButton Click="@AddNew" Text="Add New" ButtonStyle="ButtonStyle.Success"></RadzenButton>
+        <RadzenButton Text="পেছনে" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="mx-2" />
+        <RadzenButton Click="@AddNew" Text="নতুন যোগ করুন" ButtonStyle="ButtonStyle.Success"></RadzenButton>
 
-        <RadzenDataGrid Data="@OrderPaymentHistoryByOrderList" TItem="OrderPaymentHistory" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@OrderPaymentHistoryByOrderList" TItem="OrderPaymentHistory" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="OrderPaymentHistory" Title="DSR Name" Width="100px">
+                <RadzenDataGridColumn TItem="OrderPaymentHistory" Title="DSR এর নাম" Width="100px">
                     <Template Context="item">
                         <div>@item.DSRCustomer.Name</div>
                     </Template>
@@ -31,7 +33,7 @@ else
                     </Template>
                 </RadzenDataGridColumn> *@
 
-                <RadzenDataGridColumn TItem="OrderPaymentHistory" Title="Amount" Width="100px" TextAlign="TextAlign.Right">
+                <RadzenDataGridColumn TItem="OrderPaymentHistory" Title="টাকা" Width="100px" TextAlign="TextAlign.Right">
                     <Template Context="item">
                         <div>@item.AmountPaid.ToString("N2")</div>
                     </Template>
@@ -39,12 +41,12 @@ else
                         <div class="text-end fw-bold">@OrderPaymentHistoryByOrderList.Sum(o => o.AmountPaid).ToString("N2")</div>
                     </FooterTemplate>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="OrderPaymentHistory" Title="Actions" Width="60px">
+                <RadzenDataGridColumn TItem="OrderPaymentHistory" Title="কাজ" Width="60px">
                     <Template Context="context">
                         <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Small"
-                                      Click="() => Edit(context.Id)" style="margin-right: 5px;" title="Edit" />
+                                      Click="() => Edit(context.Id)" style="margin-right: 5px;" title="সম্পাদনা" />
                         <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
-                                      Click="() => ConfirmDelete(context.Id)" title="Delete" />
+                                      Click="() => ConfirmDelete(context.Id)" title="মুছে ফেলুন" />
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>
@@ -58,7 +60,7 @@ else
         <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
             <div class="modal-content card dataFormPop">
                 <div class="modal-header">
-                    <h3>@(OrderPaymentHistory.Id > 0 ? "Edit Payment" : "Add Payment")</h3>
+                    <h3>@(OrderPaymentHistory.Id > 0 ? "পেমেন্ট সম্পাদনা" : "পেমেন্ট যোগ করুন")</h3>
                 </div>
 
                 <EditForm Model="@OrderPaymentHistory" OnValidSubmit="HandleSubmit">
@@ -77,25 +79,25 @@ else
                                                 FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" />
                             </div> *@
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Due Amount</label>
+                                <label class="Asterisk form-label">বাকির পরিমাণ</label>
                                 <InputNumber @bind-Value="DueAmount" class="form-control" disabled></InputNumber>
                             </div>
                        @*  </div>
 
                         <div class="row m-3"> *@
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Amount</label>
+                                <label class="Asterisk form-label">টাকা</label>
                                 <InputNumber @bind-Value="OrderPaymentHistory.AmountPaid" class="form-control"></InputNumber>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="form-label">Date</label>
-                                <RadzenDatePicker @bind-Value="OrderPaymentHistory.Date" DateFormat="yyyy-MM-dd" Class="w-100" />
+                                <label class="form-label">তারিখ</label>
+                                <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="OrderPaymentHistory.Date" DateFormat="yyyy-MM-dd" Class="w-100" />
                             </div>
                         </div>
                         <br />
                         <div class="col-md-12">
-                            <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
-                            <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
+                            <RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                            <RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
                         </div>
                     </div>
                 </EditForm>
@@ -185,7 +187,7 @@ else
 
         // if (OrderPaymentHistory.CustomerId <= 0)
         // {
-        //     notificationComponent.Show("Empty Customer", "Issued by are not valid.", NotificationSeverity.Warning);
+        //     notificationComponent.Show("কাস্টমার নির্বাচন করুন", "ইস্যুকারী সঠিক নয়।", NotificationSeverity.Warning);
         //     return;
         // }
 
@@ -237,12 +239,12 @@ else
     {
         var options = new ConfirmOptions()
         {
-            OkButtonText = "Yes, Delete",
-            CancelButtonText = "No, Keep",
+            OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+            CancelButtonText = "না, রাখুন",
             ShowClose = true,
         };
 
-        bool? confirmed = await DialogService.Confirm("Are you absolutely sure you want to delete this item?", "Delete Confirmation", options);
+        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
 
         if (confirmed == true)
         {

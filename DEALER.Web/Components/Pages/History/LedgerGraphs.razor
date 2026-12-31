@@ -2,25 +2,27 @@
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
+<PageTitle>চার্ট হিস্টোরি</PageTitle>
+
 <!-- Start Last 30 Days Sales Chart -->
 
 <div class="card shadow-sm readOnlySection">
 
     <div class="row p-2">
         <div class="col-md-12">
-            <h3>Last 30 Days Sales Chart</h3>
+            <h3>গত ৩০ দিনের বিক্রয় চার্ট</h3>
         </div>
     </div>
     <div class="row p-2">
 
         <div class="col-md-4">
-            <RadzenDatePicker @bind-Value="startDate" DateFormat="yyyy-MM-dd" Placeholder="Select Start Date" />
+            <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="startDate" DateFormat="yyyy-MM-dd" Placeholder="শুরুর তারিখ নির্বাচন করুন" />
         </div>
         <div class="col-md-4">
-            <RadzenDatePicker @bind-Value="endDate" DateFormat="yyyy-MM-dd" Placeholder="Select End Date" />
+            <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="endDate" DateFormat="yyyy-MM-dd" Placeholder="শেষ তারিখ নির্বাচন করুন" />
         </div>
         <div class="col-md-4">
-            <RadzenButton Text="Filter" Click="FilterSalesData" Style="margin-top:5px;" />
+            <RadzenButton Text="ফিল্টার" Click="FilterSalesData" Style="margin-top:5px;" />
         </div>
     </div>
 </div>
@@ -28,14 +30,14 @@
 <div class="rz-p-0 rz-p-md-12">
     @if (DailySales == null || !DailySales.Any())
     {
-        <p>No data available.</p>
+        <p>কোনো ডেটা নেই।</p>
     }
     else
     {
         <RadzenChart>
             <RadzenColumnSeries Data="@DailySales"
                                 CategoryProperty="MonthName"
-                                Title="Daily Sales"
+                                Title="দৈনিক বিক্রয়"
                                 ValueProperty="Amount" />
         </RadzenChart>
     }
@@ -49,18 +51,18 @@
 
     <div class="row p-2">
         <div class="col-md-12">
-            <h3>Last 30 Days Expense Chart</h3>
+            <h3>গত ৩০ দিনের খরচের চার্ট</h3>
         </div>
     </div>
     <div class="row p-2">
         <div class="col-md-4">
-            <RadzenDatePicker @bind-Value="startDate" DateFormat="yyyy-MM-dd" Placeholder="Select Start Date" />
+            <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="startDate" DateFormat="yyyy-MM-dd" Placeholder="শুরুর তারিখ নির্বাচন করুন" />
         </div>
         <div class="col-md-4">
-            <RadzenDatePicker @bind-Value="endDate" DateFormat="yyyy-MM-dd" Placeholder="Select End Date" />
+            <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="endDate" DateFormat="yyyy-MM-dd" Placeholder="শেষ তারিখ নির্বাচন করুন" />
         </div>
         <div class="col-md-4">
-            <RadzenButton Text="Filter" Click="FilterDailyExpenseData" Style="margin-top:5px;" />
+            <RadzenButton Text="ফিল্টার" Click="FilterDailyExpenseData" Style="margin-top:5px;" />
         </div>
     </div>
 </div>
@@ -68,14 +70,14 @@
 <div class="rz-p-0 rz-p-md-12">
     @if (DailyExpense == null || !DailyExpense.Any())
     {
-        <p>No data available.</p>
+        <p>কোনো ডেটা নেই।</p>
     }
     else
     {
         <RadzenChart>
             <RadzenColumnSeries Data="@DailyExpense"
                                 CategoryProperty="MonthName"
-                                Title="Daily Expense"
+                                Title="দৈনিক খরচ"
                                 ValueProperty="Amount" />
         </RadzenChart>
     }
@@ -88,19 +90,19 @@
 
     <div class="row p-2">
         <div class="col-md-12">
-            <h3>Last 30 Days Profit Chart</h3>
+            <h3>গত ৩০ দিনের লাভের চার্ট</h3>
         </div>
     </div>
     <div class="row p-2">
 
         <div class="col-md-4">
-            <RadzenDatePicker @bind-Value="startDate" DateFormat="yyyy-MM-dd" Placeholder="Select Start Date" />
+            <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="startDate" DateFormat="yyyy-MM-dd" Placeholder="শুরুর তারিখ নির্বাচন করুন" />
         </div>
         <div class="col-md-4">
-            <RadzenDatePicker @bind-Value="endDate" DateFormat="yyyy-MM-dd" Placeholder="Select End Date" />
+            <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="endDate" DateFormat="yyyy-MM-dd" Placeholder="শেষ তারিখ নির্বাচন করুন" />
         </div>
         <div class="col-md-4">
-            <RadzenButton Text="Filter" Click="FilterProfitData" Style="margin-top:5px;" />
+            <RadzenButton Text="ফিল্টার" Click="FilterProfitData" Style="margin-top:5px;" />
         </div>
     </div>
 </div>
@@ -108,14 +110,14 @@
 <div class="rz-p-0 rz-p-md-12">
     @if (DailyProfit == null || !DailyProfit.Any())
     {
-        <p>No data available.</p>
+        <p>কোনো ডেটা নেই।</p>
     }
     else
     {
         <RadzenChart>
             <RadzenColumnSeries Data="@DailyProfit"
                                 CategoryProperty="MonthName"
-                                Title="Daily Profit"
+                                Title="দৈনিক লাভ"
                                 ValueProperty="Amount" />
         </RadzenChart>
     }
@@ -127,14 +129,14 @@
 
     <div class="row p-2">
         <div class="col-md-8">
-            <h3>Last 30 Days Sales Chart : @CopysupplierName </h3>
+            <h3>গত ৩০ দিনের বিক্রয় চার্ট : @CopysupplierName </h3>
         </div>
         <div class="col-md-4">
             <RadzenDropDown TValue="int?"
                             Data="@CopySupplierList"
                             TextProperty="Name"
                             ValueProperty="Id"
-                            Placeholder="Search Company"
+                            Placeholder="কোম্পানি খুঁজুন"
                             AllowClear="true"
                             AllowFiltering="true"
                             FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
@@ -148,14 +150,14 @@
 <div class="rz-p-0 rz-p-md-12">
     @if (Last30DaysSalesSupplier == null || !Last30DaysSalesSupplier.Any())
     {
-        <p>No data available.</p>
+        <p>কোনো ডেটা নেই।</p>
     }
     else
     {
         <RadzenChart>
             <RadzenColumnSeries Data="@Last30DaysSalesSupplier"
                                 CategoryProperty="MonthName"
-                                Title="Daily Sales"
+                                Title="দৈনিক বিক্রয়"
                                 ValueProperty="Amount" />
         </RadzenChart>
     }
@@ -168,14 +170,14 @@
 
     <div class="row p-2">
         <div class="col-md-8">
-            <h3>Last 12 Month Sales Chart : @supplierName </h3>
+            <h3>গত ১২ মাসের বিক্রয় চার্ট : @supplierName </h3>
         </div>
         <div class="col-md-4">
             <RadzenDropDown TValue="int?"
                             Data="@SupplierList"
                             TextProperty="Name"
                             ValueProperty="Id"
-                            Placeholder="Search Company"
+                            Placeholder="কোম্পানি খুঁজুন"
                             AllowClear="true"
                             AllowFiltering="true"
                             FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
@@ -189,14 +191,14 @@
 <div class="rz-p-0 rz-p-md-12">
     @if (Last12MonthSalesSupplier == null || !Last12MonthSalesSupplier.Any())
     {
-        <p>No data available.</p>
+        <p>কোনো ডেটা নেই।</p>
     }
     else
     {
         <RadzenChart>
             <RadzenColumnSeries Data="@Last12MonthSalesSupplier"
                                 CategoryProperty="MonthName"
-                                Title="Monthly Sales"
+                                Title="মাসিক বিক্রয়"
                                 ValueProperty="Amount" />
         </RadzenChart>
     }
@@ -209,18 +211,18 @@
 
     <div class="row p-2">
         <div class="col-md-12">
-            <h3>Last 12 Month Expense Chart</h3>
+            <h3>গত ১২ মাসের খরচের চার্ট</h3>
         </div>
     </div>
     <div class="row p-2">
         <div class="col-md-4">
-            <RadzenDatePicker @bind-Value="startDate" DateFormat="yyyy-MM-dd" Placeholder="Select Start Date" />
+            <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="startDate" DateFormat="yyyy-MM-dd" Placeholder="শুরুর তারিখ নির্বাচন করুন" />
         </div>
         <div class="col-md-4">
-            <RadzenDatePicker @bind-Value="endDate" DateFormat="yyyy-MM-dd" Placeholder="Select End Date" />
+            <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="endDate" DateFormat="yyyy-MM-dd" Placeholder="শেষ তারিখ নির্বাচন করুন" />
         </div>
         <div class="col-md-4">
-            <RadzenButton Text="Filter" Click="FilterLast12MonthExpenseData" Style="margin-top:5px;" />
+            <RadzenButton Text="ফিল্টার" Click="FilterLast12MonthExpenseData" Style="margin-top:5px;" />
         </div>
     </div>
 </div>
@@ -228,14 +230,14 @@
 <div class="rz-p-0 rz-p-md-12">
     @if (Last12MonthExpense == null || !Last12MonthExpense.Any())
     {
-        <p>No data available.</p>
+        <p>কোনো ডেটা নেই।</p>
     }
     else
     {
         <RadzenChart>
             <RadzenColumnSeries Data="@Last12MonthExpense"
                                 CategoryProperty="MonthName"
-                                Title="Monthly Expense"
+                                Title="মাসিক খরচ"
                                 ValueProperty="Amount" />
         </RadzenChart>
     }
@@ -248,18 +250,18 @@
 
     <div class="row p-2">
         <div class="col-md-12">
-            <h3>Last 12 Month Profit Chart</h3>
+            <h3>গত ১২ মাসের লাভের চার্ট</h3>
         </div>
     </div>
     <div class="row p-2">
         <div class="col-md-4">
-            <RadzenDatePicker @bind-Value="startDate" DateFormat="yyyy-MM-dd" Placeholder="Select Start Date" />
+            <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="startDate" DateFormat="yyyy-MM-dd" Placeholder="শুরুর তারিখ নির্বাচন করুন" />
         </div>
         <div class="col-md-4">
-            <RadzenDatePicker @bind-Value="endDate" DateFormat="yyyy-MM-dd" Placeholder="Select End Date" />
+            <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="endDate" DateFormat="yyyy-MM-dd" Placeholder="শেষ তারিখ নির্বাচন করুন" />
         </div>
         <div class="col-md-4">
-            <RadzenButton Text="Filter" Click="FilterMonthlyProfitData" Style="margin-top:5px;" />
+            <RadzenButton Text="ফিল্টার" Click="FilterMonthlyProfitData" Style="margin-top:5px;" />
         </div>
     </div>
 </div>
@@ -267,14 +269,14 @@
 <div class="rz-p-0 rz-p-md-12">
     @if (MonthlyProfit == null || !MonthlyProfit.Any())
     {
-        <p>No data available.</p>
+        <p>কোনো ডেটা নেই।</p>
     }
     else
     {
         <RadzenChart>
             <RadzenColumnSeries Data="@MonthlyProfit"
                                 CategoryProperty="MonthName"
-                                Title="Monthly Profit"
+                                Title="মাসিক লাভ"
                                 ValueProperty="Amount" />
         </RadzenChart>
     }

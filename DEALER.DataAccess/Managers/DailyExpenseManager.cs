@@ -1,4 +1,4 @@
-﻿namespace DEALER.DataAccess
+namespace DEALER.DataAccess
 {
     public class DailyExpenseManager : BaseDataManager, IDailyExpense
     {
@@ -119,7 +119,7 @@
                         CurrentBalance = existCurrentBalance - DailyExpense.Amount,
                         Date = DailyExpense.Date,
                         DailyExpenseId = DailyExpense.Id,
-                        Resone = DailyExpense.DailyExpenseType?.Name != null ? DailyExpense.DailyExpenseType.Name : $"Daily Expense",
+                        Resone = DailyExpense.DailyExpenseType?.Name != null ? DailyExpense.DailyExpenseType.Name : "দৈনিক খরচ",
                     };
 
                     _dbContext.Add(transactionHistory);
@@ -159,7 +159,7 @@
                         CurrentBalance = existCurrentBalance - DailyExpense.Amount,
                         Date = DailyExpense.Date,
                         DailyExpenseId = DailyExpense.Id,
-                        Resone = DailyExpense.DailyExpenseType?.Name != null ? DailyExpense.DailyExpenseType.Name : $"Daily Expense",
+                        Resone = DailyExpense.DailyExpenseType?.Name != null ? DailyExpense.DailyExpenseType.Name : "দৈনিক খরচ",
                     };
 
                     _dbContext.Add(transactionHistory);

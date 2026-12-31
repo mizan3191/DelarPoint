@@ -27,124 +27,124 @@ namespace DEALER.Domain
     public enum WidgetComponents
     {
         // Overview
-        [Display(GroupName = "Overview", Name = "Today's Sales (Stat Card)"), Category("Administrator,Admin,Manager,Sales")]
+        [Display(GroupName = "ওভারভিউ", Name = "আজকের বিক্রয় (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager,Sales")]
         TodaySalesStatWidget = 1,
 
-        [Display(GroupName = "Overview", Name = "Orders Today (Stat Card)"), Category("Administrator,Admin,Manager,Sales")]
+        [Display(GroupName = "ওভারভিউ", Name = "আজকের অর্ডার (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager,Sales")]
         TodayOrdersStatWidget = 2,
 
-        [Display(GroupName = "Overview", Name = "This Month Sales (Stat Card)"), Category("Administrator,Admin,Manager,Sales")]
+        [Display(GroupName = "ওভারভিউ", Name = "এই মাসের বিক্রয় (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager,Sales")]
         MonthSalesStatWidget = 3,
 
-        [Display(GroupName = "Overview", Name = "All-time Sales (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "ওভারভিউ", Name = "সর্বকালের বিক্রয় (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         TotalSalesStatWidget = 4,
 
-        [Display(GroupName = "Overview", Name = "Collected Today (Stat Card)"), Category("Administrator,Admin,Manager,Sales")]
+        [Display(GroupName = "ওভারভিউ", Name = "আজকের আদায় (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager,Sales")]
         TodayCollectedStatWidget =5,
 
-        [Display(GroupName = "Finance", Name = "Ledger / Cash Balance (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "ফিনান্স", Name = "লেজার / নগদ ব্যালেন্স (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         CashBalanceStatWidget = 6,
 
         // Finance
-        [Display(GroupName = "Finance", Name = "Today's Profit (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "ফিনান্স", Name = "আজকের লাভ (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         TodayProfitStatWidget = 7,
 
-        [Display(GroupName = "Finance", Name = "This Month Profit (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "ফিনান্স", Name = "এই মাসের লাভ (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         MonthProfitStatWidget = 8,
 
-        [Display(GroupName = "Finance", Name = "Total Receivable / DSR Due (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "ফিনান্স", Name = "মোট পাওনা / DSR বাকি (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         ReceivableStatWidget = 9,
 
-        [Display(GroupName = "Finance", Name = "Total Payable / Supplier Due (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "ফিনান্স", Name = "মোট প্রদেয় / সাপ্লায়ার বাকি (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         PayableStatWidget = 10,
 
-        [Display(GroupName = "Finance", Name = "Today's Expense (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "ফিনান্স", Name = "আজকের খরচ (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         TodayExpenseStatWidget = 11,
 
-        [Display(GroupName = "Finance", Name = "This Month Expense (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "ফিনান্স", Name = "এই মাসের খরচ (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         MonthExpenseStatWidget = 12,
 
         // Analytics
-        [Display(GroupName = "Analytics", Name = "Sales Last 7 Days (Chart)"), Category("Administrator,Admin,Manager,Sales")]
+        [Display(GroupName = "অ্যানালিটিক্স", Name = "গত ৭ দিনের বিক্রয় (চার্ট)"), Category("Administrator,Admin,Manager,Sales")]
         SalesLast7ChartWidget = 13,
 
-        [Display(GroupName = "Analytics", Name = "Sales vs Expense, Last 6 Months (Chart)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "অ্যানালিটিক্স", Name = "বিক্রয় বনাম খরচ, গত ৬ মাস (চার্ট)"), Category("Administrator,Admin,Manager")]
         MonthlySalesExpenseChartWidget = 14,
 
         // Sales
-        [Display(GroupName = "Sales", Name = "Recent Orders (Table)"), Category("Administrator,Admin,Manager,Sales")]
+        [Display(GroupName = "বিক্রয়", Name = "সাম্প্রতিক অর্ডার (টেবিল)"), Category("Administrator,Admin,Manager,Sales")]
         RecentOrdersWidget = 15,
 
-        [Display(GroupName = "Sales", Name = "Top Products, Last 30 Days (List)"), Category("Administrator,Admin,Manager,Sales")]
+        [Display(GroupName = "বিক্রয়", Name = "সেরা পণ্য, গত ৩০ দিন (লিস্ট)"), Category("Administrator,Admin,Manager,Sales")]
         TopProductsWidget = 16,
 
-        [Display(GroupName = "Sales", Name = "Top DSR This Month (List)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "বিক্রয়", Name = "এই মাসের সেরা DSR (লিস্ট)"), Category("Administrator,Admin,Manager")]
         TopDsrSalesWidget = 17,
 
-        [Display(GroupName = "Sales", Name = "Recent Returns (List)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "বিক্রয়", Name = "সাম্প্রতিক ফেরত (লিস্ট)"), Category("Administrator,Admin,Manager")]
         RecentReturnsWidget = 18,
 
-        [Display(GroupName = "Sales", Name = "Recent Collections (List)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "বিক্রয়", Name = "সাম্প্রতিক আদায় (লিস্ট)"), Category("Administrator,Admin,Manager")]
         RecentPaymentsWidget = 19,
 
         // Inventory
-        [Display(GroupName = "Inventory", Name = "Total Products (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "ইনভেন্টরি", Name = "মোট পণ্য (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         TotalProductsStatWidget = 20,
 
-        [Display(GroupName = "Inventory", Name = "Stock Value (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "ইনভেন্টরি", Name = "স্টকের মূল্য (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         StockValueStatWidget = 21,
 
-        [Display(GroupName = "Inventory", Name = "Low Stock Alert (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "ইনভেন্টরি", Name = "কম স্টকের সতর্কতা (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         LowStockStatWidget = 22,
 
-        [Display(GroupName = "Inventory", Name = "Low Stock Products (List)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "ইনভেন্টরি", Name = "কম স্টকের পণ্য (লিস্ট)"), Category("Administrator,Admin,Manager")]
         LowStockListWidget = 23,
 
-        [Display(GroupName = "Inventory", Name = "Stock by Category (List)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "ইনভেন্টরি", Name = "ক্যাটাগরি অনুযায়ী স্টক (লিস্ট)"), Category("Administrator,Admin,Manager")]
         StockByCategoryWidget = 24,
 
-        [Display(GroupName = "Inventory", Name = "Damage Stock (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "ইনভেন্টরি", Name = "ড্যামেজ স্টক (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         DamageStockStatWidget = 25,
 
         // Purchases & parties
-        [Display(GroupName = "Parties", Name = "Pending Damage Handover (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "পার্টি", Name = "অপেক্ষমাণ ড্যামেজ হস্তান্তর (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         PendingHandoverStatWidget = 26,
 
-        [Display(GroupName = "Parties", Name = "Recent Purchases (List)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "পার্টি", Name = "সাম্প্রতিক ক্রয় (লিস্ট)"), Category("Administrator,Admin,Manager")]
         RecentPurchasesWidget = 27,
 
-        [Display(GroupName = "Parties", Name = "Recent Expenses (List)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "পার্টি", Name = "সাম্প্রতিক খরচ (লিস্ট)"), Category("Administrator,Admin,Manager")]
         RecentExpensesWidget = 28,
 
-        [Display(GroupName = "Parties", Name = "Total DSR / Staff (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "পার্টি", Name = "মোট DSR / স্টাফ (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         TotalDsrStatWidget = 29,
 
-        [Display(GroupName = "Parties", Name = "Total Suppliers (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "পার্টি", Name = "মোট সাপ্লায়ার (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         TotalSuppliersStatWidget = 30,
 
-        [Display(GroupName = "Parties", Name = "Staff Accounts (Stat Card)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "পার্টি", Name = "স্টাফ অ্যাকাউন্ট (স্ট্যাট কার্ড)"), Category("Administrator,Admin,Manager")]
         StaffAccountsStatWidget = 31,
 
-        [Display(GroupName = "Parties", Name = "Top DSR Dues (List)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "পার্টি", Name = "সর্বোচ্চ DSR বাকি (লিস্ট)"), Category("Administrator,Admin,Manager")]
         TopCustomerDuesWidget = 32,
 
-        [Display(GroupName = "Parties", Name = "Top Supplier Dues (List)"), Category("Administrator,Admin,Manager")]
+        [Display(GroupName = "পার্টি", Name = "সর্বোচ্চ সাপ্লায়ার বাকি (লিস্ট)"), Category("Administrator,Admin,Manager")]
         TopSupplierDuesWidget = 33,
 
         // Shortcuts
-        [Display(GroupName = "Shortcuts", Name = "Quick Actions"), Category("Administrator,Admin,Manager,Sales")]
+        [Display(GroupName = "শর্টকাট", Name = "দ্রুত কাজ"), Category("Administrator,Admin,Manager,Sales")]
         QuickActionsWidget = 34
     }
 
     public enum WidgetType
     {
-        [Display(Name = "Essential", GroupName = "#1b6ec2")]
+        [Display(Name = "জরুরি", GroupName = "#1b6ec2")]
         Essentials = 0,
 
-        [Display(Name = "Alert", GroupName = "#b42318")]
+        [Display(Name = "সতর্কতা", GroupName = "#b42318")]
         Alert = 1,
 
-        [Display(Name = "Notification", GroupName = "#a4620a")]
+        [Display(Name = "নোটিফিকেশন", GroupName = "#a4620a")]
         Notification = 2
     }
 
@@ -159,7 +159,7 @@ namespace DEALER.Domain
         public static string GetGroupName(this WidgetComponents widget)
         {
             var member = typeof(WidgetComponents).GetField(widget.ToString());
-            return member?.GetCustomAttribute<DisplayAttribute>()?.GroupName ?? "General";
+            return member?.GetCustomAttribute<DisplayAttribute>()?.GroupName ?? "সাধারণ";
         }
 
         /// <summary>Comma separated roles this widget is designed for (from [Category]).</summary>

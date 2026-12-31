@@ -3,19 +3,21 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
 
+<PageTitle>দোকান পেমেন্ট হিস্টোরি</PageTitle>
+
 <Message @ref="notificationComponent" />
 
-<h3>Shops Due Summary</h3>
+<h3>দোকানের বাকির সারসংক্ষেপ</h3>
 
 @if (DSRDueSummaryList == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
     <div class="card-body p-0">
         <div class="d-flex align-items-center mb-3" style="width: 100%;">
-            <RadzenButton Click="@AddNew" Text="Add New" ButtonStyle="ButtonStyle.Success" />
+            <RadzenButton Click="@AddNew" Text="নতুন যোগ করুন" ButtonStyle="ButtonStyle.Success" />
 
             <!-- Search Box -->
             <div class="d-flex align-items-center border rounded me-3 mx-3" style="width: fit-content;">
@@ -25,25 +27,25 @@ else
                 </span>
 
                 <!-- Search Text Box -->
-                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="Search..." @oninput="OnSearch"
+                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="খুঁজুন..." @oninput="OnSearch"
                                Style="border: none; box-shadow: none; padding-left: 0.5rem;" />
             </div>
 
             <!-- Export Button -->
             <div class="d-flex align-items-center border rounded" style="width: fit-content;">
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem;" Wrap="FlexWrap.Wrap" Style="padding-left: 0.10rem;">
-                    <RadzenButton Text="Export To PDF" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
+                    <RadzenButton Text="PDF এক্সপোর্ট" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
                 </RadzenStack>
             </div>
         </div>
 
-        <RadzenDataGrid Data="@FilterDSRDueSummaryList" TItem="DSRDueSummary" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@FilterDSRDueSummaryList" TItem="DSRDueSummary" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="DSRDueSummary" Property="@nameof(DSRDueSummary.ShopName)" Title="Shop Name" Width="100px" />
-                <RadzenDataGridColumn TItem="DSRDueSummary" Property="@nameof(DSRDueSummary.OwnerName)" Title="Owner Name" Width="100px" />
-                <RadzenDataGridColumn TItem="DSRDueSummary" Property="@nameof(DSRDueSummary.Area)" Title="Area" Width="200px" />
-                <RadzenDataGridColumn TItem="DSRDueSummary" Property="@nameof(DSRDueSummary.Number)" Title="Number" Width="100px" />
-                <RadzenDataGridColumn TItem="DSRDueSummary" Title="Due Amount" Width="100px" TextAlign="TextAlign.Right">
+                <RadzenDataGridColumn TItem="DSRDueSummary" Property="@nameof(DSRDueSummary.ShopName)" Title="দোকানের নাম" Width="100px" />
+                <RadzenDataGridColumn TItem="DSRDueSummary" Property="@nameof(DSRDueSummary.OwnerName)" Title="মালিকের নাম" Width="100px" />
+                <RadzenDataGridColumn TItem="DSRDueSummary" Property="@nameof(DSRDueSummary.Area)" Title="এলাকা" Width="200px" />
+                <RadzenDataGridColumn TItem="DSRDueSummary" Property="@nameof(DSRDueSummary.Number)" Title="নম্বর" Width="100px" />
+                <RadzenDataGridColumn TItem="DSRDueSummary" Title="বাকির পরিমাণ" Width="100px" TextAlign="TextAlign.Right">
                     <Template Context="item">
                         <div>@item.TotalShopDueAmount.ToString("N2")</div>
                     </Template>
@@ -51,17 +53,17 @@ else
                         <div class="text-end fw-bold">@FilterDSRDueSummaryList.Sum(o => o.TotalShopDueAmount).ToString("N2")</div>
                     </FooterTemplate>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="DSRDueSummary" Title="Actions" Width="100px">
+                <RadzenDataGridColumn TItem="DSRDueSummary" Title="কাজ" Width="100px">
                     <Template Context="context">
 
                         <RadzenButton Icon="description" ButtonStyle="ButtonStyle.Success" Size="ButtonSize.Small"
-                                      Click="() => ShopPaymentHistory(context.ShopId)" style="margin-right: 5px;" title="Shop Payment History" />
+                                      Click="() => ShopPaymentHistory(context.ShopId)" style="margin-right: 5px;" title="দোকান পেমেন্ট হিস্টোরি" />
 
                         <RadzenButton Icon="account_balance_wallet" ButtonStyle="ButtonStyle.Warning" Size="ButtonSize.Small"
-                                      Click="() => Details(context.ShopId)" style="margin-right: 5px;" title="Shop Due Payment Summary" />
+                                      Click="() => Details(context.ShopId)" style="margin-right: 5px;" title="দোকান বাকি পেমেন্টের সারসংক্ষেপ" />
 
                         <RadzenButton Icon="receipt_long" ButtonStyle="ButtonStyle.Secondary" Size="ButtonSize.Small"
-                                      Click="() => ShopdueList(context.ShopId)" style="margin-right: 5px;" title="Shop Due History" />
+                                      Click="() => ShopdueList(context.ShopId)" style="margin-right: 5px;" title="দোকানের বাকির হিস্টোরি" />
 
                     </Template>
                 </RadzenDataGridColumn>
@@ -76,7 +78,7 @@ else
         <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
             <div class="modal-content card dataFormPop">
                 <div class="modal-header">
-                    <h3>@(DSRShopPaymentHistory.Id > 0 ? "Edit Shop Payment" : "Add Shop Payment")</h3>
+                    <h3>@(DSRShopPaymentHistory.Id > 0 ? "দোকান পেমেন্ট সম্পাদনা" : "দোকান পেমেন্ট যোগ করুন")</h3>
                 </div>
 
                 <EditForm Model="@DSRShopPaymentHistory" OnValidSubmit="HandleSubmit">
@@ -84,12 +86,12 @@ else
                         <div class="row m-3">
                            
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Shop Name</label>
+                                <label class="Asterisk form-label">দোকানের নাম</label>
                                 <RadzenDropDown @bind-Value="DSRShopPaymentHistory.ShopId"
                                                 Data="@ShopList"
                                                 TextProperty="Name"
                                                 ValueProperty="Id"
-                                                Placeholder="Search Shop Name"
+                                                Placeholder="দোকানের নাম খুঁজুন"
                                                 Class="w-100"
                                                 AllowClear="true"
                                                 AllowFiltering="true"
@@ -97,12 +99,12 @@ else
                                                 Change="@OnShopChanged" />
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Issued By</label>
+                                <label class="Asterisk form-label">ইস্যু করেছেন</label>
                                 <RadzenDropDown @bind-Value="DSRShopPaymentHistory.CustomerId"
                                                 Data="@CustomerList"
                                                 TextProperty="Name"
                                                 ValueProperty="Id"
-                                                Placeholder="Search"
+                                                Placeholder="খুঁজুন"
                                                 Class="w-100"
                                                 AllowClear="true"
                                                 AllowFiltering="true"
@@ -110,12 +112,12 @@ else
                                                 Change="@LoadShopDueCustomer" />
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk form-label">Payment Method</label>
+                                <label class="Asterisk form-label">পেমেন্ট মাধ্যম</label>
                                 <RadzenDropDown @bind-Value="DSRShopPaymentHistory.PaymentMethodId"
                                                 Data="@PaymentMethodList"
                                                 TextProperty="Name"
                                                 ValueProperty="Id"
-                                                Placeholder="Search Payment Method"
+                                                Placeholder="পেমেন্ট মাধ্যম খুঁজুন"
                                                 Class="w-100"
                                                 AllowClear="true"
                                                 AllowFiltering="true"
@@ -126,22 +128,22 @@ else
                         </div>
                         <div class="row m-3">
                             <div class="col-md-4 mb-3">
-                                <label>Due Amount</label>
+                                <label>বাকির পরিমাণ</label>
                                 <InputNumber @bind-Value="DueAmount" class="form-control " disabled></InputNumber>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="Asterisk">Amount Paid</label>
+                                <label class="Asterisk">পরিশোধিত টাকা</label>
                                 <InputNumber @bind-Value="DSRShopPaymentHistory.AmountPaid" class="form-control"></InputNumber>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="form-label">Date</label>
-                                <RadzenDatePicker @bind-Value="DSRShopPaymentHistory.PaymentDate" DateFormat="yyyy-MM-dd" Class="w-100" />
+                                <label class="form-label">তারিখ</label>
+                                <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="DSRShopPaymentHistory.PaymentDate" DateFormat="yyyy-MM-dd" Class="w-100" />
                             </div>
                         </div>
                         <br />
                         <div class="col-md-12">
-                            <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
-                            <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
+                            <RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                            <RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="CloseModal" Class="m-2" />
                         </div>
                     </div>
                 </EditForm>
@@ -200,25 +202,25 @@ else
     {
         if (DSRShopPaymentHistory.CustomerId <= 0)
         {
-            notificationComponent.Show("Validation Error", "Please select an Issued By before proceeding.", NotificationSeverity.Warning);
+            notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে ইস্যুকারী নির্বাচন করুন।", NotificationSeverity.Warning);
             return;
         }
 
         if (DSRShopPaymentHistory.ShopId <= 0)
         {
-            notificationComponent.Show("Validation Error", "Please select an shop before proceeding.", NotificationSeverity.Warning);
+            notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে একটি দোকান নির্বাচন করুন।", NotificationSeverity.Warning);
             return;
         }
 
         if (DSRShopPaymentHistory.PaymentMethodId <= 0 || DSRShopPaymentHistory.PaymentMethodId is null)
         {
-            notificationComponent.Show("Validation Error", "Please select an Payment Method before proceeding.", NotificationSeverity.Warning);
+            notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে পেমেন্ট মাধ্যম নির্বাচন করুন।", NotificationSeverity.Warning);
             return;
         }
 
         if (DSRShopPaymentHistory.AmountPaid <= 0)
         {
-            notificationComponent.Show("Validation Error", "Paid amount must be greater than zero.", NotificationSeverity.Warning);
+            notificationComponent.Show("যাচাইকরণ ত্রুটি", "পরিশোধিত টাকা শূন্যের বেশি হতে হবে।", NotificationSeverity.Warning);
             return;
         }
 
@@ -228,12 +230,12 @@ else
         if (DSRShopPaymentHistory.Id > 0)
         {
             m_DSRShopPaymentHistory.UpdateDSRShopPaymentHistory(DSRShopPaymentHistory);
-            notificationComponent.Show("Updated Summary", "Shop Payment History has been Updated successfully", NotificationSeverity.Warning);
+            notificationComponent.Show("আপডেটের ফলাফল", "দোকান পেমেন্ট হিস্টোরি সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
         }
         else
         {
             m_DSRShopPaymentHistory.CreateDSRShopPaymentHistory(DSRShopPaymentHistory);
-            notificationComponent.Show("Added Summary", "Shop Payment History has been Added successfully", NotificationSeverity.Success);
+            notificationComponent.Show("যোগ করার ফলাফল", "দোকান পেমেন্ট হিস্টোরি সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
         }
 
         await LoadData();
@@ -359,7 +361,7 @@ else
                 page.MarginRight(40);   // Right margin
 
                 page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10));
+                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
                 page.Header().Element(ComposeHeader);
 
@@ -379,11 +381,11 @@ else
                         // Header
                         table.Header(header =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Shop Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Owner Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Area").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Number").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Total Due Amount").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("দোকানের নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("মালিকের নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("এলাকা").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("নম্বর").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("মোট বাকির পরিমাণ").Bold();
                         });
 
                         // Data rows
@@ -397,7 +399,7 @@ else
                         }
 
                         // Total Row
-                        table.Cell().ColumnSpan(4).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("Total").Bold();
+                        table.Cell().ColumnSpan(4).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
                         table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDSRDueSummaryList.Sum(x => x.TotalShopDueAmount):N2}").Bold();
 
                     });
@@ -434,7 +436,7 @@ else
             {
                 column.Item().AlignCenter().Text($"{company.CompanyName}").Bold().FontSize(16);
                 column.Item().AlignCenter().Text($"{company.Address}").FontSize(10);
-                column.Item().AlignCenter().Text($"Shops Due Histories Report").Bold().FontSize(10);
+                column.Item().AlignCenter().Text($"দোকানের বাকির হিস্টোরি রিপোর্ট").Bold().FontSize(10);
             });
         });
     }

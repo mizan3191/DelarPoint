@@ -3,14 +3,16 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
 @inject DialogService DialogService
+<PageTitle>ড্যামেজ পণ্য পেমেন্ট বাকির সারসংক্ষেপ</PageTitle>
+
 <Message @ref="notificationComponent" />
-<h3>Damage Product Payment Due Summary</h3>
+<h3>ড্যামেজ পণ্য পেমেন্ট বাকির সারসংক্ষেপ</h3>
 
 <div class="card-body pt-3">
 
     <div class="d-flex align-items-center mb-3" style="width: 100%;">
         <!-- Back Button -->
-        <RadzenButton Text="Back" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
+        <RadzenButton Text="পেছনে" ButtonStyle="ButtonStyle.Secondary" Click="Cancel" Class="m-2" />
 
         <!-- Search Box -->
         <div class="d-flex align-items-center border rounded me-3" style="width: fit-content;">
@@ -20,14 +22,14 @@
             </span>
 
             <!-- Search Text Box -->
-            <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="Search..." @oninput="OnSearch"
+            <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="খুঁজুন..." @oninput="OnSearch"
                            Style="border: none; box-shadow: none; padding-left: 0.5rem;" />
         </div>
 
         <!-- Export Button -->
         <div class="d-flex align-items-center border rounded me-3" style="width: fit-content;">
             <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem;" Wrap="FlexWrap.Wrap" Style="padding-left: 0.10rem;">
-                <RadzenButton Text="Export To PDF" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
+                <RadzenButton Text="PDF এক্সপোর্ট" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
             </RadzenStack>
         </div>
 
@@ -37,25 +39,25 @@
         <!-- Date Filter - Now aligned to the right with consistent widths -->
         <div class="d-flex align-items-center">
             <div class="d-flex align-items-center me-3">
-                <RadzenDatePicker @bind-Value="fromDate" DateFormat="yyyy-MM-dd" Placeholder="Select Start Date"
+                <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="fromDate" DateFormat="yyyy-MM-dd" Placeholder="শুরুর তারিখ নির্বাচন করুন"
                                   Style="width: 180px;" />
             </div>
             <div class="d-flex align-items-center">
-                <RadzenDatePicker @bind-Value="toDate" DateFormat="yyyy-MM-dd" Placeholder="Select End Date"
+                <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="toDate" DateFormat="yyyy-MM-dd" Placeholder="শেষ তারিখ নির্বাচন করুন"
                                   Style="width: 180px;" />
             </div>
         </div>
     </div>
 
-    <RadzenDataGrid Data="@FilterDamageProductHandoverDuePaymentSummaryList" TItem="DamageProductHandoverDuePaymentSummary" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+    <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@FilterDamageProductHandoverDuePaymentSummaryList" TItem="DamageProductHandoverDuePaymentSummary" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
         <Columns>
 
-            <RadzenDataGridColumn TItem="DamageProductHandoverDuePaymentSummary" Title="Company Name" Width="200px">
+            <RadzenDataGridColumn TItem="DamageProductHandoverDuePaymentSummary" Title="কোম্পানির নাম" Width="200px">
                 <Template Context="item">
                     <div>@item.SupplierName</div>
                 </Template>
             </RadzenDataGridColumn>
-            <RadzenDataGridColumn TItem="DamageProductHandoverDuePaymentSummary" Title="Paid Amount" Width="150px" TextAlign="TextAlign.Right">
+            <RadzenDataGridColumn TItem="DamageProductHandoverDuePaymentSummary" Title="পরিশোধিত টাকা" Width="150px" TextAlign="TextAlign.Right">
                 <Template Context="item">
                     <div>@item.PaidAmount.ToString("N2")</div>
                 </Template>
@@ -63,7 +65,7 @@
                     <div class="text-end fw-bold">@FilterDamageProductHandoverDuePaymentSummaryList.Sum(o => o.PaidAmount).ToString("N2")</div>
                 </FooterTemplate>
             </RadzenDataGridColumn>
-            <RadzenDataGridColumn TItem="DamageProductHandoverDuePaymentSummary" Title="Due Amount" Width="150px" TextAlign="TextAlign.Right">
+            <RadzenDataGridColumn TItem="DamageProductHandoverDuePaymentSummary" Title="বাকির পরিমাণ" Width="150px" TextAlign="TextAlign.Right">
                 <Template Context="item">
                     <div>@item.DueAmount.ToString("N2")</div>
                 </Template>
@@ -71,7 +73,7 @@
                     <div class="text-end fw-bold">@FilterDamageProductHandoverDuePaymentSummaryList.Sum(o => o.DueAmount).ToString("N2")</div>
                 </FooterTemplate>
             </RadzenDataGridColumn>
-            <RadzenDataGridColumn TItem="DamageProductHandoverDuePaymentSummary" Property="@nameof(DamageProductHandoverDuePaymentSummary.DateFormatted)" Title="Date Time" Width="200px" />
+            <RadzenDataGridColumn TItem="DamageProductHandoverDuePaymentSummary" Property="@nameof(DamageProductHandoverDuePaymentSummary.DateFormatted)" Title="তারিখ ও সময়" Width="200px" />
         </Columns>
     </RadzenDataGrid>
 </div>
@@ -198,7 +200,7 @@
                 page.MarginRight(40);   // Right margin
 
                 page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10));
+                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
                 page.Header().Element(ComposeHeader);
 
@@ -217,10 +219,10 @@
                         // Header
                         table.Header(header =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Company Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Paid Amount").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Due Amount").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Date Time").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("কোম্পানির নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("পরিশোধিত টাকা").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("বাকির পরিমাণ").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ ও সময়").Bold();
                         });
 
                         // Data rows
@@ -233,7 +235,7 @@
                         }
 
                         // Total Row
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("Total").Bold();
+                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
                         table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDamageProductHandoverDuePaymentSummaryList.Sum(x => x.PaidAmount):N2}").Bold();
                         table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDamageProductHandoverDuePaymentSummaryList.Sum(x => x.DueAmount):N2}").Bold();
                         table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
@@ -270,7 +272,7 @@
             {
                 column.Item().AlignCenter().Text($"{company.CompanyName}").Bold().FontSize(16);
                 column.Item().AlignCenter().Text($"{company.Address}").FontSize(10);
-                column.Item().AlignCenter().Text($"SR {SupplierName} Payment Transaction History List Report").Bold().FontSize(10);
+                column.Item().AlignCenter().Text($"SR {SupplierName} পেমেন্ট লেনদেন হিস্টোরি রিপোর্ট").Bold().FontSize(10);
             });
         });
     }

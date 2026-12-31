@@ -1,4 +1,4 @@
-﻿using static System.Runtime.InteropServices.JavaScript.JSType;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace DEALER.Domain
 {
@@ -40,7 +40,7 @@ namespace DEALER.Domain
         public string SelectedRoad { get; set; }
 
         public DateTime Date { get; set; } = DateTime.Now;
-        public string DateFormatted => Date.ToString("dd-MMM-yyyy (ddd)");
+        public string DateFormatted => Date.ToString("dd-MMM-yyyy (ddd)", new System.Globalization.CultureInfo("bn-BD"));
 
         public virtual ICollection<OrderDetail> OrderDetails { get; set; }
         public virtual ICollection<CustomerPaymentHistory> CustomerPaymentHistories { get; set; }
@@ -60,7 +60,7 @@ namespace DEALER.Domain
         public string Area { get; set; }
         public string CustomerName { get; set; }
         public DateTime OrderDate { get; set; }
-        public string DateFormatted => OrderDate.ToString("dd-MMM-yyyy (ddd)");
+        public string DateFormatted => OrderDate.ToString("dd-MMM-yyyy (ddd)", new System.Globalization.CultureInfo("bn-BD"));
 
     }
 

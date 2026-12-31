@@ -3,23 +3,25 @@
 @using DEALER.Domain
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
+<PageTitle>আমার ব্যবসার তথ্য</PageTitle>
+
 <Message @ref="notificationComponent" />
 
-<h3>My Business Info</h3>
+<h3>আমার ব্যবসার তথ্য</h3>
 <EditForm Model="@CompanyInfo" FormName="CompanyInfo" OnValidSubmit="HandleSubmit">
     @* <h3 class="text-center">My Company Info </h3> *@
     <div class="card dataForm ">
         <div class="row m-3 ">
             <div class="col-md-4 mb-3">
-                <label class="Asterisk">Name</label>
+                <label class="Asterisk">নাম</label>
                 <InputText @bind-Value="CompanyInfo.Name" class="form-control"></InputText>
             </div>
             <div class="col-md-4 mb-3">
-                <label class="Asterisk">Phone</label>
+                <label class="Asterisk">ফোন</label>
                 <InputText @bind-Value="CompanyInfo.Phone" class="form-control"></InputText>
             </div>
             <div class="col-md-4 mb-3">
-                <label>Email</label>
+                <label>ইমেইল</label>
                 <InputText @bind-Value="CompanyInfo.Email" class="form-control"></InputText>
             </div>
             @* <div class="col-md-4 mb-3">
@@ -63,11 +65,11 @@
                 <InputText @bind-Value="CompanyInfo.Email2" class="form-control"></InputText>
             </div> *@
             <div class="col-md-12 mb-3">
-                <label> Office Address</label>
+                <label> অফিসের ঠিকানা</label>
                 <InputText @bind-Value="CompanyInfo.DhakaOfficeAddress" class="form-control"></InputText>
             </div>
             <div class="col-md-12 mb-3">
-                <label>Special Notice</label>
+                <label>বিশেষ নোটিশ</label>
                 <InputText @bind-Value="CompanyInfo.SpecialNotice" class="form-control"></InputText>
             </div>
 
@@ -84,7 +86,7 @@
 
             <br />
             <div>
-                <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                <RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
             </div>
         </div>
     </div>
@@ -125,12 +127,12 @@
             if (CompanyInfo.Id > 0)
             {
                 m_Company.UpdateCompanyInfo(CompanyInfo);
-                notificationComponent.Show("Updated Summary", "Company Information has been Updated successfully", NotificationSeverity.Success);
+                notificationComponent.Show("আপডেটের ফলাফল", "কোম্পানির তথ্য সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Success);
             }
             else
             {
                 m_Company.CreateCompanyInfo(CompanyInfo);
-                notificationComponent.Show("Added Summary", "Company Information has been Added successfully", NotificationSeverity.Success);
+                notificationComponent.Show("যোগ করার ফলাফল", "কোম্পানির তথ্য সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
             }
         }
         catch (Exception ex)

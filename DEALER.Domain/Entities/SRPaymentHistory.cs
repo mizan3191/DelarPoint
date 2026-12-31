@@ -1,4 +1,4 @@
-﻿using static System.Runtime.InteropServices.JavaScript.JSType;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace DEALER.Domain
 {
@@ -7,7 +7,7 @@ namespace DEALER.Domain
         public int Id { get; set; }
         public double AmountPaid { get; set; }  
         public DateTime PaymentDate { get; set; } = DateTime.Now;
-        public string DateFormatted => PaymentDate.ToString("dd-MMM-yyyy (ddd)");
+        public string DateFormatted => PaymentDate.ToString("dd-MMM-yyyy (ddd)", new System.Globalization.CultureInfo("bn-BD"));
 
         public int CustomerId { get; set; }
         public virtual Customer Customer { get; set; }

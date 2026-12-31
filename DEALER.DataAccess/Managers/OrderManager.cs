@@ -1,4 +1,4 @@
-﻿using DEALER.Domain;
+using DEALER.Domain;
 
 namespace DEALER.DataAccess
 {
@@ -75,7 +75,7 @@ namespace DEALER.DataAccess
                         CurrentBalance = existCurrentBalance + order.TotalPay,
                         Date = order.Date,
                         OrderId = order.Id,
-                        Resone = $"Sales Product",
+                        Resone = "পণ্য বিক্রয়",
                     };
 
                     _dbContext.Add(transactionHistory);
@@ -835,11 +835,11 @@ namespace DEALER.DataAccess
             {
                 return new List<(string Name, double Value)>
                 {
-                    ("Delivery Charge", order.DeliveryCharge),
-                    ("Grand Total", order.TotalAmount),
-                    ("Discount", order.Discount),
-                    ("Total Pay", order.TotalPay),
-                    ("Total Due", order.TotalDue)
+                    ("ডেলিভারি চার্জ", order.DeliveryCharge),
+                    ("সর্বমোট", order.TotalAmount),
+                    ("ছাড়", order.Discount),
+                    ("মোট পরিশোধ", order.TotalPay),
+                    ("মোট বাকি", order.TotalDue)
                 };
             }
             else

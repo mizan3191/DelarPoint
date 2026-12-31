@@ -1,12 +1,14 @@
 ﻿@page "/SRDueHistory/{CustomerId:int}"
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
+<PageTitle>SR ছাড় তালিকা</PageTitle>
+
 <Message @ref="notificationComponent" />
-<h3>SR Dues History</h3>
+<h3>SR বাকির হিস্টোরি</h3>
 
 @if (SRDiscountList == null)
 {
-    <p><em>Loading...</em></p>
+    <p><em>লোড হচ্ছে...</em></p>
 }
 else
 {
@@ -14,7 +16,7 @@ else
 
         <div class="d-flex align-items-center mb-3" style="width: 100%;">
             <!-- Add New Button -->
-            <RadzenButton Click="@Back" Text="Back" ButtonStyle="ButtonStyle.Secondary" class="me-3" />
+            <RadzenButton Click="@Back" Text="পেছনে" ButtonStyle="ButtonStyle.Secondary" class="me-3" />
 
             <!-- Search Box -->
             <div class="d-flex align-items-center border rounded me-3" style="width: fit-content;">
@@ -24,14 +26,14 @@ else
                 </span>
 
                 <!-- Search Text Box -->
-                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="Search..." @oninput="OnSearch"
+                <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="খুঁজুন..." @oninput="OnSearch"
                                Style="border: none; box-shadow: none; padding-left: 0.5rem;" />
             </div>
 
             <!-- Export Button -->
             <div class="d-flex align-items-center border rounded me-3" style="width: fit-content;">
                 <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem;" Wrap="FlexWrap.Wrap" Style="padding-left: 0.10rem;">
-                    <RadzenButton Text="Export To PDF" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
+                    <RadzenButton Text="PDF এক্সপোর্ট" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
                 </RadzenStack>
             </div>
 
@@ -41,29 +43,29 @@ else
             <!-- Date Filter - Now aligned to the right with consistent widths -->
             <div class="d-flex align-items-center">
                 <div class="d-flex align-items-center me-3">
-                    <RadzenDatePicker @bind-Value="fromDate" DateFormat="yyyy-MM-dd" Placeholder="Select Start Date"
+                    <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="fromDate" DateFormat="yyyy-MM-dd" Placeholder="শুরুর তারিখ নির্বাচন করুন"
                                       Style="width: 180px;" />
                 </div>
                 <div class="d-flex align-items-center">
-                    <RadzenDatePicker @bind-Value="toDate" DateFormat="yyyy-MM-dd" Placeholder="Select End Date"
+                    <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="toDate" DateFormat="yyyy-MM-dd" Placeholder="শেষ তারিখ নির্বাচন করুন"
                                       Style="width: 180px;" />
                 </div>
             </div>
         </div>
 
-        <RadzenDataGrid Data="@FilterSRDiscountList" TItem="SRDiscount" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@FilterSRDiscountList" TItem="SRDiscount" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
-                <RadzenDataGridColumn TItem="SRDiscount" Title="Name" Width="200px">
+                <RadzenDataGridColumn TItem="SRDiscount" Title="নাম" Width="200px">
                     <Template Context="item">
                         <div>@item.Customer.Name</div>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="SRDiscount" Title="Area" Width="150px">
+                <RadzenDataGridColumn TItem="SRDiscount" Title="এলাকা" Width="150px">
                     <Template Context="item">
                         <div>@item.Order.SelectedRoad</div>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="SRDiscount" Title="Due Amount" Width="150px" TextAlign="TextAlign.Right">
+                <RadzenDataGridColumn TItem="SRDiscount" Title="বাকির পরিমাণ" Width="150px" TextAlign="TextAlign.Right">
                     <Template Context="item">
                         <div>@item.DiscountAmount.ToString("N2")</div>
                     </Template>
@@ -72,12 +74,12 @@ else
                     </FooterTemplate>
                 </RadzenDataGridColumn>
 
-                <RadzenDataGridColumn TItem="SRDiscount" Title="Issued By" Width="200px">
+                <RadzenDataGridColumn TItem="SRDiscount" Title="ইস্যু করেছেন" Width="200px">
                     <Template Context="item">
                         <div>@item.DSRCustomer.Name</div>
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="SRDiscount" Property="@nameof(SRDiscount.DateFormatted)" Title="Date" Width="200px" />
+                <RadzenDataGridColumn TItem="SRDiscount" Property="@nameof(SRDiscount.DateFormatted)" Title="তারিখ" Width="200px" />
                 
             </Columns>
         </RadzenDataGrid>
@@ -216,7 +218,7 @@ else
                 page.MarginRight(40);   // Right margin
 
                 page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10));
+                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
                 page.Header().Element(ComposeHeader);
 
@@ -234,9 +236,9 @@ else
                         // Header
                         table.Header(header =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Amount Paid").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Date").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("নাম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("পরিশোধিত টাকা").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
                         });
 
                         // Data rows
@@ -248,7 +250,7 @@ else
                         }
 
                         // Total Row
-                        table.Cell().ColumnSpan(2).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("Total").Bold();
+                        table.Cell().ColumnSpan(2).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
                         table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSRDiscountList.Sum(x => x.DiscountAmount):N2}").Bold();
                         table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
                     });
@@ -284,7 +286,7 @@ else
             {
                 column.Item().AlignCenter().Text($"{company.CompanyName}").Bold().FontSize(16);
                 column.Item().AlignCenter().Text($"{company.Address}").FontSize(10);
-                column.Item().AlignCenter().Text($"Due Transaction History List Report").Bold().FontSize(10);
+                column.Item().AlignCenter().Text($"বাকি লেনদেন হিস্টোরি রিপোর্ট").Bold().FontSize(10);
             });
         });
     }

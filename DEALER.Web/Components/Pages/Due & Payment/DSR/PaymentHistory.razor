@@ -5,13 +5,15 @@
  @rendermode @(new InteractiveServerRenderMode(prerender: false))
  @inject DialogService DialogService
 
+<PageTitle>DSR পেমেন্ট হিস্টোরি</PageTitle>
+
 <Message @ref="notificationComponent" />
 
-<h3>DSR Payment History</h3>
+<h3>DSR পেমেন্ট হিস্টোরি</h3>
 
 <div class="row">
     <div class="col-md-2">
-        <RadzenButton Click="@AddPayment" Text="Add Payment" ButtonStyle="ButtonStyle.Success"></RadzenButton>
+        <RadzenButton Click="@AddPayment" Text="পেমেন্ট যোগ করুন" ButtonStyle="ButtonStyle.Success"></RadzenButton>
     </div>
 
     @if (ClientList != null && ClientList.Count() != 0)
@@ -19,7 +21,7 @@
         <div class="col-md-10">
             <div class="row my-2">
                 <div class="col-md-5">
-                    <h4>Total Due : @TotalDue.ToString("0.00") </h4>
+                    <h4>মোট বাকি : @TotalDue.ToString("0.00") </h4>
 
                 </div>
                @*  <div class="col-md-7">
@@ -48,7 +50,7 @@
 
     @if (FilterPaymentHistoryList == null)
     {
-        <p><em>Loading...</em></p>
+        <p><em>লোড হচ্ছে...</em></p>
     }
     else
     {
@@ -64,14 +66,14 @@
                     </span>
 
                     <!-- Search Text Box -->
-                    <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="Search..." @oninput="OnSearch"
+                    <RadzenTextBox @bind-Value="@search" TValue="string" Placeholder="খুঁজুন..." @oninput="OnSearch"
                     Style="border: none; box-shadow: none; padding-left: 0.5rem;" />
                 </div>
 
                 <!-- Export Button -->
                 <div class="d-flex align-items-center border rounded me-3" style="width: fit-content;">
                     <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem;" Wrap="FlexWrap.Wrap" Style="padding-left: 0.10rem;">
-                        <RadzenButton Text="Export To PDF" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
+                        <RadzenButton Text="PDF এক্সপোর্ট" Icon="picture_as_pdf" Click="@(args => ExportToPdf())" />
                     </RadzenStack>
                 </div>
 
@@ -81,20 +83,20 @@
                 <!-- Date Filter - Now aligned to the right with consistent widths -->
                 <div class="d-flex align-items-center">
                     <div class="d-flex align-items-center me-3">
-                        <RadzenDatePicker @bind-Value="fromDate" DateFormat="yyyy-MM-dd" Placeholder="Select Start Date"
+                        <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="fromDate" DateFormat="yyyy-MM-dd" Placeholder="শুরুর তারিখ নির্বাচন করুন"
                         Style="width: 180px;" />
                     </div>
                     <div class="d-flex align-items-center">
-                        <RadzenDatePicker @bind-Value="toDate" DateFormat="yyyy-MM-dd" Placeholder="Select End Date"
+                        <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="toDate" DateFormat="yyyy-MM-dd" Placeholder="শেষ তারিখ নির্বাচন করুন"
                         Style="width: 180px;" />
                     </div>
                 </div>
             </div>
 
 
-            <RadzenDataGrid Data="@FilterPaymentHistoryList" TItem="CustomerPaymentHistoryDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+            <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@FilterPaymentHistoryList" TItem="CustomerPaymentHistoryDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
                 <Columns>
-                    <RadzenDataGridColumn TItem="CustomerPaymentHistoryDTO" Title="Total Amount" Width="120px" TextAlign="TextAlign.Right">
+                    <RadzenDataGridColumn TItem="CustomerPaymentHistoryDTO" Title="মোট টাকা" Width="120px" TextAlign="TextAlign.Right">
                         <Template Context="item">
                             <div>@(item.TotalAmountThisOrder.HasValue ? item.TotalAmountThisOrder.Value.ToString("N2") : "0")</div>
                         </Template>
@@ -104,7 +106,7 @@
                             </div>
                         </FooterTemplate>
                     </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="CustomerPaymentHistoryDTO" Title="Paid Amount" Width="120px" TextAlign="TextAlign.Right">
+                    <RadzenDataGridColumn TItem="CustomerPaymentHistoryDTO" Title="পরিশোধিত টাকা" Width="120px" TextAlign="TextAlign.Right">
                         <Template Context="item">
                             <div>@item.AmountPaid.ToString("N2")</div>
                         </Template>
@@ -112,35 +114,35 @@
                             <div class="text-end fw-bold">@FilterPaymentHistoryList.Sum(o => o.AmountPaid).ToString("N2")</div>
                         </FooterTemplate>
                     </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="CustomerPaymentHistoryDTO" Title="Due Before" Width="120px" TextAlign="TextAlign.Right">
+                    <RadzenDataGridColumn TItem="CustomerPaymentHistoryDTO" Title="পূর্বের বাকি" Width="120px" TextAlign="TextAlign.Right">
                         <Template Context="item">
                             <div>@item.TotalDueBeforePayment.ToString("N2")</div>
                         </Template>
                     </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="CustomerPaymentHistoryDTO" Title="Due After" Width="120px" TextAlign="TextAlign.Right">
+                    <RadzenDataGridColumn TItem="CustomerPaymentHistoryDTO" Title="পরবর্তী বাকি" Width="120px" TextAlign="TextAlign.Right">
                         <Template Context="item">
                             <div>@item.TotalDueAfterPayment.ToString("N2")</div>
                         </Template>
                     </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="CustomerPaymentHistoryDTO" Property="PaymentMethod" Title="Payment Method" Width="100px" />
-                    <RadzenDataGridColumn TItem="CustomerPaymentHistoryDTO" Property="DateFormatted" Title="Date" Width="140px">
+                    <RadzenDataGridColumn TItem="CustomerPaymentHistoryDTO" Property="PaymentMethod" Title="পেমেন্ট মাধ্যম" Width="100px" />
+                    <RadzenDataGridColumn TItem="CustomerPaymentHistoryDTO" Property="DateFormatted" Title="তারিখ" Width="140px">
                         <Template Context="context">
                             @context.PaymentDate.ToString("yyyy-MM-dd HH:mm")
                         </Template>
                     </RadzenDataGridColumn>
 
-                    <RadzenDataGridColumn TItem="CustomerPaymentHistoryDTO" Title="Actions" Width="80px">
+                    <RadzenDataGridColumn TItem="CustomerPaymentHistoryDTO" Title="কাজ" Width="80px">
                         <Template Context="context">
                             <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Small"
                             Click="() => Edit(context.Id)"
                                           Disabled="context.Id != LastPaymentId || context.IsDisabled || PaymentHistoryList?.Count() == 1"
-                                          title="@(context.Id != LastPaymentId || @context.IsDisabled || PaymentHistoryList?.Count() == 1 ? "Cannot edit - Payment is linked to another entity" : "Edit")"
+                                          title="@(context.Id != LastPaymentId || @context.IsDisabled || PaymentHistoryList?.Count() == 1 ? "সম্পাদনা করা যাবে না - পেমেন্ট অন্য তথ্যের সাথে যুক্ত আছে" : "সম্পাদনা")"
                              style="margin-right: 5px;" />
 
                             <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
                                           Click="() => ConfirmDelete(context.Id)"
                                           Disabled="context.Id != LastPaymentId || context.IsDisabled || PaymentHistoryList?.Count() == 1"
-                                          title="@(context.IsDisabled ? "Cannot delete - Payment is linked to another entity" : "Delete")" />
+                                          title="@(context.IsDisabled ? "মুছে ফেলা যাবে না - পেমেন্ট অন্য তথ্যের সাথে যুক্ত আছে" : "মুছে ফেলুন")" />
                         </Template>
                     </RadzenDataGridColumn>
                 </Columns>
@@ -156,7 +158,7 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="modalLabel">Enter Payment Details</h5>
+                    <h5 class="modal-title" id="modalLabel">পেমেন্টের তথ্য দিন</h5>
                     <RadzenButton Icon="cancel" ButtonStyle="ButtonStyle.Danger" Click="ClosePopup" AriaLabel="Close" Class="circle-button" />
 
                 </div>
@@ -166,25 +168,25 @@
                         <ValidationSummary />
 
                         <div class="form-group pt-3">
-                            <label class="form-label">Date</label>
-                            <RadzenDatePicker @bind-Value="CustomerPaymentHistory.PaymentDate" DateFormat="yyyy-MM-dd" Class="w-100" />
+                            <label class="form-label">তারিখ</label>
+                            <RadzenDatePicker Culture="@(new CultureInfo("bn-BD"))" @bind-Value="CustomerPaymentHistory.PaymentDate" DateFormat="yyyy-MM-dd" Class="w-100" />
                         </div>
                         <div class="form-group pt-3">
-                            <label>Due Amount:</label>
+                            <label>বাকির পরিমাণ:</label>
                             <InputNumber class="form-control" disabled @bind-Value="@TotalDue" />
                         </div>
                         <div class="form-group pt-3">
-                            <label class="Asterisk" for="AmountPaid">Amount Paid:</label>
+                            <label class="Asterisk" for="AmountPaid">পরিশোধিত টাকা:</label>
                             <InputNumber id="AmountPaid" class="form-control" @bind-Value="CustomerPaymentHistory.AmountPaid" />
                         </div>
 
                         <div class="form-group pt-3 pb-3">
-                            <label class="Asterisk" for="PaymentMethod">Payment Method:</label>
+                            <label class="Asterisk" for="PaymentMethod">পেমেন্ট মাধ্যম:</label>
                             <RadzenDropDown @bind-Value="CustomerPaymentHistory.PaymentMethodId"
                             Data="@PaymentMethodList"
                             TextProperty="Name"
                             ValueProperty="Id"
-                            Placeholder="Select Payment Method"
+                            Placeholder="পেমেন্ট মাধ্যম নির্বাচন করুন"
                             Class="w-100"
                             AllowFiltering="false"
                             Change="OnPaymentMethodChanged"
@@ -203,8 +205,8 @@
                             <InputText @bind-Value="CustomerPaymentHistory.TransactionID" class="form-control"></InputText>
                         </div> *@
 
-                        <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
-                        <RadzenButton Text="Cancel" ButtonStyle="ButtonStyle.Secondary" Click="ClosePopup" Class="m-2" />
+                        <RadzenButton Text="সংরক্ষণ" ButtonStyle="ButtonStyle.Primary" Type="submit" Class="m-2" />
+                        <RadzenButton Text="বাতিল" ButtonStyle="ButtonStyle.Secondary" Click="ClosePopup" Class="m-2" />
                     </EditForm>
                 </div>
             </div>
@@ -307,7 +309,7 @@
         else
         {
             showpPopup = false;
-            notificationComponent.Show("Selected Summary", "Selected a Customer Please", NotificationSeverity.Error);
+            notificationComponent.Show("নির্বাচনের ফলাফল", "কাস্টমার নির্বাচন করুন", NotificationSeverity.Error);
         }
 
     }
@@ -324,14 +326,14 @@
                 TotalDue = PaymentHistoryList.First().TotalDueAfterPayment;
                 FilterPaymentHistoryList = PaymentHistoryList;
             }
-           // notificationComponent.Show("Changed Summary", "Customer has been Changed successfully", NotificationSeverity.Success);
+           // notificationComponent.Show("পরিবর্তনের ফলাফল", "কাস্টমার সফলভাবে পরিবর্তন করা হয়েছে", NotificationSeverity.Success);
         }
         else
         {
             PaymentHistoryList = new List<CustomerPaymentHistoryDTO>();
             TotalDue = 0;
             ClientName = string.Empty;
-            notificationComponent.Show("Changed Summary", "Customer has been Removed successfully", NotificationSeverity.Warning);
+            notificationComponent.Show("পরিবর্তনের ফলাফল", "কাস্টমার সফলভাবে সরানো হয়েছে", NotificationSeverity.Warning);
         }
     }
 
@@ -369,7 +371,7 @@
     {
         if (CustomerPaymentHistory.AmountPaid <= 0)
         {
-            notificationComponent.Show("Updated Summary", "Customer Payment Aomunt can not be 0.", NotificationSeverity.Warning);
+            notificationComponent.Show("আপডেটের ফলাফল", "কাস্টমারের পেমেন্টের টাকা ০ হতে পারবে না।", NotificationSeverity.Warning);
             return;
         }
 
@@ -378,14 +380,14 @@
         if (CustomerPaymentHistory.Id > 0)
         {
             m_Customer.UpdateCustomerPayment(CustomerPaymentHistory); ;
-            notificationComponent.Show("Updated Summary", "Customer Payment has been Updated successfully", NotificationSeverity.Warning);
+            notificationComponent.Show("আপডেটের ফলাফল", "কাস্টমার পেমেন্ট সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
         }
         else
         {
             if (CustomerPaymentHistory.AmountPaid > 0)
             {
                 m_Customer.AddCustomerPayment(CustomerPaymentHistory);
-                notificationComponent.Show("Added Summary", "Customer Payment has been Added successfully", NotificationSeverity.Success);
+                notificationComponent.Show("যোগ করার ফলাফল", "কাস্টমার পেমেন্ট সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
             }
         }
 
@@ -407,12 +409,12 @@
     {
         var options = new ConfirmOptions()
             {
-                OkButtonText = "Yes, Delete",
-                CancelButtonText = "No, Keep",
+                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                CancelButtonText = "না, রাখুন",
                 ShowClose = true,
             };
 
-        bool? confirmed = await DialogService.Confirm("Are you absolutely sure you want to delete this item?", "Delete Confirmation", options);
+        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
 
         if (confirmed == true)
         {
@@ -423,7 +425,7 @@
     async Task Delete(int id)
     {
         m_Customer.DeleteCustomerPayment(id);
-        notificationComponent.Show("Deleted Summary", "Payment has been Deleted successfully", NotificationSeverity.Error);
+        notificationComponent.Show("মুছে ফেলার ফলাফল", "পেমেন্ট সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
         await OnClientChange(CustomerId);
         StateHasChanged();
     }
@@ -487,7 +489,7 @@
                 page.MarginRight(40);   // Right margin
 
                 page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10));
+                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
                 page.Header().Element(ComposeHeader);
 
@@ -508,12 +510,12 @@
                         // Header
                         table.Header(header =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("Total Amount").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("Paid Amount").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("Due Before").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("Due After").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Payment Method").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("Date").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("মোট টাকা").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("পরিশোধিত টাকা").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("পূর্বের বাকি").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("পরবর্তী বাকি").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("পেমেন্ট মাধ্যম").Bold();
+                            header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
                         });
 
                         // Data rows
@@ -565,7 +567,7 @@
             {
                 column.Item().AlignCenter().Text($"{company.CompanyName}").Bold().FontSize(16);
                 column.Item().AlignCenter().Text($"{company.Address}").FontSize(10);
-                column.Item().AlignCenter().Text($"{ClientName} Transaction History Report").Bold().FontSize(10);
+                column.Item().AlignCenter().Text($"{ClientName} লেনদেন হিস্টোরি রিপোর্ট").Bold().FontSize(10);
             });
         });
     }
