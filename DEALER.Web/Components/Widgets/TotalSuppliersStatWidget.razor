@@ -1,0 +1,14 @@
+@if (Context?.Summary is not null)
+{
+    var s = Context.Summary;
+    <StatCard Title="Total Suppliers"
+              Value="@WidgetFormat.Number(s.TotalSuppliers)"
+              Icon="fa-solid fa-building"
+              Color="#4338ca"
+              Href="/AddEditSupplier"
+              Subtitle="@($"{s.ActiveSuppliers} active · {s.TotalSuppliers - s.ActiveSuppliers} inactive")" />
+}
+
+@code {
+    [Parameter] public WidgetContext Context { get; set; }
+}

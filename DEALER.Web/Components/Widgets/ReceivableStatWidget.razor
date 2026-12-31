@@ -1,0 +1,14 @@
+@if (Context?.Summary is not null)
+{
+    var s = Context.Summary;
+    <StatCard Title="Total Receivable / DSR Due"
+              Value="@WidgetFormat.Money(s.ReceivableTotal)"
+              Icon="fa-solid fa-file-invoice-dollar"
+              Color="#d97706"
+              Href="/CustomerDuesHistory"
+              Subtitle="@($"{s.ReceivableCount} DSR / staff with due")" />
+}
+
+@code {
+    [Parameter] public WidgetContext Context { get; set; }
+}

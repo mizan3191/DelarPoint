@@ -1,0 +1,14 @@
+@if (Context?.Summary is not null)
+{
+    var s = Context.Summary;
+    <StatCard Title="Low Stock Alert"
+              Value="@WidgetFormat.Number(s.LowStockCount)"
+              Icon="fa-solid fa-triangle-exclamation"
+              Color="@(s.LowStockCount > 0 ? "#dc2626" : "#16a34a")"
+              Href="/ReOrders"
+              Subtitle="Product(s) at or below reorder level" />
+}
+
+@code {
+    [Parameter] public WidgetContext Context { get; set; }
+}

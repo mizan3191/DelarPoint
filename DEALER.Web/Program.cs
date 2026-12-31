@@ -64,6 +64,9 @@ builder.Services.AddScoped<IExtraReturnProduct, ExtraReturnProductManager>();
 
 
 
+builder.Services.AddScoped<IDashboardManager, DashboardManager>();
+builder.Services.AddScoped<IWidgetManager, WidgetManager>();
+
 builder.Services.AddScoped<IDatabaseBackupManager, DatabaseBackupManager>();
 builder.Services.AddScoped<ILicense, LicenseManager>();
 #endregion Services
@@ -75,6 +78,20 @@ builder.Services.AddServerSideBlazor().AddCircuitOptions(options => {
 });
 
 var app = builder.Build();
+
+// DelarPoint has no EF migrations. Make sure the per-user widget table exists
+// and seed role defaults the first time the app starts against a database.
+using (var scope = app.Services.CreateScope())
+{
+    try
+    {
+        await scope.ServiceProvider.GetRequiredService<IWidgetManager>().EnsureWidgetsTableAsync();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "Unable to initialize the dashboard widgets table.");
+    }
+}
 
 
 app.MapGet("/api/backup/download", async (IDatabaseBackupManager backupManager) =>

@@ -1,0 +1,14 @@
+@if (Context?.Summary is not null)
+{
+    var s = Context.Summary;
+    <StatCard Title="Total Payable / Supplier Due"
+              Value="@WidgetFormat.Money(s.PayableTotal)"
+              Icon="fa-solid fa-file-invoice"
+              Color="#b45309"
+              Href="/SupplierDuesHistory"
+              Subtitle="@($"{s.PayableCount} supplier(s) payable")" />
+}
+
+@code {
+    [Parameter] public WidgetContext Context { get; set; }
+}

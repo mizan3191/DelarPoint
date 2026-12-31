@@ -1,0 +1,14 @@
+@if (Context?.Summary is not null)
+{
+    var s = Context.Summary;
+    <StatCard Title="Ledger / Cash Balance"
+              Value="@WidgetFormat.Money(s.CashBalance)"
+              Icon="fa-solid fa-vault"
+              Color="#7c3aed"
+              Href="/TransactionHistory"
+              Subtitle="@($"Today in {WidgetFormat.Money(s.TodayCashIn)} · out {WidgetFormat.Money(s.TodayCashOut)}")" />
+}
+
+@code {
+    [Parameter] public WidgetContext Context { get; set; }
+}

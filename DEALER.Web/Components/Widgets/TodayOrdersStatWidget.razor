@@ -1,0 +1,14 @@
+@if (Context?.Summary is not null)
+{
+    var s = Context.Summary;
+    <StatCard Title="Orders Today"
+              Value="@WidgetFormat.Number(s.TodayOrders)"
+              Icon="fa-solid fa-receipt"
+              Color="#0ea5e9"
+              Href="/Sales"
+              Subtitle="@(s.TodayOrders > 0 ? $"Avg {WidgetFormat.Money(s.TodaySales / s.TodayOrders)} per order" : "No order yet today")" />
+}
+
+@code {
+    [Parameter] public WidgetContext Context { get; set; }
+}

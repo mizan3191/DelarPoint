@@ -1,0 +1,14 @@
+@if (Context?.Summary is not null)
+{
+    var s = Context.Summary;
+    <StatCard Title="Staff Login Accounts"
+              Value="@WidgetFormat.Number(s.TotalLoginUsers)"
+              Icon="fa-solid fa-users-gear"
+              Color="#475569"
+              Href="/ManageUser"
+              Subtitle="@($"{s.ActiveLoginUsers} active login account(s)")" />
+}
+
+@code {
+    [Parameter] public WidgetContext Context { get; set; }
+}

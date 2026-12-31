@@ -1,0 +1,46 @@
+@if (Context?.Summary is not null)
+{
+    var orders = Context.Summary.RecentOrders ?? new List<RecentOrderItem>();
+    <WidgetShell Title="Recent Orders" Icon="fa-solid fa-receipt" Href="/Sales">
+        @if (orders.Count == 0)
+        {
+            <div class="dp-empty">No orders yet.</div>
+        }
+        else
+        {
+            <div class="dp-table-wrap">
+                <table class="dp-table">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Date</th>
+                            <th>DSR / Staff</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-end">Paid</th>
+                            <th class="text-end">Due</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in orders)
+                        {
+                            <tr>
+                                <td>
+                                    <a class="dp-link" href="@($"/Sale/{o.Id}/{o.CustomerId}")">#@o.Id</a>
+                                </td>
+                                <td class="dp-muted">@WidgetFormat.ShortDate(o.Date)</td>
+                                <td>@o.CustomerName</td>
+                                <td class="text-end">@WidgetFormat.Money(o.TotalAmount, true)</td>
+                                <td class="text-end">@WidgetFormat.Money(o.TotalPay, true)</td>
+                                <td class="text-end @(o.TotalDue > 0 ? "dp-text-danger" : "dp-muted")">@WidgetFormat.Money(o.TotalDue, true)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </WidgetShell>
+}
+
+@code {
+    [Parameter] public WidgetContext Context { get; set; }
+}

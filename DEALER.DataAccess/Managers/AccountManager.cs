@@ -11,6 +11,29 @@
             user.Password = EncryptPassword(user.Password);
             _dbContext.Users.Add(user);
             _dbContext.SaveChanges();
+
+            // Give every new login account the default dashboard widgets for its role.
+            try
+            {
+                int order = 1;
+                foreach (var (component, type) in WidgetExtensions.GetRoleDefaults(user.UserRole.ToString()))
+                {
+                    _dbContext.Widgets.Add(new Widget
+                    {
+                        UserId = user.Id,
+                        WidgetComponentId = component,
+                        WidgetType = type,
+                        WidgetOrder = order++
+                    });
+                }
+
+                _dbContext.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex);
+            }
+
             return user.Id;
 
         }

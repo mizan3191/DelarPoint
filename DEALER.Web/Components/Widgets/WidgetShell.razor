@@ -1,0 +1,25 @@
+<div class="dp-widget-panel">
+    <div class="dp-widget-head">
+        <div class="dp-widget-title">
+            <span class="dp-widget-title-icon"><i class="@Icon"></i></span>
+            <span>@Title</span>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Href))
+        {
+            <a class="dp-widget-more" href="@Href">
+                @MoreText <i class="fa-solid fa-angle-right"></i>
+            </a>
+        }
+    </div>
+    <div class="dp-widget-body">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string Icon { get; set; } = "fa-solid fa-list";
+    [Parameter] public string Href { get; set; } = string.Empty;
+    [Parameter] public string MoreText { get; set; } = "View all";
+    [Parameter] public RenderFragment ChildContent { get; set; }
+}

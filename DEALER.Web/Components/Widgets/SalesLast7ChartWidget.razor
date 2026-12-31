@@ -1,0 +1,43 @@
+@if (Context?.Summary is not null)
+{
+    var points = Context.Summary.SalesLast7 ?? new List<DailySalesPoint>();
+    double max = points.Count > 0 ? points.Max(p => p.Sales) : 0;
+    double total = points.Sum(p => p.Sales);
+    int orders = points.Sum(p => p.Orders);
+
+    <WidgetShell Title="Sales Last 7 Days" Icon="fa-solid fa-chart-column" Href="/Graphs">
+        @if (points.Count == 0 || total == 0)
+        {
+            <div class="dp-empty">No sales in the last 7 days.</div>
+        }
+        else
+        {
+            <div class="dp-chart-bars">
+                @foreach (var p in points)
+                {
+                    double pct = max > 0 ? Math.Max(4, p.Sales / max * 100) : 4;
+                    <div class="dp-bar-col" title="@($"{p.Day:dd MMM}: {WidgetFormat.Money(p.Sales)} ({p.Orders} orders)")">
+                        <div class="dp-bar-value">@WidgetFormat.Money(p.Sales, true)</div>
+                        <div class="dp-bar-track">
+                            <div class="dp-bar-fill" style="@($"height:{pct.ToString("0.#", CultureInfo.InvariantCulture)}%")"></div>
+                        </div>
+                        <div class="dp-bar-label">
+                            @p.Day.ToString("ddd")
+                            <small>@p.Day.ToString("dd MMM")</small>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="dp-chart-foot">
+                <span>7-day total</span>
+                <strong>@WidgetFormat.Money(total)</strong>
+                <span class="dp-chart-foot-sep">·</span>
+                <span>@orders order(s)</span>
+            </div>
+        }
+    </WidgetShell>
+}
+
+@code {
+    [Parameter] public WidgetContext Context { get; set; }
+}

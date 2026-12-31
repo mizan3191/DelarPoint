@@ -1,0 +1,40 @@
+<div class="dp-stat-card" style="--dp-accent:@Color">
+    <div class="dp-stat-top">
+        <div class="dp-stat-icon">
+            <i class="@Icon"></i>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Href))
+        {
+            <a class="dp-stat-link" href="@Href" title="Open">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </a>
+        }
+    </div>
+
+    <div class="dp-stat-value" title="@Value">@Value</div>
+    <div class="dp-stat-title">@Title</div>
+
+    @if (!string.IsNullOrWhiteSpace(Subtitle))
+    {
+        <div class="dp-stat-sub">@Subtitle</div>
+    }
+
+    @if (TrendText is not null)
+    {
+        <div class="dp-stat-trend @(TrendUp ? "up" : "down")">
+            <i class="fa-solid @(TrendUp ? "fa-arrow-trend-up" : "fa-arrow-trend-down")"></i>
+            @TrendText
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string Value { get; set; } = string.Empty;
+    [Parameter] public string Icon { get; set; } = "fa-solid fa-chart-simple";
+    [Parameter] public string Color { get; set; } = "#1b6ec2";
+    [Parameter] public string Subtitle { get; set; } = string.Empty;
+    [Parameter] public string Href { get; set; } = string.Empty;
+    [Parameter] public string? TrendText { get; set; }
+    [Parameter] public bool TrendUp { get; set; }
+}

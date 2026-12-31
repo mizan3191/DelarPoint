@@ -42,6 +42,7 @@ namespace DEALER.Infrastructure
         public virtual DbSet<TransactionHistory> TransactionHistories { get; set; }
         public virtual DbSet<ExtraReturnProduct> ExtraReturnProducts { get; set; }
         public virtual DbSet<ExtraReturnProductDetails> ExtraReturnProductDetails { get; set; }
+        public virtual DbSet<Widget> Widgets { get; set; }
 
         #region Lookup Tables        
         public virtual DbSet<UnitOfMeasurement> UnitOfMeasurement { get; set; }
@@ -122,8 +123,13 @@ namespace DEALER.Infrastructure
                 .HasForeignKey(s => s.DSRCustomerId)
                 .OnDelete(DeleteBehavior.Restrict); // or whatever delete behavior you want
 
-
-
+            // Purchases and Products both cascade from Suppliers, so PurchaseDetails
+            // cannot cascade from both parents (SQL Server multiple cascade paths).
+            modelBuilder.Entity<PurchaseDetail>()
+                .HasOne(d => d.Purchase)
+                .WithMany(p => p.PurchaseDetails)
+                .HasForeignKey(d => d.PurchaseId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

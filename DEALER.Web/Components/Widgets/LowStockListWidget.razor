@@ -1,0 +1,38 @@
+@if (Context?.Summary is not null)
+{
+    var items = Context.Summary.LowStockProducts ?? new List<LowStockItem>();
+    <WidgetShell Title="Low Stock Products" Icon="fa-solid fa-triangle-exclamation" Href="/ReOrders">
+        @if (items.Count == 0)
+        {
+            <div class="dp-empty">All products are above their reorder level.</div>
+        }
+        else
+        {
+            <div class="dp-list">
+                @foreach (var item in items)
+                {
+                    <div class="dp-list-row">
+                        <div class="dp-list-main">
+                            <div class="dp-list-title">@item.Name</div>
+                            <div class="dp-list-sub">
+                                @if (!string.IsNullOrWhiteSpace(item.SupplierName))
+                                {
+                                    <span>@item.SupplierName</span>
+                                    <span>·</span>
+                                }
+                                <span>Reorder at @item.ReOrderLevel</span>
+                            </div>
+                        </div>
+                        <span class="dp-badge @(item.StockQty <= 0 ? "dp-badge-danger" : "dp-badge-warning")">
+                            @item.StockQty pcs
+                        </span>
+                    </div>
+                }
+            </div>
+        }
+    </WidgetShell>
+}
+
+@code {
+    [Parameter] public WidgetContext Context { get; set; }
+}

@@ -1,0 +1,31 @@
+@if (Context?.Summary is not null)
+{
+    var items = Context.Summary.TopProducts ?? new List<TopProductItem>();
+    <WidgetShell Title="Top Products (30 Days)" Icon="fa-solid fa-fire" Href="/ProductSalesHistory">
+        @if (items.Count == 0)
+        {
+            <div class="dp-empty">No product sales in the last 30 days.</div>
+        }
+        else
+        {
+            <div class="dp-rank-list">
+                @for (int i = 0; i < items.Count; i++)
+                {
+                    var item = items[i];
+                    <div class="dp-rank-row">
+                        <span class="dp-rank">@(i + 1)</span>
+                        <div class="dp-rank-main">
+                            <div class="dp-rank-name" title="@item.Name">@item.Name</div>
+                            <div class="dp-rank-sub">@WidgetFormat.Number(item.Quantity) pcs sold</div>
+                        </div>
+                        <div class="dp-rank-amount">@WidgetFormat.Money(item.Revenue, true)</div>
+                    </div>
+                }
+            </div>
+        }
+    </WidgetShell>
+}
+
+@code {
+    [Parameter] public WidgetContext Context { get; set; }
+}

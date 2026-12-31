@@ -1,0 +1,423 @@
+@page "/DashboardWidgets"
+@using System.Security.Claims
+@attribute [Authorize(Roles = "Administrator,Admin")]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+
+@inject IAccount m_Account
+@inject IWidgetManager m_Widgets
+@inject AuthenticationStateProvider AuthStateProvider
+
+<PageTitle>Dashboard Widgets</PageTitle>
+
+<div class="dp-admin">
+    <div class="dp-dash-head">
+        <div>
+            <h3 class="dp-dash-title"><i class="fa-solid fa-table-columns me-2"></i>Dashboard Widgets</h3>
+            <div class="dp-dash-sub">Assign widgets per user, choose their type and control the display order.</div>
+        </div>
+        <div class="dp-dash-actions">
+            <a href="/" class="btn btn-sm btn-outline-secondary">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(statusMessage))
+    {
+        <div class="alert @(statusIsError ? "alert-danger" : "alert-success") py-2">
+            <i class="fa-solid @(statusIsError ? "fa-circle-exclamation" : "fa-circle-check") me-1"></i> @statusMessage
+        </div>
+    }
+
+    <div class="dp-admin-card">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label fw-semibold mb-1">Select User</label>
+                <select class="form-select" @bind="selectedUserId" @bind:after="OnUserChangedAsync">
+                    @foreach (var u in Users)
+                    {
+                        <option value="@u.Id">@u.Name (@u.UserName) — @u.Role</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-7">
+                @if (SelectedUser is not null)
+                {
+                    <div class="dp-selected-user">
+                        <div class="dp-selected-avatar">@GetInitial(SelectedUser.Name)</div>
+                        <div>
+                            <div class="dp-selected-name">@SelectedUser.Name</div>
+                            <div class="dp-selected-meta">
+                                <span class="dp-role-pill">@SelectedUser.Role</span>
+                                <span>@assignedWidgets.Count assigned</span>
+                                <span class="dp-muted">·</span>
+                                <span>@availableWidgets.Count available</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (Loading)
+    {
+        <div class="dp-loading">
+            <span class="spinner-border spinner-border-sm text-primary"></span>
+            <span>Loading widgets...</span>
+        </div>
+    }
+    else if (SelectedUser is not null)
+    {
+        <div class="row g-3 mt-1">
+            <div class="col-lg-7">
+                <div class="dp-admin-panel">
+                    <div class="dp-admin-panel-head">
+                        <h5><i class="fa-solid fa-table-columns"></i> Assigned Widgets <span class="dp-count">@assignedWidgets.Count</span></h5>
+                        <button type="button" class="btn btn-sm btn-outline-warning" @onclick="ResetToRoleDefaultsAsync" disabled="@Busy">
+                            <i class="fa-solid fa-rotate-left"></i> Reset to Role Defaults
+                        </button>
+                    </div>
+
+                    @if (assignedWidgets.Count == 0)
+                    {
+                        <div class="dp-empty">
+                            No widgets assigned to this user yet. Add widgets from the right panel.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="dp-assigned-list">
+                            @for (int i = 0; i < assignedWidgets.Count; i++)
+                            {
+                                var w = assignedWidgets[i];
+                                <div class="dp-assign-row">
+                                    <span class="dp-order">@(i + 1)</span>
+                                    <div class="dp-assign-info">
+                                        <div class="dp-assign-name">@w.WidgetComponentId.GetDisplayName()</div>
+                                        <div class="dp-assign-meta">@w.WidgetComponentId.GetGroupName()</div>
+                                    </div>
+                                    <span class="dp-type-badge" style="@TypeBadgeStyle(w.WidgetType)">@w.WidgetType.GetDisplayName()</span>
+                                    <div class="dp-assign-actions">
+                                        <button type="button" class="btn btn-sm btn-light" title="Move up"
+                                                @onclick='() => MoveAsync(w, "up")' disabled="@(Busy || i == 0)">
+                                            <i class="fa-solid fa-arrow-up"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-light" title="Move down"
+                                                @onclick='() => MoveAsync(w, "down")' disabled="@(Busy || i == assignedWidgets.Count - 1)">
+                                            <i class="fa-solid fa-arrow-down"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" title="Remove"
+                                                @onclick="() => RemoveAsync(w)" disabled="@Busy">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="dp-admin-panel">
+                    <div class="dp-admin-panel-head">
+                        <h5><i class="fa-solid fa-circle-plus"></i> Add Widget <span class="dp-count">@availableWidgets.Count</span></h5>
+                        <select class="form-select form-select-sm dp-group-filter" @bind="groupFilter">
+                            <option value="All">All groups</option>
+                            @foreach (var g in AllGroups)
+                            {
+                                <option value="@g">@g</option>
+                            }
+                        </select>
+                    </div>
+
+                    @{
+                        var visibleWidgets = availableWidgets
+                            .Where(w => groupFilter == "All" || w.GetGroupName() == groupFilter)
+                            .ToList();
+                    }
+
+                    @if (visibleWidgets.Count == 0)
+                    {
+                        <div class="dp-empty">All widgets are assigned, or none match the selected group.</div>
+                    }
+                    else
+                    {
+                        @foreach (var group in visibleWidgets.GroupBy(w => w.GetGroupName()))
+                        {
+                            <div class="dp-pick-group">
+                                <div class="dp-pick-group-title">@group.Key</div>
+                                @foreach (var component in group)
+                                {
+                                    <div class="dp-pick-row">
+                                        <div class="dp-pick-info">
+                                            <div class="dp-pick-name">@component.GetDisplayName()</div>
+                                            <div class="dp-pick-meta">For: @component.GetRoles()</div>
+                                        </div>
+                                        <select class="form-select form-select-sm dp-type-select"
+                                                value="@((int)GetDraftType(component))"
+                                                @onchange="e => SetDraftType(component, e)">
+                                            @foreach (var type in WidgetTypes)
+                                            {
+                                                <option value="@((int)type)">@type.GetDisplayName()</option>
+                                            }
+                                        </select>
+                                        <button type="button" class="btn btn-sm btn-primary" title="Add widget"
+                                                @onclick="() => AddAsync(component)" disabled="@Busy">
+                                            <i class="fa-solid fa-plus"></i>
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="dp-empty-panel mt-3">No user accounts found.</div>
+    }
+</div>
+
+@code {
+    private IList<AppUsersDTO> Users = new List<AppUsersDTO>();
+    private List<Widget> assignedWidgets = new();
+    private List<WidgetComponents> availableWidgets = new();
+    private readonly Dictionary<WidgetComponents, WidgetType> draftTypes = new();
+
+    private int selectedUserId;
+    private string groupFilter = "All";
+    private bool Loading = true;
+    private bool Busy;
+
+    private string statusMessage = string.Empty;
+    private bool statusIsError;
+
+    private static readonly WidgetType[] WidgetTypes = Enum.GetValues<WidgetType>();
+
+    private static readonly List<string> AllGroups = Enum.GetValues<WidgetComponents>()
+        .Select(w => w.GetGroupName())
+        .Distinct()
+        .ToList();
+
+    private AppUsersDTO SelectedUser => Users.FirstOrDefault(u => u.Id == selectedUserId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await m_Widgets.EnsureWidgetsTableAsync();
+            Users = m_Account.GetUsers() ?? new List<AppUsersDTO>();
+
+            if (Users.Count > 0)
+            {
+                var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+                int.TryParse(authState.User.FindFirst("UserId")?.Value, out int currentUserId);
+
+                selectedUserId = Users.Any(u => u.Id == currentUserId) ? currentUserId : Users[0].Id;
+                await LoadSelectedUserAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            SetStatus("Widgets could not be loaded. " + ex.Message, true);
+        }
+        finally
+        {
+            Loading = false;
+        }
+    }
+
+    private async Task OnUserChangedAsync()
+    {
+        statusMessage = string.Empty;
+        groupFilter = "All";
+        Busy = true;
+        try
+        {
+            await LoadSelectedUserAsync();
+        }
+        catch (Exception ex)
+        {
+            SetStatus("Widgets could not be loaded. " + ex.Message, true);
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private async Task LoadSelectedUserAsync()
+    {
+        if (selectedUserId <= 0)
+        {
+            assignedWidgets = new List<Widget>();
+            availableWidgets = new List<WidgetComponents>();
+            return;
+        }
+
+        assignedWidgets = await m_Widgets.GetUserWidgetsAsync(selectedUserId);
+        var assignedSet = assignedWidgets.Select(w => w.WidgetComponentId).ToHashSet();
+
+        availableWidgets = Enum.GetValues<WidgetComponents>()
+            .Where(w => !assignedSet.Contains(w))
+            .ToList();
+
+        foreach (var component in availableWidgets)
+        {
+            draftTypes.TryAdd(component, WidgetType.Essentials);
+        }
+    }
+
+    private async Task AddAsync(WidgetComponents component)
+    {
+        if (Busy)
+        {
+            return;
+        }
+
+        Busy = true;
+        try
+        {
+            var (_, error) = await m_Widgets.AssignAsync(new Widget
+            {
+                UserId = selectedUserId,
+                WidgetComponentId = component,
+                WidgetType = GetDraftType(component)
+            });
+
+            if (!string.IsNullOrEmpty(error))
+            {
+                SetStatus(error, true);
+            }
+            else
+            {
+                await LoadSelectedUserAsync();
+                SetStatus($"'{component.GetDisplayName()}' added.", false);
+            }
+        }
+        catch (Exception ex)
+        {
+            SetStatus("Widget could not be added. " + ex.Message, true);
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private async Task RemoveAsync(Widget widget)
+    {
+        if (Busy)
+        {
+            return;
+        }
+
+        Busy = true;
+        try
+        {
+            bool removed = await m_Widgets.RemoveAsync(widget.Id);
+            if (removed)
+            {
+                await LoadSelectedUserAsync();
+                SetStatus($"'{widget.WidgetComponentId.GetDisplayName()}' removed.", false);
+            }
+            else
+            {
+                SetStatus("Widget was not found.", true);
+            }
+        }
+        catch (Exception ex)
+        {
+            SetStatus("Widget could not be removed. " + ex.Message, true);
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private async Task MoveAsync(Widget widget, string direction)
+    {
+        if (Busy)
+        {
+            return;
+        }
+
+        Busy = true;
+        try
+        {
+            await m_Widgets.MoveAsync(widget.Id, selectedUserId, direction);
+            await LoadSelectedUserAsync();
+            statusMessage = string.Empty;
+        }
+        catch (Exception ex)
+        {
+            SetStatus("Order could not be changed. " + ex.Message, true);
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private async Task ResetToRoleDefaultsAsync()
+    {
+        if (Busy || SelectedUser is null)
+        {
+            return;
+        }
+
+        Busy = true;
+        try
+        {
+            await m_Widgets.ResetUserWidgetsAsync(selectedUserId, SelectedUser.Role.ToString());
+            await LoadSelectedUserAsync();
+            SetStatus($"Widgets reset to the default set for role '{SelectedUser.Role}'.", false);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("Widgets could not be reset. " + ex.Message, true);
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private WidgetType GetDraftType(WidgetComponents component) =>
+        draftTypes.TryGetValue(component, out var type) ? type : WidgetType.Essentials;
+
+    private void SetDraftType(WidgetComponents component, ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int value) && Enum.IsDefined(typeof(WidgetType), value))
+        {
+            draftTypes[component] = (WidgetType)value;
+        }
+    }
+
+    private static string TypeBadgeStyle(WidgetType type)
+    {
+        string color = type.GetColor();
+        return $"color:{color};border-color:{color};background-color:{color}1a;";
+    }
+
+    private static string GetInitial(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return "?";
+        }
+
+        return name.Trim()[..1].ToUpperInvariant();
+    }
+
+    private void SetStatus(string message, bool isError)
+    {
+        statusMessage = message;
+        statusIsError = isError;
+    }
+}

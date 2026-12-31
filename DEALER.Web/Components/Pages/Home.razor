@@ -1,36 +1,223 @@
 ﻿@page "/"
-
+@using System.Security.Claims
 @attribute [Authorize]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 
+@inject IDashboardManager m_Dashboard
+@inject IWidgetManager m_Widgets
+@inject AuthenticationStateProvider AuthStateProvider
 
-<style>
-    h1 {
-        color: #333;
+<PageTitle>Dashboard</PageTitle>
+
+<div class="dp-dashboard">
+    <div class="dp-dash-head">
+        <div>
+            <h3 class="dp-dash-title">@(summary?.CompanyName ?? "DelarPoint") Dashboard</h3>
+            <div class="dp-dash-sub">
+                Welcome back, <strong>@username</strong>
+                <span class="dp-dash-dot">·</span>
+                @DateTime.Now.ToString("dddd, dd MMMM yyyy")
+                @if (summary is not null)
+                {
+                    <span class="dp-dash-dot">·</span>
+                    <span>Updated @WidgetFormat.Time(summary.GeneratedAt)</span>
+                }
+            </div>
+        </div>
+
+        <div class="dp-dash-actions">
+            @if (isAdmin)
+            {
+                <a href="/DashboardWidgets" class="btn btn-sm btn-outline-primary">
+                    <i class="fa-solid fa-sliders"></i> Manage Widgets
+                </a>
+            }
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="ResetToDefaultsAsync" disabled="@(loading || resetting)">
+                <i class="fa-solid fa-rotate-left @(resetting ? "fa-spin" : "")"></i> Reset Layout
+            </button>
+            <button type="button" class="btn btn-sm btn-primary" @onclick="RefreshAsync" disabled="@loading">
+                <i class="fa-solid fa-arrows-rotate @(loading ? "fa-spin" : "")"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger py-2">
+            <i class="fa-solid fa-circle-exclamation me-1"></i> @errorMessage
+        </div>
     }
 
-    p {
-        color: #555;
-        font-size: 18px;
+    @if (!string.IsNullOrEmpty(infoMessage))
+    {
+        <div class="alert alert-success py-2">
+            <i class="fa-solid fa-circle-check me-1"></i> @infoMessage
+        </div>
     }
 
-    .welcome-container {
-        text-align: center; /* Centers only the text */
+    @if (loading && summary is null)
+    {
+        <div class="dp-loading">
+            <span class="spinner-border spinner-border-sm text-primary"></span>
+            <span>Loading dashboard...</span>
+        </div>
     }
-</style>
+    else if (summary is not null)
+    {
+        @if (widgetItems.Count == 0)
+        {
+            <div class="dp-empty-panel">
+                <i class="fa-solid fa-table-columns fa-2x"></i>
+                <div class="mt-2">No widgets are assigned to your account yet.</div>
+                <div class="dp-muted mt-1">Use <strong>Reset Layout</strong> to load the default widgets for your role.</div>
+            </div>
+        }
+        else
+        {
+            <div class="dp-widget-grid @(loading ? "dp-refreshing" : string.Empty)">
+                @foreach (var item in widgetItems)
+                {
+                    var componentType = WidgetRegistry.Resolve(item.Component);
+                    if (componentType is null)
+                    {
+                        continue;
+                    }
 
-<div class="welcome-container">
-    <h1>Welcome to @CompanyInfo.Name!</h1>
-    <p>@CompanyInfo.CompanyMessage</p>
+                    <div class="widget-col @item.Component.GetColumnClass()">
+                        <DynamicComponent Type="@componentType" Parameters="@widgetParameters" />
+                    </div>
+                }
+            </div>
+        }
+    }
 </div>
 
 @code {
-    [Inject]
-    private ICompany m_Company { get; set; }
+    private bool loading = true;
+    private bool resetting;
+    private string errorMessage = string.Empty;
+    private string infoMessage = string.Empty;
 
-    private CompanyInfo CompanyInfo { get; set; }
+    private int userId;
+    private string username = "User";
+    private string role = string.Empty;
+    private bool isAdmin;
 
-    protected override void OnInitialized()
+    private DashboardSummary summary;
+    private WidgetContext widgetContext = new();
+    private Dictionary<string, object> widgetParameters = new();
+    private List<WidgetView> widgetItems = new();
+
+    private sealed class WidgetView
     {
-        CompanyInfo = m_Company.GetCompanyInfo();
+        public int Id { get; init; }
+        public WidgetComponents Component { get; init; }
+        public WidgetType Type { get; init; }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        userId = int.TryParse(user.FindFirst("UserId")?.Value, out int parsedId) ? parsedId : 0;
+        username = user.Identity?.Name ?? "User";
+        role = user.FindFirst(ClaimTypes.Role)?.Value ?? user.FindFirst("role")?.Value ?? string.Empty;
+        isAdmin = string.Equals(role, "Administrator", StringComparison.OrdinalIgnoreCase)
+                  || string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase);
+
+        await LoadAsync();
+    }
+
+    private async Task RefreshAsync()
+    {
+        infoMessage = string.Empty;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        errorMessage = string.Empty;
+
+        try
+        {
+            // The dashboard and widget managers share the scoped DEALERContext, so
+            // queries must run one at a time (no parallel Task.WhenAll on EF).
+            summary = await m_Dashboard.GetSummaryAsync();
+
+            List<Widget> widgets = new();
+            if (userId > 0)
+            {
+                try
+                {
+                    widgets = await m_Widgets.GetUserWidgetsAsync(userId);
+                }
+                catch
+                {
+                    // Table may not exist yet; fall back to role defaults below.
+                    widgets = new List<Widget>();
+                }
+            }
+
+            widgetItems = widgets.Count > 0
+                ? widgets
+                    .OrderBy(w => w.WidgetOrder)
+                    .ThenBy(w => w.Id)
+                    .Select(w => new WidgetView { Id = w.Id, Component = w.WidgetComponentId, Type = w.WidgetType })
+                    .ToList()
+                : WidgetExtensions.GetRoleDefaults(role)
+                    .Select(d => new WidgetView { Id = 0, Component = d.Component, Type = d.Type })
+                    .ToList();
+
+            widgetContext = new WidgetContext
+            {
+                Summary = summary,
+                UserId = userId,
+                Username = username,
+                Role = role
+            };
+
+            widgetParameters = new Dictionary<string, object>
+            {
+                ["Context"] = widgetContext
+            };
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Dashboard data could not be loaded. " + ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private async Task ResetToDefaultsAsync()
+    {
+        if (userId <= 0 || resetting)
+        {
+            return;
+        }
+
+        resetting = true;
+        infoMessage = string.Empty;
+        errorMessage = string.Empty;
+
+        try
+        {
+            await m_Widgets.EnsureWidgetsTableAsync();
+            await m_Widgets.ResetUserWidgetsAsync(userId, role);
+            await LoadAsync();
+            infoMessage = "Your dashboard has been reset to the default widgets for your role.";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Layout could not be reset. " + ex.Message;
+        }
+        finally
+        {
+            resetting = false;
+        }
     }
 }

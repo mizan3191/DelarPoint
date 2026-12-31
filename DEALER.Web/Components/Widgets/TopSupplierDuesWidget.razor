@@ -1,0 +1,34 @@
+@if (Context?.Summary is not null)
+{
+    var items = Context.Summary.TopSupplierDues ?? new List<PartyDueItem>();
+    <WidgetShell Title="Top Supplier Dues" Icon="fa-solid fa-truck-field" Href="/SupplierDuesHistory">
+        @if (items.Count == 0)
+        {
+            <div class="dp-empty">No supplier dues. All clear.</div>
+        }
+        else
+        {
+            <div class="dp-rank-list">
+                @for (int i = 0; i < items.Count; i++)
+                {
+                    var item = items[i];
+                    <div class="dp-rank-row">
+                        <span class="dp-rank dp-rank-warning">@(i + 1)</span>
+                        <div class="dp-rank-main">
+                            <div class="dp-rank-name" title="@item.Name">@item.Name</div>
+                            @if (!string.IsNullOrWhiteSpace(item.Phone))
+                            {
+                                <div class="dp-rank-sub">@item.Phone</div>
+                            }
+                        </div>
+                        <div class="dp-rank-amount dp-text-danger">@WidgetFormat.Money(item.TotalDue, true)</div>
+                    </div>
+                }
+            </div>
+        }
+    </WidgetShell>
+}
+
+@code {
+    [Parameter] public WidgetContext Context { get; set; }
+}

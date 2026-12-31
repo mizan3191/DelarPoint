@@ -1,0 +1,39 @@
+@if (Context?.Summary is not null)
+{
+    var points = Context.Summary.MonthlySalesExpense ?? new List<MonthlySalesExpensePoint>();
+    double max = points.Count > 0 ? points.Max(p => Math.Max(p.Sales, p.Expenses)) : 0;
+    bool hasData = points.Any(p => p.Sales > 0 || p.Expenses > 0);
+
+    <WidgetShell Title="Sales vs Expense (Last 6 Months)" Icon="fa-solid fa-chart-simple" Href="/Graphs">
+        @if (points.Count == 0 || !hasData)
+        {
+            <div class="dp-empty">No sales or expense recorded in the last 6 months.</div>
+        }
+        else
+        {
+            <div class="dp-chart-bars">
+                @foreach (var p in points)
+                {
+                    double salesPct = max > 0 ? Math.Max(3, p.Sales / max * 100) : 3;
+                    double expensePct = max > 0 ? Math.Max(3, p.Expenses / max * 100) : 3;
+                    <div class="dp-bar-col" title="@($"{p.Label}: Sales {WidgetFormat.Money(p.Sales)} · Expense {WidgetFormat.Money(p.Expenses)}")">
+                        <div class="dp-bar-value">@WidgetFormat.Money(p.Sales, true)</div>
+                        <div class="dp-bar-track dp-bar-track-dual">
+                            <div class="dp-bar-fill dp-bar-sales" style="@($"height:{salesPct.ToString("0.#", CultureInfo.InvariantCulture)}%")"></div>
+                            <div class="dp-bar-fill dp-bar-expense" style="@($"height:{expensePct.ToString("0.#", CultureInfo.InvariantCulture)}%")"></div>
+                        </div>
+                        <div class="dp-bar-label">@p.Label</div>
+                    </div>
+                }
+            </div>
+            <div class="dp-chart-legend">
+                <span><i class="dp-legend-dot dp-legend-sales"></i> Sales</span>
+                <span><i class="dp-legend-dot dp-legend-expense"></i> Expense</span>
+            </div>
+        }
+    </WidgetShell>
+}
+
+@code {
+    [Parameter] public WidgetContext Context { get; set; }
+}

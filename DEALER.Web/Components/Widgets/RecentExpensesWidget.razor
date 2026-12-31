@@ -1,0 +1,32 @@
+@if (Context?.Summary is not null)
+{
+    var items = Context.Summary.RecentExpenses ?? new List<RecentExpenseItem>();
+    <WidgetShell Title="Recent Expenses" Icon="fa-solid fa-wallet" Href="/DailyExpense">
+        @if (items.Count == 0)
+        {
+            <div class="dp-empty">No expenses recorded.</div>
+        }
+        else
+        {
+            <div class="dp-list">
+                @foreach (var item in items)
+                {
+                    <div class="dp-list-row">
+                        <div class="dp-list-main">
+                            <div class="dp-list-title">@item.Title</div>
+                            <div class="dp-list-sub">
+                                <span class="dp-pill">@item.Category</span>
+                                <span>@WidgetFormat.ShortDate(item.Date)</span>
+                            </div>
+                        </div>
+                        <div class="dp-list-amount dp-text-danger">@WidgetFormat.Money(item.Amount, true)</div>
+                    </div>
+                }
+            </div>
+        }
+    </WidgetShell>
+}
+
+@code {
+    [Parameter] public WidgetContext Context { get; set; }
+}
