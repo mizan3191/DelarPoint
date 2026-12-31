@@ -1,4 +1,5 @@
 ﻿@page "/ShopDueHistory/{ShopId:int}"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 <PageTitle>দোকানের বাকির হিস্টোরি</PageTitle>
@@ -144,8 +145,15 @@ else
 
     private void Back()
     {
-        _navigationManager.NavigateTo($"/ShopPaymentHistory");
-       // showModal = false;
+        try
+        {
+            _navigationManager.NavigateTo($"/ShopPaymentHistory");
+           // showModal = false;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
 
@@ -178,139 +186,166 @@ else
 
     private void LoadSalesHistory()
     {
-        DSRShopDueList = m_DSRShopDue.GetAllDSRShopDueList(shopId, fromDate, toDate);
-        FilterDSRShopDueList = DSRShopDueList;
-        FilterData();
+        try
+        {
+            DSRShopDueList = m_DSRShopDue.GetAllDSRShopDueList(shopId, fromDate, toDate);
+            FilterDSRShopDueList = DSRShopDueList;
+            FilterData();
 
-        StateHasChanged();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
 
     private void OnSearch(ChangeEventArgs e)
     {
-        search = e.Value?.ToString() ?? string.Empty;
-        FilterData();
+        try
+        {
+            search = e.Value?.ToString() ?? string.Empty;
+            FilterData();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterData()
     {
-        if (string.IsNullOrWhiteSpace(search))
+        try
         {
-            FilterDSRShopDueList = DSRShopDueList;
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                FilterDSRShopDueList = DSRShopDueList;
+            }
+            else
+            {
+                FilterDSRShopDueList = DSRShopDueList.Where(c =>
+                    (!string.IsNullOrEmpty(c.ShopName) && c.ShopName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.ShopShopOwner) && c.ShopShopOwner.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.ShopArea) && c.ShopArea.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.ShopNumber) && c.ShopNumber.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.DueAmount.ToString()) && c.DueAmount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.CustomerName) && c.CustomerName.Contains(search, StringComparison.OrdinalIgnoreCase))
+                ).ToList();
+            }
+
+            // Apply date filtering with proper date-only comparison
+            if (fromDate.HasValue || toDate.HasValue)
+            {
+                // Convert to DateOnly for comparison (or use DateTime.Date)
+                var filterFrom = fromDate?.Date ?? DateTime.MinValue;
+                var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue; // Add 1 day to include entire end date
+
+                FilterDSRShopDueList = FilterDSRShopDueList.Where(x =>
+                    x.Date.Value.Date >= filterFrom &&
+                    x.Date.Value.Date < filterTo
+                ).ToList();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            FilterDSRShopDueList = DSRShopDueList.Where(c =>
-                (!string.IsNullOrEmpty(c.ShopName) && c.ShopName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.ShopShopOwner) && c.ShopShopOwner.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.ShopArea) && c.ShopArea.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.ShopNumber) && c.ShopNumber.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.DueAmount.ToString()) && c.DueAmount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.CustomerName) && c.CustomerName.Contains(search, StringComparison.OrdinalIgnoreCase))
-            ).ToList();
+            LogError(ex);
         }
-
-        // Apply date filtering with proper date-only comparison
-        if (fromDate.HasValue || toDate.HasValue)
-        {
-            // Convert to DateOnly for comparison (or use DateTime.Date)
-            var filterFrom = fromDate?.Date ?? DateTime.MinValue;
-            var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue; // Add 1 day to include entire end date
-
-            FilterDSRShopDueList = FilterDSRShopDueList.Where(x =>
-                x.Date.Value.Date >= filterFrom &&
-                x.Date.Value.Date < filterTo
-            ).ToList();
-        }
-
     }
 
     public async Task ExportToPdf()
     {
-        if (!ValidationHelper.ValidateAndNotify(FilterDSRShopDueList, notificationComponent))
-            return;
-
-        var document = Document.Create(container =>
+        try
         {
-            container.Page(page =>
+            if (!ValidationHelper.ValidateAndNotify(FilterDSRShopDueList, notificationComponent))
+                return;
+
+            var document = Document.Create(container =>
             {
-                // Set individual margins
-                page.MarginTop(20);     // Top margin
-                page.MarginBottom(20);  // Bottom margin
-                page.MarginLeft(40);    // Left margin
-                page.MarginRight(40);   // Right margin
+                container.Page(page =>
+                {
+                    // Set individual margins
+                    page.MarginTop(20);     // Top margin
+                    page.MarginBottom(20);  // Bottom margin
+                    page.MarginLeft(40);    // Left margin
+                    page.MarginRight(40);   // Right margin
 
-                page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
+                    page.Size(PageSizes.A4);
+                    page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
-                page.Header().Element(ComposeHeader);
+                    page.Header().Element(ComposeHeader);
 
-                page.Content()
-                    .PaddingVertical(10)
-                    .Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
+                    page.Content()
+                        .PaddingVertical(10)
+                        .Table(table =>
                         {
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(3);
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(3);
+                            });
+
+                            // Header
+                            table.Header(header =>
+                            {
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("দোকানের নাম").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("মালিকের নাম").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("এলাকা").Bold();
+                                // header.Cell().Background("#f5f5f5").Padding(5).Text("নম্বর").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("টাকা").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("রেফার করেছেন").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
+                            });
+
+                            // Data rows
+                            foreach (var customer in FilterDSRShopDueList)
+                            {
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ShopName);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ShopShopOwner);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ShopArea);
+                                // table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Shop.Number);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{customer.DueAmount:N2}");
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.CustomerName);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DateFormatted);
+
+                            }
+
+                            // Total Row
+                            table.Cell().ColumnSpan(3).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDSRShopDueList.Sum(x => x.DueAmount):N2}").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
                         });
 
-                        // Header
-                        table.Header(header =>
+                    page.Footer().Row(row =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("দোকানের নাম").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("মালিকের নাম").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("এলাকা").Bold();
-                            // header.Cell().Background("#f5f5f5").Padding(5).Text("নম্বর").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("টাকা").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("রেফার করেছেন").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
+                            row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
+                            row.RelativeItem().AlignCenter().Text(text =>
+                            {
+                                text.CurrentPageNumber();
+                                text.Span(" / ");
+                                text.TotalPages();
+                            });
+                            row.RelativeItem(); // Empty space for right side (optional)
                         });
-
-                        // Data rows
-                        foreach (var customer in FilterDSRShopDueList)
-                        {
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ShopName);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ShopShopOwner);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ShopArea);
-                            // table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Shop.Number);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{customer.DueAmount:N2}");
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.CustomerName);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DateFormatted);
-
-                        }
-
-                        // Total Row
-                        table.Cell().ColumnSpan(3).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDSRShopDueList.Sum(x => x.DueAmount):N2}").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
-                    });
-
-                page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-                        row.RelativeItem().AlignCenter().Text(text =>
-                        {
-                            text.CurrentPageNumber();
-                            text.Span(" / ");
-                            text.TotalPages();
-                        });
-                        row.RelativeItem(); // Empty space for right side (optional)
-                    });
+                });
             });
-        });
 
-        using var stream = new MemoryStream();
-        document.GeneratePdf(stream);
+            using var stream = new MemoryStream();
+            document.GeneratePdf(stream);
 
-        var fileName = $"Shop Dues_{DateTime.Now:yyyyMMddHHmmss}.pdf";
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+            var fileName = $"Shop Dues_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 

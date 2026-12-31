@@ -1,4 +1,5 @@
 ﻿@page "/AddEditSupplier"
+@inherits PageErrorLogger
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
 
@@ -151,67 +152,101 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadData();
+        try
+        {
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private void AddNew()
     {
-        Supplier = new Supplier();
-        showModal = true;
+        try
+        {
+            Supplier = new Supplier();
+            showModal = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void Edit(int id)
     {
-        if (id > 0)
+        try
         {
-            Supplier = Suppliers.FirstOrDefault(s => s.Id == id) ?? new Supplier();
-        }
-        else
-        {
-            Supplier = new Supplier();
-        }
+            if (id > 0)
+            {
+                Supplier = Suppliers.FirstOrDefault(s => s.Id == id) ?? new Supplier();
+            }
+            else
+            {
+                Supplier = new Supplier();
+            }
 
-        showModal = true;
+            showModal = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
 
     private void CloseModal()
     {
-        showModal = false;
+        try
+        {
+            showModal = false;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task HandleSubmit()
     {
-        if (string.IsNullOrWhiteSpace(Supplier.Name))
+        try
         {
-            notificationComponent.Show(
-                "কোম্পানির নাম লিখুন",
-                "অনুগ্রহ করে কোম্পানির নাম লিখুন।",
-                NotificationSeverity.Warning);
-            return;
+            if (string.IsNullOrWhiteSpace(Supplier.Name))
+            {
+                notificationComponent.Show(
+                    "কোম্পানির নাম লিখুন",
+                    "অনুগ্রহ করে কোম্পানির নাম লিখুন।",
+                    NotificationSeverity.Warning);
+                return;
+            }
+
+            showModal = false;
+
+            if (Supplier.Id > 0)
+            {
+                m_Supplier.UpdateSupplier(Supplier);
+                notificationComponent.Show(
+        "কোম্পানি আপডেট হয়েছে",
+        "কোম্পানির তথ্য সফলভাবে আপডেট করা হয়েছে।",
+        NotificationSeverity.Success);
+            }
+            else
+            {
+                m_Supplier.CreateSupplier(Supplier);
+                notificationComponent.Show(
+                    "কোম্পানি যোগ করা হয়েছে",
+                    "কোম্পানির তথ্য সফলভাবে যোগ করা হয়েছে।",
+                    NotificationSeverity.Success);
+            }
+
+            await LoadData();
         }
-
-        showModal = false;
-
-        if (Supplier.Id > 0)
+        catch (Exception ex)
         {
-            m_Supplier.UpdateSupplier(Supplier);
-            notificationComponent.Show(
-    "কোম্পানি আপডেট হয়েছে",
-    "কোম্পানির তথ্য সফলভাবে আপডেট করা হয়েছে।",
-    NotificationSeverity.Success);
+            await LogErrorAsync(ex);
         }
-        else
-        {
-            m_Supplier.CreateSupplier(Supplier);
-            notificationComponent.Show(
-                "কোম্পানি যোগ করা হয়েছে",
-                "কোম্পানির তথ্য সফলভাবে যোগ করা হয়েছে।",
-                NotificationSeverity.Success);
-        }
-
-        await LoadData();
-
     }
 
     // private async Task DeleteSupplier(int id)
@@ -223,37 +258,58 @@ else
 
     async Task ConfirmDelete(int id)
     {
-        var options = new ConfirmOptions()
-            {
-                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
-                CancelButtonText = "না, রাখুন",
-                ShowClose = true,
-            };
-
-        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
-
-        if (confirmed == true)
+        try
         {
-            await Delete(id);
+            var options = new ConfirmOptions()
+                {
+                    OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                    CancelButtonText = "না, রাখুন",
+                    ShowClose = true,
+                };
+
+            bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
+
+            if (confirmed == true)
+            {
+                await Delete(id);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
     async Task Delete(int id)
     {
-        m_Supplier.DeleteSupplier(id);
-        notificationComponent.Show(
-    "কোম্পানি মুছে ফেলা হয়েছে",
-    "কোম্পানির তথ্য সফলভাবে মুছে ফেলা হয়েছে।",
-    NotificationSeverity.Success);
+        try
+        {
+            m_Supplier.DeleteSupplier(id);
+            notificationComponent.Show(
+        "কোম্পানি মুছে ফেলা হয়েছে",
+        "কোম্পানির তথ্য সফলভাবে মুছে ফেলা হয়েছে।",
+        NotificationSeverity.Success);
       
-        await LoadData();
-        StateHasChanged(); // If you are managing the data source manually
+            await LoadData();
+            StateHasChanged(); // If you are managing the data source manually
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task LoadData()
     {
-        Suppliers = await m_Supplier.GetAllSupplier();
-        FilterSuppliers = Suppliers;
+        try
+        {
+            Suppliers = await m_Supplier.GetAllSupplier();
+            FilterSuppliers = Suppliers;
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
@@ -261,95 +317,115 @@ else
 
     private void OnSearch(ChangeEventArgs e)
     {
-        search = e.Value?.ToString() ?? string.Empty;
-        FilterData();
+        try
+        {
+            search = e.Value?.ToString() ?? string.Empty;
+            FilterData();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterData()
     {
-        if (string.IsNullOrWhiteSpace(search))
+        try
         {
-            FilterSuppliers = FilterSuppliers;
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                FilterSuppliers = FilterSuppliers;
+            }
+            else
+            {
+                FilterSuppliers = Suppliers.Where(c =>
+                    (!string.IsNullOrEmpty(c.Name) && c.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.Phone) && c.Phone.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.Address) && c.Address.Contains(search, StringComparison.OrdinalIgnoreCase))
+                ).ToList();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            FilterSuppliers = Suppliers.Where(c =>
-                (!string.IsNullOrEmpty(c.Name) && c.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.Phone) && c.Phone.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.Address) && c.Address.Contains(search, StringComparison.OrdinalIgnoreCase))
-            ).ToList();
+            LogError(ex);
         }
-
     }
 
     public async Task ExportToPdf()
     {
-        if (!ValidationHelper.ValidateAndNotify(FilterSuppliers, notificationComponent))
-            return;
-
-        var document = Document.Create(container =>
+        try
         {
-            container.Page(page =>
+            if (!ValidationHelper.ValidateAndNotify(FilterSuppliers, notificationComponent))
+                return;
+
+            var document = Document.Create(container =>
             {
-                // Set individual margins
-                page.MarginTop(20);     // Top margin
-                page.MarginBottom(20);  // Bottom margin
-                page.MarginLeft(40);    // Left margin
-                page.MarginRight(40);   // Right margin
+                container.Page(page =>
+                {
+                    // Set individual margins
+                    page.MarginTop(20);     // Top margin
+                    page.MarginBottom(20);  // Bottom margin
+                    page.MarginLeft(40);    // Left margin
+                    page.MarginRight(40);   // Right margin
 
-                page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
+                    page.Size(PageSizes.A4);
+                    page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
-                page.Header().Element(ComposeHeader);
+                    page.Header().Element(ComposeHeader);
 
-                page.Content()
-                    .PaddingVertical(10)
-                    .Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
+                    page.Content()
+                        .PaddingVertical(10)
+                        .Table(table =>
                         {
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(3);
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(3);
+                            });
+
+                            // Header
+                            table.Header(header =>
+                            {
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("নাম").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("ফোন").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("ঠিকানা").Bold();
+                            });
+
+                            // Data rows
+                            foreach (var customer in FilterSuppliers)
+                            {
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Name);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Phone);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Address);
+                            }
+
                         });
 
-                        // Header
-                        table.Header(header =>
+                    page.Footer().Row(row =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("নাম").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("ফোন").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("ঠিকানা").Bold();
+                            row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
+                            row.RelativeItem().AlignCenter().Text(text =>
+                            {
+                                text.CurrentPageNumber();
+                                text.Span(" / ");
+                                text.TotalPages();
+                            });
+                            row.RelativeItem(); // Empty space for right side (optional)
                         });
-
-                        // Data rows
-                        foreach (var customer in FilterSuppliers)
-                        {
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Name);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Phone);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Address);
-                        }
-
-                    });
-
-                page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-                        row.RelativeItem().AlignCenter().Text(text =>
-                        {
-                            text.CurrentPageNumber();
-                            text.Span(" / ");
-                            text.TotalPages();
-                        });
-                        row.RelativeItem(); // Empty space for right side (optional)
-                    });
+                });
             });
-        });
 
-        using var stream = new MemoryStream();
-        document.GeneratePdf(stream);
+            using var stream = new MemoryStream();
+            document.GeneratePdf(stream);
 
-        var fileName = $"Companies List_{DateTime.Now:yyyyMMddHHmmss}.pdf";
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+            var fileName = $"Companies List_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 

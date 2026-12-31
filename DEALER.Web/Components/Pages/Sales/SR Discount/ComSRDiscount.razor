@@ -1,4 +1,5 @@
 ﻿@page "/SRDiscount/{DSRCustomerId:int}/{OrderId:int}"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject NotificationService NotificationService
@@ -126,56 +127,144 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        var personList = await m_Lookup.GetAllCustomerList();
-        CustomerList = personList.Where(x => x.Desc == "SR").ToList();
+        try
+        {
+            var personList = await m_Lookup.GetAllCustomerList();
+            CustomerList = personList.Where(x => x.Desc == "SR").ToList();
 
-        //CustomerList = CustomerList.Where(c => !c.IsDeleted);
-        LoadData();
+            //CustomerList = CustomerList.Where(c => !c.IsDeleted);
+            LoadData();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task HandleSubmit()
     {
-
-        if (SRDiscount.DiscountAmount <= 0)
+        try
         {
-            notificationComponent.Show("টাকার পরিমাণ দিন", "ছাড়ের পরিমাণ ০ হতে পারবে না।", NotificationSeverity.Warning);
-            return;
-        }
+            if (SRDiscount.DiscountAmount <= 0)
+            {
+                notificationComponent.Show("টাকার পরিমাণ দিন", "ছাড়ের পরিমাণ ০ হতে পারবে না।", NotificationSeverity.Warning);
+                return;
+            }
 
-        if (SRDiscount.CustomerId <= 0)
+            if (SRDiscount.CustomerId <= 0)
+            {
+                notificationComponent.Show("ব্যক্তি নির্বাচন করুন", "ব্যক্তি নির্বাচন করতে হবে।", NotificationSeverity.Warning);
+                return;
+            }
+
+            showModal = false;
+
+            if (SRDiscount.Id > 0)
+            {
+                m_SRDiscount.UpdateSRDiscount(SRDiscount);
+                notificationComponent.Show("আপডেটের ফলাফল", "SR ছাড় সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            }
+            else
+            {
+                m_SRDiscount.CreateSRDiscount(SRDiscount);
+                notificationComponent.Show("যোগ করার ফলাফল", "SR ছাড় সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
+            }
+
+            LoadData();
+            StateHasChanged();
+
+            // _navigationManager.NavigateTo($"/Sales");
+        }
+        catch (Exception ex)
         {
-            notificationComponent.Show("ব্যক্তি নির্বাচন করুন", "ব্যক্তি নির্বাচন করতে হবে।", NotificationSeverity.Warning);
-            return;
+            await LogErrorAsync(ex);
         }
-
-        showModal = false;
-
-        if (SRDiscount.Id > 0)
-        {
-            m_SRDiscount.UpdateSRDiscount(SRDiscount);
-            notificationComponent.Show("আপডেটের ফলাফল", "SR ছাড় সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
-        }
-        else
-        {
-            m_SRDiscount.CreateSRDiscount(SRDiscount);
-            notificationComponent.Show("যোগ করার ফলাফল", "SR ছাড় সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
-        }
-
-        LoadData();
-        StateHasChanged();
-
-        // _navigationManager.NavigateTo($"/Sales");
     }
 
     private void Edit(int id)
     {
-        showModal = true;
-
-        if (id > 0)
+        try
         {
-            SRDiscount = m_SRDiscount.GetSRDiscountById(id);
+            showModal = true;
+
+            if (id > 0)
+            {
+                SRDiscount = m_SRDiscount.GetSRDiscountById(id);
+            }
+            else
+            {
+                SRDiscount = new SRDiscount()
+                {
+                    OrderId = OrderId,
+                    DSRCustomerId = DSRCustomerId,
+                    Date = m_Lookup.GetOrderDate(OrderId),
+                };
+            }
         }
-        else
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
+    }
+
+    async Task ConfirmDelete(int id)
+    {
+        try
+        {
+            var options = new ConfirmOptions()
+            {
+                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                CancelButtonText = "না, রাখুন",
+                ShowClose = true,
+            };
+
+            bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
+
+            if (confirmed == true)
+            {
+                await Delete(id);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
+    }
+
+    async Task Delete(int id)
+    {
+        try
+        {
+            m_SRDiscount.DeleteSRDiscount(id);
+            notificationComponent.Show("মুছে ফেলার ফলাফল", "SR ছাড় সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
+
+            LoadData();
+            StateHasChanged(); // If you are managing the data source manually
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
+    }
+
+
+    private void LoadData()
+    {
+        try
+        {
+            SRDiscountByOrderList = m_SRDiscount.GetAllSRDiscount_ByOrderId(OrderId);
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
+    }
+
+
+
+    private void AddNew()
+    {
+        try
         {
             SRDiscount = new SRDiscount()
             {
@@ -183,57 +272,24 @@ else
                 DSRCustomerId = DSRCustomerId,
                 Date = m_Lookup.GetOrderDate(OrderId),
             };
+
+            showModal = true;
         }
-    }
-
-    async Task ConfirmDelete(int id)
-    {
-        var options = new ConfirmOptions()
+        catch (Exception ex)
         {
-            OkButtonText = "হ্যাঁ, মুছে ফেলুন",
-            CancelButtonText = "না, রাখুন",
-            ShowClose = true,
-        };
-
-        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
-
-        if (confirmed == true)
-        {
-            await Delete(id);
+            LogError(ex);
         }
-    }
-
-    async Task Delete(int id)
-    {
-        m_SRDiscount.DeleteSRDiscount(id);
-        notificationComponent.Show("মুছে ফেলার ফলাফল", "SR ছাড় সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
-
-        LoadData();
-        StateHasChanged(); // If you are managing the data source manually
-    }
-
-
-    private void LoadData()
-    {
-        SRDiscountByOrderList = m_SRDiscount.GetAllSRDiscount_ByOrderId(OrderId);
-    }
-
-
-
-    private void AddNew()
-    {
-        SRDiscount = new SRDiscount()
-        {
-            OrderId = OrderId,
-            DSRCustomerId = DSRCustomerId,
-            Date = m_Lookup.GetOrderDate(OrderId),
-        };
-
-        showModal = true;
     }
 
     private void Cancel()
     {
-        _navigationManager.NavigateTo($"/Sales");
+        try
+        {
+            _navigationManager.NavigateTo($"/Sales");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 }

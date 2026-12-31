@@ -1,4 +1,5 @@
 ﻿@page "/StaffSalary"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
@@ -134,24 +135,45 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadData();
+        try
+        {
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task LoadData()
     {
-        Expenses = await m_Expense.GetAllStaffSalary(null, null);
-        FilterExpenses = Expenses;
+        try
+        {
+            Expenses = await m_Expense.GetAllStaffSalary(null, null);
+            FilterExpenses = Expenses;
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private async void LoadSalesHistory()
     {
-        Expenses = await m_Expense.GetAllStaffSalary(fromDate, toDate);
-        FilterExpenses = Expenses;
+        try
+        {
+            Expenses = await m_Expense.GetAllStaffSalary(fromDate, toDate);
+            FilterExpenses = Expenses;
 
-        FilterData();
+            FilterData();
 
-        StateHasChanged();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     public DateTime? fromDate
@@ -183,124 +205,143 @@ else
 
     private void OnSearch(ChangeEventArgs e)
     {
-        search = e.Value?.ToString() ?? string.Empty;
-        FilterData();
+        try
+        {
+            search = e.Value?.ToString() ?? string.Empty;
+            FilterData();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterData()
     {
-        if (string.IsNullOrWhiteSpace(search))
+        try
         {
-            FilterExpenses = Expenses;
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                FilterExpenses = Expenses;
+            }
+            else
+            {
+                FilterExpenses = Expenses.Where(c =>
+                    (!string.IsNullOrEmpty(c.ExpenseType.Name) && c.ExpenseType.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.Amount.ToString()) && c.Amount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.Customer.Name) && c.Customer.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.PaymentMethod.Name) && c.PaymentMethod.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase))
+                ).ToList();
+            }
+
+
+            // Apply date filtering with proper date-only comparison
+            if (fromDate.HasValue || toDate.HasValue)
+            {
+                // Convert to DateOnly for comparison (or use DateTime.Date)
+                var filterFrom = fromDate?.Date ?? DateTime.MinValue;
+                var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue; // Add 1 day to include entire end date
+
+                FilterExpenses = FilterExpenses.Where(x =>
+                    x.ExpenseDate.Date >= filterFrom &&
+                    x.ExpenseDate.Date < filterTo
+                ).ToList();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            FilterExpenses = Expenses.Where(c =>
-                (!string.IsNullOrEmpty(c.ExpenseType.Name) && c.ExpenseType.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.Amount.ToString()) && c.Amount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.Customer.Name) && c.Customer.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.PaymentMethod.Name) && c.PaymentMethod.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase))
-            ).ToList();
+            LogError(ex);
         }
-
-
-        // Apply date filtering with proper date-only comparison
-        if (fromDate.HasValue || toDate.HasValue)
-        {
-            // Convert to DateOnly for comparison (or use DateTime.Date)
-            var filterFrom = fromDate?.Date ?? DateTime.MinValue;
-            var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue; // Add 1 day to include entire end date
-
-            FilterExpenses = FilterExpenses.Where(x =>
-                x.ExpenseDate.Date >= filterFrom &&
-                x.ExpenseDate.Date < filterTo
-            ).ToList();
-        }
-
-
     }
 
     public async Task ExportToPdf()
     {
-        if (!ValidationHelper.ValidateAndNotify(FilterExpenses, notificationComponent))
-            return;
-
-        var document = Document.Create(container =>
+        try
         {
-            container.Page(page =>
+            if (!ValidationHelper.ValidateAndNotify(FilterExpenses, notificationComponent))
+                return;
+
+            var document = Document.Create(container =>
             {
-                // Set individual margins
-                page.MarginTop(20);     // Top margin
-                page.MarginBottom(20);  // Bottom margin
-                page.MarginLeft(40);    // Left margin
-                page.MarginRight(40);   // Right margin
+                container.Page(page =>
+                {
+                    // Set individual margins
+                    page.MarginTop(20);     // Top margin
+                    page.MarginBottom(20);  // Bottom margin
+                    page.MarginLeft(40);    // Left margin
+                    page.MarginRight(40);   // Right margin
 
-                page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
+                    page.Size(PageSizes.A4);
+                    page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
-                page.Header().Element(ComposeHeader);
+                    page.Header().Element(ComposeHeader);
 
-                page.Content()
-                    .PaddingVertical(10)
-                    .Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
+                    page.Content()
+                        .PaddingVertical(10)
+                        .Table(table =>
                         {
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(3);
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(3);
+                            });
+
+                            // Header
+                            table.Header(header =>
+                            {
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("খরচের ধরন").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("টাকা").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("বিবরণ").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("পেমেন্ট মাধ্যম").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
+                            });
+
+                            // Data rows
+                            foreach (var customer in FilterExpenses)
+                            {
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ExpenseType.Name);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Amount);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Description);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.PaymentMethod.Name);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DateFormatted);
+                            }
+
+                            // Total Row
+                            table.Cell().ColumnSpan(1).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterExpenses.Sum(x => x.Amount):N2}").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
                         });
 
-                        // Header
-                        table.Header(header =>
+                    page.Footer().Row(row =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("খরচের ধরন").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("টাকা").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("বিবরণ").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("পেমেন্ট মাধ্যম").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
+                            row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
+                            row.RelativeItem().AlignCenter().Text(text =>
+                            {
+                                text.CurrentPageNumber();
+                                text.Span(" / ");
+                                text.TotalPages();
+                            });
+                            row.RelativeItem(); // Empty space for right side (optional)
                         });
-
-                        // Data rows
-                        foreach (var customer in FilterExpenses)
-                        {
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ExpenseType.Name);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Amount);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Description);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.PaymentMethod.Name);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DateFormatted);
-                        }
-
-                        // Total Row
-                        table.Cell().ColumnSpan(1).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterExpenses.Sum(x => x.Amount):N2}").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
-                    });
-
-                page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-                        row.RelativeItem().AlignCenter().Text(text =>
-                        {
-                            text.CurrentPageNumber();
-                            text.Span(" / ");
-                            text.TotalPages();
-                        });
-                        row.RelativeItem(); // Empty space for right side (optional)
-                    });
+                });
             });
-        });
 
-        using var stream = new MemoryStream();
-        document.GeneratePdf(stream);
+            using var stream = new MemoryStream();
+            document.GeneratePdf(stream);
 
-        var fileName = $"Expenses_{DateTime.Now:yyyyMMddHHmmss}.pdf";
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+            var fileName = $"Expenses_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     void ComposeHeader(IContainer container)

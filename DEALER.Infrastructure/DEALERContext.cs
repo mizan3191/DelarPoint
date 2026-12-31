@@ -43,6 +43,7 @@ namespace DEALER.Infrastructure
         public virtual DbSet<ExtraReturnProduct> ExtraReturnProducts { get; set; }
         public virtual DbSet<ExtraReturnProductDetails> ExtraReturnProductDetails { get; set; }
         public virtual DbSet<Widget> Widgets { get; set; }
+        public virtual DbSet<ErrorLog> ErrorLogs { get; set; }
 
         #region Lookup Tables        
         public virtual DbSet<UnitOfMeasurement> UnitOfMeasurement { get; set; }
@@ -130,6 +131,20 @@ namespace DEALER.Infrastructure
                 .WithMany(p => p.PurchaseDetails)
                 .HasForeignKey(d => d.PurchaseId)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            // Error log table (also created idempotently at startup by ErrorLogManager
+            // because this project does not apply EF migrations at runtime).
+            modelBuilder.Entity<ErrorLog>(entity =>
+            {
+                entity.ToTable("ErrorLogs");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Message).HasMaxLength(2000).IsRequired();
+                entity.Property(e => e.InnerException).HasMaxLength(4000);
+                entity.Property(e => e.StackTrace).HasMaxLength(8000);
+                entity.Property(e => e.RequestPath).HasMaxLength(500);
+                entity.Property(e => e.UserName).HasMaxLength(256);
+                entity.HasIndex(e => e.CreatedAt);
+            });
         }
     }
 }

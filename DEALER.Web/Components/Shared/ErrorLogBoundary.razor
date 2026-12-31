@@ -1,0 +1,62 @@
+@inherits ErrorBoundary
+@implements IDisposable
+@inject IErrorLogger Logger
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider Auth
+
+@if (CurrentException is null)
+{
+    @ChildContent
+}
+else
+{
+    <div class="alert alert-danger border-0 shadow-sm p-4" role="alert">
+        <h5 class="mb-2"><i class="fa-solid fa-triangle-exclamation me-2"></i>পেজ লোড করার সময় একটি ত্রুটি ঘটেছে</h5>
+        <p class="mb-3">ত্রুটিটি স্বয়ংক্রিয়ভাবে সংরক্ষণ করা হয়েছে। আপনি আবার চেষ্টা করতে পারেন।</p>
+        <button type="button" class="btn btn-sm btn-outline-danger" @onclick="Recover">
+            <i class="fa-solid fa-rotate-right me-1"></i> আবার চেষ্টা করুন
+        </button>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    /// <summary>
+    /// Leaving the current page must reset the boundary, otherwise the error panel
+    /// stays on screen after the user navigates to a different route.
+    /// </summary>
+    private void OnLocationChanged(object sender, LocationChangedEventArgs e)
+    {
+        if (CurrentException is not null)
+        {
+            Recover();
+        }
+    }
+
+    protected override async Task OnErrorAsync(Exception exception)
+    {
+        try
+        {
+            var state = await Auth.GetAuthenticationStateAsync();
+            var user = state.User?.Identity?.Name ?? "anonymous";
+            var path = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0];
+            await Logger.LogExceptionAsync(user, exception, path);
+        }
+        catch
+        {
+            // Never throw from error logging.
+        }
+
+        await base.OnErrorAsync(exception);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

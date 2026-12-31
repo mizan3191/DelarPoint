@@ -1,4 +1,5 @@
 ﻿@page "/DamageProductHandoverSummary"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
@@ -170,195 +171,276 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        CustomerList = await m_Lookup.GetAllCustomerList();
-        SupplierList = await m_Lookup.GetAllSupplierList();
+        try
+        {
+            CustomerList = await m_Lookup.GetAllCustomerList();
+            SupplierList = await m_Lookup.GetAllSupplierList();
 
-        ////CustomerList = CustomerList.Where(c => !c.IsDeleted);
-        ////SupplierList = SupplierList.Where(c => !c.IsDeleted);
-        await LoadData();
+            ////CustomerList = CustomerList.Where(c => !c.IsDeleted);
+            ////SupplierList = SupplierList.Where(c => !c.IsDeleted);
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private void AddNew()
     {
-        DamageProductHandoverPaymentHistory = new DamageProductHandoverPaymentHistory()
+        try
         {
-            Date = DateTime.Now,
-        };
-        showModal = true;
+            DamageProductHandoverPaymentHistory = new DamageProductHandoverPaymentHistory()
+            {
+                Date = DateTime.Now,
+            };
+            showModal = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task LoadData()
     {
-        DueAmount = 0;
+        try
+        {
+            DueAmount = 0;
 
-        DamageProductHandoverSummaryList = await m_DamageProductHandover.GetTotalAmountSupplierWiseAsync();
-        FilterDamageProductHandoverSummaryList = DamageProductHandoverSummaryList.OrderByDescending(x => x.TotalDueAmount);
+            DamageProductHandoverSummaryList = await m_DamageProductHandover.GetTotalAmountSupplierWiseAsync();
+            FilterDamageProductHandoverSummaryList = DamageProductHandoverSummaryList.OrderByDescending(x => x.TotalDueAmount);
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task HandleSubmit()
     {
-
-        // if (DamageProductHandoverPaymentHistory.CustomerId <= 0 || DamageProductHandoverPaymentHistory.CustomerId is null)
-        // {
-        //     notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে ইস্যুকারীর নাম নির্বাচন করুন।", NotificationSeverity.Warning);
-        //     return;
-        // }
-
-        if (DamageProductHandoverPaymentHistory.SupplierId <= 0)
+        try
         {
-            notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে কোম্পানির নাম নির্বাচন করুন।", NotificationSeverity.Warning);
-            return;
-        }
+            // if (DamageProductHandoverPaymentHistory.CustomerId <= 0 || DamageProductHandoverPaymentHistory.CustomerId is null)
+            // {
+            //     notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে ইস্যুকারীর নাম নির্বাচন করুন।", NotificationSeverity.Warning);
+            //     return;
+            // }
 
-        if (DamageProductHandoverPaymentHistory.AmountPaid <= 0)
+            if (DamageProductHandoverPaymentHistory.SupplierId <= 0)
+            {
+                notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে কোম্পানির নাম নির্বাচন করুন।", NotificationSeverity.Warning);
+                return;
+            }
+
+            if (DamageProductHandoverPaymentHistory.AmountPaid <= 0)
+            {
+                notificationComponent.Show("যাচাইকরণ ত্রুটি", "পরিশোধিত টাকা শূন্যের বেশি হতে হবে।", NotificationSeverity.Warning);
+                return;
+            }
+
+            showModal = false;
+
+            if (DamageProductHandoverPaymentHistory.Id > 0)
+            {
+                m_DamageProductHandoverPaymentHistory.UpdateDamageProductHandoverPaymentHistory(DamageProductHandoverPaymentHistory);
+                notificationComponent.Show("আপডেটের ফলাফল", "SR পেমেন্ট হিস্টোরি সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            }
+            else
+            {
+                m_DamageProductHandoverPaymentHistory.CreateDamageProductHandoverPaymentHistory(DamageProductHandoverPaymentHistory);
+                notificationComponent.Show("যোগ করার ফলাফল", "SR পেমেন্ট হিস্টোরি সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
+            }
+
+            DueAmount = 0;
+            await LoadData();
+            StateHasChanged();
+        }
+        catch (Exception ex)
         {
-            notificationComponent.Show("যাচাইকরণ ত্রুটি", "পরিশোধিত টাকা শূন্যের বেশি হতে হবে।", NotificationSeverity.Warning);
-            return;
+            await LogErrorAsync(ex);
         }
-
-        showModal = false;
-
-        if (DamageProductHandoverPaymentHistory.Id > 0)
-        {
-            m_DamageProductHandoverPaymentHistory.UpdateDamageProductHandoverPaymentHistory(DamageProductHandoverPaymentHistory);
-            notificationComponent.Show("আপডেটের ফলাফল", "SR পেমেন্ট হিস্টোরি সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
-        }
-        else
-        {
-            m_DamageProductHandoverPaymentHistory.CreateDamageProductHandoverPaymentHistory(DamageProductHandoverPaymentHistory);
-            notificationComponent.Show("যোগ করার ফলাফল", "SR পেমেন্ট হিস্টোরি সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
-        }
-
-        DueAmount = 0;
-        await LoadData();
-        StateHasChanged();
     }
 
     private async Task OnCustomerChanged(object value)
     {
-        if (value is int supplierId)
+        try
         {
-            DueAmount = DamageProductHandoverSummaryList
-                .Where(x => x.SupplierId == supplierId)
-                .Sum(x => x.TotalDueAmount);
+            if (value is int supplierId)
+            {
+                DueAmount = DamageProductHandoverSummaryList
+                    .Where(x => x.SupplierId == supplierId)
+                    .Sum(x => x.TotalDueAmount);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
     private void OrderDetails(int supplierId)
     {
-        _navigationManager.NavigateTo($"/DamageProductPaymentDetails/{supplierId}");
+        try
+        {
+            _navigationManager.NavigateTo($"/DamageProductPaymentDetails/{supplierId}");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void DamageProductHandoverList(int supplierId)
     {
-        _navigationManager.NavigateTo($"/DamageProductHandoverList/{supplierId}");
+        try
+        {
+            _navigationManager.NavigateTo($"/DamageProductHandoverList/{supplierId}");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void DuePaymentSummary(int supplierId)
     {
-        _navigationManager.NavigateTo($"/DamageProductDuePaymentSummary/{supplierId}");
+        try
+        {
+            _navigationManager.NavigateTo($"/DamageProductDuePaymentSummary/{supplierId}");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void CloseModal()
     {
-        showModal = false;
-        DueAmount = 0;
+        try
+        {
+            showModal = false;
+            DueAmount = 0;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
 
     private void OnSearch(ChangeEventArgs e)
     {
-        search = e.Value?.ToString() ?? string.Empty;
-        FilterData();
+        try
+        {
+            search = e.Value?.ToString() ?? string.Empty;
+            FilterData();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterData()
     {
-        if (string.IsNullOrWhiteSpace(search))
+        try
         {
-            FilterDamageProductHandoverSummaryList = DamageProductHandoverSummaryList;
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                FilterDamageProductHandoverSummaryList = DamageProductHandoverSummaryList;
+            }
+            else
+            {
+                FilterDamageProductHandoverSummaryList = DamageProductHandoverSummaryList.Where(c =>
+                    (!string.IsNullOrEmpty(c.SupplierName) && c.SupplierName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.TotalDueAmount.ToString()) && c.TotalDueAmount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase))
+                ).ToList();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            FilterDamageProductHandoverSummaryList = DamageProductHandoverSummaryList.Where(c =>
-                (!string.IsNullOrEmpty(c.SupplierName) && c.SupplierName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.TotalDueAmount.ToString()) && c.TotalDueAmount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase))
-            ).ToList();
+            LogError(ex);
         }
-
-
     }
 
     public async Task ExportToPdf()
     {
-        if (!ValidationHelper.ValidateAndNotify(FilterDamageProductHandoverSummaryList, notificationComponent))
-            return;
-
-        var document = Document.Create(container =>
+        try
         {
-            container.Page(page =>
+            if (!ValidationHelper.ValidateAndNotify(FilterDamageProductHandoverSummaryList, notificationComponent))
+                return;
+
+            var document = Document.Create(container =>
             {
-                // Set individual margins
-                page.MarginTop(20);     // Top margin
-                page.MarginBottom(20);  // Bottom margin
-                page.MarginLeft(40);    // Left margin
-                page.MarginRight(40);   // Right margin
+                container.Page(page =>
+                {
+                    // Set individual margins
+                    page.MarginTop(20);     // Top margin
+                    page.MarginBottom(20);  // Bottom margin
+                    page.MarginLeft(40);    // Left margin
+                    page.MarginRight(40);   // Right margin
 
-                page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
+                    page.Size(PageSizes.A4);
+                    page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
-                page.Header().Element(ComposeHeader);
+                    page.Header().Element(ComposeHeader);
 
-                page.Content()
-                    .PaddingVertical(10)
-                    .Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
+                    page.Content()
+                        .PaddingVertical(10)
+                        .Table(table =>
                         {
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(3);
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(3);
+                            });
+
+                            // Header
+                            table.Header(header =>
+                            {
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("নাম").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("মোট টাকা").Bold();
+                            });
+
+                            // Data rows
+                            foreach (var customer in FilterDamageProductHandoverSummaryList)
+                            {
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.SupplierName);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{customer.TotalDueAmount:N2}");
+                            }
+
+                            // Total Row
+                            table.Cell().ColumnSpan(1).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDamageProductHandoverSummaryList.Sum(x => x.TotalDueAmount):N2}").Bold();
+
                         });
 
-                        // Header
-                        table.Header(header =>
+                    page.Footer().Row(row =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("নাম").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("মোট টাকা").Bold();
+                            row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
+                            row.RelativeItem().AlignCenter().Text(text =>
+                            {
+                                text.CurrentPageNumber();
+                                text.Span(" / ");
+                                text.TotalPages();
+                            });
+                            row.RelativeItem(); // Empty space for right side (optional)
                         });
-
-                        // Data rows
-                        foreach (var customer in FilterDamageProductHandoverSummaryList)
-                        {
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.SupplierName);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{customer.TotalDueAmount:N2}");
-                        }
-
-                        // Total Row
-                        table.Cell().ColumnSpan(1).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDamageProductHandoverSummaryList.Sum(x => x.TotalDueAmount):N2}").Bold();
-
-                    });
-
-                page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-                        row.RelativeItem().AlignCenter().Text(text =>
-                        {
-                            text.CurrentPageNumber();
-                            text.Span(" / ");
-                            text.TotalPages();
-                        });
-                        row.RelativeItem(); // Empty space for right side (optional)
-                    });
+                });
             });
-        });
 
-        using var stream = new MemoryStream();
-        document.GeneratePdf(stream);
+            using var stream = new MemoryStream();
+            document.GeneratePdf(stream);
 
-        var fileName = $"Damage Product Handover Summary_{DateTime.Now:yyyyMMddHHmmss}.pdf";
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+            var fileName = $"Damage Product Handover Summary_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     void ComposeHeader(IContainer container)

@@ -1,5 +1,6 @@
 @page "/DashboardWidgets"
 @using System.Security.Claims
+@inherits PageErrorLogger
 @attribute [Authorize(Roles = "Administrator,Admin")]
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
@@ -223,6 +224,7 @@
         }
         catch (Exception ex)
         {
+            await LogErrorAsync(ex);
             SetStatus("উইজেট লোড করা যায়নি। " + ex.Message, true);
         }
         finally
@@ -242,6 +244,7 @@
         }
         catch (Exception ex)
         {
+            await LogErrorAsync(ex);
             SetStatus("উইজেট লোড করা যায়নি। " + ex.Message, true);
         }
         finally
@@ -252,139 +255,178 @@
 
     private async Task LoadSelectedUserAsync()
     {
-        if (selectedUserId <= 0)
+        try
         {
-            assignedWidgets = new List<Widget>();
-            availableWidgets = new List<WidgetComponents>();
-            return;
+            if (selectedUserId <= 0)
+            {
+                assignedWidgets = new List<Widget>();
+                availableWidgets = new List<WidgetComponents>();
+                return;
+            }
+
+            assignedWidgets = await m_Widgets.GetUserWidgetsAsync(selectedUserId);
+            var assignedSet = assignedWidgets.Select(w => w.WidgetComponentId).ToHashSet();
+
+            availableWidgets = Enum.GetValues<WidgetComponents>()
+                .Where(w => !assignedSet.Contains(w))
+                .ToList();
+
+            foreach (var component in availableWidgets)
+            {
+                draftTypes.TryAdd(component, WidgetType.Essentials);
+            }
         }
-
-        assignedWidgets = await m_Widgets.GetUserWidgetsAsync(selectedUserId);
-        var assignedSet = assignedWidgets.Select(w => w.WidgetComponentId).ToHashSet();
-
-        availableWidgets = Enum.GetValues<WidgetComponents>()
-            .Where(w => !assignedSet.Contains(w))
-            .ToList();
-
-        foreach (var component in availableWidgets)
+        catch (Exception ex)
         {
-            draftTypes.TryAdd(component, WidgetType.Essentials);
+            await LogErrorAsync(ex);
         }
     }
 
     private async Task AddAsync(WidgetComponents component)
     {
-        if (Busy)
-        {
-            return;
-        }
-
-        Busy = true;
         try
         {
-            var (_, error) = await m_Widgets.AssignAsync(new Widget
+            if (Busy)
             {
-                UserId = selectedUserId,
-                WidgetComponentId = component,
-                WidgetType = GetDraftType(component)
-            });
-
-            if (!string.IsNullOrEmpty(error))
-            {
-                SetStatus(error, true);
+                return;
             }
-            else
+
+            Busy = true;
+            try
             {
-                await LoadSelectedUserAsync();
-                SetStatus($"'{component.GetDisplayName()}' যোগ হয়েছে।", false);
+                var (_, error) = await m_Widgets.AssignAsync(new Widget
+                {
+                    UserId = selectedUserId,
+                    WidgetComponentId = component,
+                    WidgetType = GetDraftType(component)
+                });
+
+                if (!string.IsNullOrEmpty(error))
+                {
+                    SetStatus(error, true);
+                }
+                else
+                {
+                    await LoadSelectedUserAsync();
+                    SetStatus($"'{component.GetDisplayName()}' যোগ হয়েছে।", false);
+                }
+            }
+            catch (Exception ex)
+            {
+                await LogErrorAsync(ex);
+                SetStatus("উইজেট যোগ করা যায়নি। " + ex.Message, true);
+            }
+            finally
+            {
+                Busy = false;
             }
         }
         catch (Exception ex)
         {
-            SetStatus("উইজেট যোগ করা যায়নি। " + ex.Message, true);
-        }
-        finally
-        {
-            Busy = false;
+            await LogErrorAsync(ex);
         }
     }
 
     private async Task RemoveAsync(Widget widget)
     {
-        if (Busy)
-        {
-            return;
-        }
-
-        Busy = true;
         try
         {
-            bool removed = await m_Widgets.RemoveAsync(widget.Id);
-            if (removed)
+            if (Busy)
             {
-                await LoadSelectedUserAsync();
-                SetStatus($"'{widget.WidgetComponentId.GetDisplayName()}' সরানো হয়েছে।", false);
+                return;
             }
-            else
+
+            Busy = true;
+            try
             {
-                SetStatus("উইজেট পাওয়া যায়নি।", true);
+                bool removed = await m_Widgets.RemoveAsync(widget.Id);
+                if (removed)
+                {
+                    await LoadSelectedUserAsync();
+                    SetStatus($"'{widget.WidgetComponentId.GetDisplayName()}' সরানো হয়েছে।", false);
+                }
+                else
+                {
+                    SetStatus("উইজেট পাওয়া যায়নি।", true);
+                }
+            }
+            catch (Exception ex)
+            {
+                await LogErrorAsync(ex);
+                SetStatus("উইজেট সরানো যায়নি। " + ex.Message, true);
+            }
+            finally
+            {
+                Busy = false;
             }
         }
         catch (Exception ex)
         {
-            SetStatus("উইজেট সরানো যায়নি। " + ex.Message, true);
-        }
-        finally
-        {
-            Busy = false;
+            await LogErrorAsync(ex);
         }
     }
 
     private async Task MoveAsync(Widget widget, string direction)
     {
-        if (Busy)
-        {
-            return;
-        }
-
-        Busy = true;
         try
         {
-            await m_Widgets.MoveAsync(widget.Id, selectedUserId, direction);
-            await LoadSelectedUserAsync();
-            statusMessage = string.Empty;
+            if (Busy)
+            {
+                return;
+            }
+
+            Busy = true;
+            try
+            {
+                await m_Widgets.MoveAsync(widget.Id, selectedUserId, direction);
+                await LoadSelectedUserAsync();
+                statusMessage = string.Empty;
+            }
+            catch (Exception ex)
+            {
+                await LogErrorAsync(ex);
+                SetStatus("অর্ডার পরিবর্তন করা যায়নি। " + ex.Message, true);
+            }
+            finally
+            {
+                Busy = false;
+            }
         }
         catch (Exception ex)
         {
-            SetStatus("অর্ডার পরিবর্তন করা যায়নি। " + ex.Message, true);
-        }
-        finally
-        {
-            Busy = false;
+            await LogErrorAsync(ex);
         }
     }
 
     private async Task ResetToRoleDefaultsAsync()
     {
-        if (Busy || SelectedUser is null)
-        {
-            return;
-        }
-
-        Busy = true;
         try
         {
-            await m_Widgets.ResetUserWidgetsAsync(selectedUserId, SelectedUser.Role.ToString());
-            await LoadSelectedUserAsync();
-            SetStatus($"'{SelectedUser.Role}' রোলের ডিফল্ট সেটে উইজেট রিসেট হয়েছে।", false);
+            if (Busy || SelectedUser is null)
+            {
+                return;
+            }
+
+            Busy = true;
+            try
+            {
+                await m_Widgets.ResetUserWidgetsAsync(selectedUserId, SelectedUser.Role.ToString());
+                await LoadSelectedUserAsync();
+                SetStatus($"'{SelectedUser.Role}' রোলের ডিফল্ট সেটে উইজেট রিসেট হয়েছে।", false);
+            }
+            catch (Exception ex)
+            {
+                await LogErrorAsync(ex);
+                SetStatus("উইজেট রিসেট করা যায়নি। " + ex.Message, true);
+            }
+            finally
+            {
+                Busy = false;
+            }
         }
         catch (Exception ex)
         {
-            SetStatus("উইজেট রিসেট করা যায়নি। " + ex.Message, true);
-        }
-        finally
-        {
-            Busy = false;
+            await LogErrorAsync(ex);
         }
     }
 
@@ -393,9 +435,16 @@
 
     private void SetDraftType(WidgetComponents component, ChangeEventArgs e)
     {
-        if (int.TryParse(e.Value?.ToString(), out int value) && Enum.IsDefined(typeof(WidgetType), value))
+        try
         {
-            draftTypes[component] = (WidgetType)value;
+            if (int.TryParse(e.Value?.ToString(), out int value) && Enum.IsDefined(typeof(WidgetType), value))
+            {
+                draftTypes[component] = (WidgetType)value;
+            }
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
         }
     }
 
@@ -417,7 +466,14 @@
 
     private void SetStatus(string message, bool isError)
     {
-        statusMessage = message;
-        statusIsError = isError;
+        try
+        {
+            statusMessage = message;
+            statusIsError = isError;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 }

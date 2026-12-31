@@ -1,10 +1,12 @@
 ﻿@page "/"
 @using System.Security.Claims
+@inherits PageErrorLogger
 @attribute [Authorize]
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
 @inject IDashboardManager m_Dashboard
 @inject IWidgetManager m_Widgets
+@inject NavigationManager Navigation
 @inject AuthenticationStateProvider AuthStateProvider
 
 <PageTitle>ড্যাশবোর্ড</PageTitle>
@@ -117,22 +119,36 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
+        try
+        {
+            var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
 
-        userId = int.TryParse(user.FindFirst("UserId")?.Value, out int parsedId) ? parsedId : 0;
-        username = user.Identity?.Name ?? "User";
-        role = user.FindFirst(ClaimTypes.Role)?.Value ?? user.FindFirst("role")?.Value ?? string.Empty;
-        isAdmin = string.Equals(role, "Administrator", StringComparison.OrdinalIgnoreCase)
-                  || string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase);
+            userId = int.TryParse(user.FindFirst("UserId")?.Value, out int parsedId) ? parsedId : 0;
+            username = user.Identity?.Name ?? "User";
+            role = user.FindFirst(ClaimTypes.Role)?.Value ?? user.FindFirst("role")?.Value ?? string.Empty;
+            isAdmin = string.Equals(role, "Administrator", StringComparison.OrdinalIgnoreCase)
+                      || string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase);
 
-        await LoadAsync();
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task RefreshAsync()
     {
-        infoMessage = string.Empty;
-        await LoadAsync();
+        try
+        {
+            infoMessage = string.Empty;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task LoadAsync()
@@ -185,6 +201,7 @@
         }
         catch (Exception ex)
         {
+            await LogErrorAsync(ex, "/");
             errorMessage = "ড্যাশবোর্ডের ডেটা লোড করা যায়নি। " + ex.Message;
         }
         finally
@@ -195,29 +212,37 @@
 
     private async Task ResetToDefaultsAsync()
     {
-        if (userId <= 0 || resetting)
-        {
-            return;
-        }
-
-        resetting = true;
-        infoMessage = string.Empty;
-        errorMessage = string.Empty;
-
         try
         {
-            await m_Widgets.EnsureWidgetsTableAsync();
-            await m_Widgets.ResetUserWidgetsAsync(userId, role);
-            await LoadAsync();
-            infoMessage = "আপনার ড্যাশবোর্ড আপনার রোলের ডিফল্ট উইজেটে রিসেট হয়েছে।";
+            if (userId <= 0 || resetting)
+            {
+                return;
+            }
+
+            resetting = true;
+            infoMessage = string.Empty;
+            errorMessage = string.Empty;
+
+            try
+            {
+                await m_Widgets.EnsureWidgetsTableAsync();
+                await m_Widgets.ResetUserWidgetsAsync(userId, role);
+                await LoadAsync();
+                infoMessage = "আপনার ড্যাশবোর্ড আপনার রোলের ডিফল্ট উইজেটে রিসেট হয়েছে।";
+            }
+            catch (Exception ex)
+            {
+                await LogErrorAsync(ex, "/");
+                errorMessage = "লেআউট রিসেট করা যায়নি। " + ex.Message;
+            }
+            finally
+            {
+                resetting = false;
+            }
         }
         catch (Exception ex)
         {
-            errorMessage = "লেআউট রিসেট করা যায়নি। " + ex.Message;
-        }
-        finally
-        {
-            resetting = false;
+            await LogErrorAsync(ex);
         }
     }
 }

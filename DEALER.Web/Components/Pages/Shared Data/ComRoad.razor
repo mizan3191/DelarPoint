@@ -1,4 +1,5 @@
 ﻿@page "/Road"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
@@ -103,93 +104,149 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadData();
+        try
+        {
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task HandleSubmit()
     {
-        if (string.IsNullOrWhiteSpace(Road.Name))
+        try
         {
-            notificationComponent.Show("যাচাইকরণ", "রোডের নাম আবশ্যক।", NotificationSeverity.Warning);
-            return;
+            if (string.IsNullOrWhiteSpace(Road.Name))
+            {
+                notificationComponent.Show("যাচাইকরণ", "রোডের নাম আবশ্যক।", NotificationSeverity.Warning);
+                return;
+            }
+
+
+            showModal = false;
+
+            if (Road.Id > 0)
+            {
+                m_Lookup.UpdateRoad(Road);
+                notificationComponent.Show("আপডেটের ফলাফল", "রোড সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            }
+            else
+            {
+                m_Lookup.CreateRoad(Road);
+                notificationComponent.Show("যোগ করার ফলাফল", "রোড সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
+            }
+
+            await LoadData();
+            StateHasChanged();
         }
-
-
-        showModal = false;
-
-        if (Road.Id > 0)
+        catch (Exception ex)
         {
-            m_Lookup.UpdateRoad(Road);
-            notificationComponent.Show("আপডেটের ফলাফল", "রোড সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            await LogErrorAsync(ex);
         }
-        else
-        {
-            m_Lookup.CreateRoad(Road);
-            notificationComponent.Show("যোগ করার ফলাফল", "রোড সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
-        }
-
-        await LoadData();
-        StateHasChanged();
     }
 
     private void Edit(int id)
     {
-        showModal = true;
+        try
+        {
+            showModal = true;
 
-        if (id > 0)
-        {
-            Road = m_Lookup.GetRoad(id);
+            if (id > 0)
+            {
+                Road = m_Lookup.GetRoad(id);
+            }
+            else
+            {
+                Road = new Road()
+                    {
+                    };
+            }
         }
-        else
+        catch (Exception ex)
         {
-            Road = new Road()
-                {
-                };
+            LogError(ex);
         }
     }
 
     async Task ConfirmDelete(int id)
     {
-        var options = new ConfirmOptions()
-            {
-                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
-                CancelButtonText = "না, রাখুন",
-                ShowClose = true,
-            };
-
-        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
-
-        if (confirmed == true)
+        try
         {
-            await Delete(id);
+            var options = new ConfirmOptions()
+                {
+                    OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                    CancelButtonText = "না, রাখুন",
+                    ShowClose = true,
+                };
+
+            bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
+
+            if (confirmed == true)
+            {
+                await Delete(id);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
     async Task Delete(int id)
     {
-        m_Lookup.DeleteRoad(id);
-        notificationComponent.Show("মুছে ফেলার ফলাফল", "রোড সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
+        try
+        {
+            m_Lookup.DeleteRoad(id);
+            notificationComponent.Show("মুছে ফেলার ফলাফল", "রোড সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
 
-        await LoadData();
-        StateHasChanged(); // If you are managing the data source manually
+            await LoadData();
+            StateHasChanged(); // If you are managing the data source manually
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private void AddNew()
     {
-        Road = new Road()
-            {
-            };
-        showModal = true;
+        try
+        {
+            Road = new Road()
+                {
+                };
+            showModal = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task LoadData()
     {
-        RoadList = await m_Lookup.GetAllRoad();
+        try
+        {
+            RoadList = await m_Lookup.GetAllRoad();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private void CloseModal()
     {
-        showModal = false;
+        try
+        {
+            showModal = false;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 }

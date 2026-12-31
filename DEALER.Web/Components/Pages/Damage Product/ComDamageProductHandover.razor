@@ -1,4 +1,5 @@
-﻿@page "/DamageProductHandover/{SupplierId:int}/{Id:int}"
+@page "/DamageProductHandover/{SupplierId:int}/{Id:int}"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
@@ -224,6 +225,7 @@ SelectionMode="DataGridSelectionMode.Multiple"
         }
         catch (Exception ex)
         {
+            await LogErrorAsync(ex);
             Console.WriteLine($"কম্পোনেন্ট চালু করতে ত্রুটি: {ex.Message}");
             // Handle error
         }
@@ -231,19 +233,33 @@ SelectionMode="DataGridSelectionMode.Multiple"
 
     private async Task OnSupplierChanged(object value)
     {
-        if (int.TryParse(value?.ToString(), out var newId))
+        try
         {
-            SupplierId = newId > 0 ? newId : 0;
-            await OnProductsFilter(SupplierId);
+            if (int.TryParse(value?.ToString(), out var newId))
+            {
+                SupplierId = newId > 0 ? newId : 0;
+                await OnProductsFilter(SupplierId);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
     private async Task OnProductsFilter(int supplierId)
     {
-        damageProductList = m_DamageProductHandover.GetDamageProductBySupplierId(supplierId);
-        selectedItems.Clear();
-        CalculateTotalPrice();
-        StateHasChanged();
+        try
+        {
+            damageProductList = m_DamageProductHandover.GetDamageProductBySupplierId(supplierId);
+            selectedItems.Clear();
+            CalculateTotalPrice();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     public void HandleSubmit()
@@ -292,19 +308,27 @@ SelectionMode="DataGridSelectionMode.Multiple"
         }
         catch (Exception ex)
         {
+            LogError(ex);
             Console.WriteLine($"Exception: {ex.Message}");
         }
     }
 
     private void CalculateTotalPrice()
     {
-        if (selectedItems != null && selectedItems.Any())
+        try
         {
-            DamageProductHandover.TotalPrice = selectedItems.Sum(item => item.Quantity * item.UnitPrice);
+            if (selectedItems != null && selectedItems.Any())
+            {
+                DamageProductHandover.TotalPrice = selectedItems.Sum(item => item.Quantity * item.UnitPrice);
+            }
+            else
+            {
+                DamageProductHandover.TotalPrice = 0;
+            }
         }
-        else
+        catch (Exception ex)
         {
-            DamageProductHandover.TotalPrice = 0;
+            LogError(ex);
         }
     }
 }

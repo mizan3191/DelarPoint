@@ -36,6 +36,30 @@
             window.URL.revokeObjectURL(url);
         };
 
+        window.dpCopyText = async function (text) {
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                }
+            } catch (e) { }
+
+            try {
+                const area = document.createElement('textarea');
+                area.value = text;
+                area.style.position = 'fixed';
+                area.style.opacity = '0';
+                document.body.appendChild(area);
+                area.focus();
+                area.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(area);
+                return ok;
+            } catch (e) {
+                return false;
+            }
+        };
+
         
         document.addEventListener("wheel", function () {
         if (document.activeElement.type === "number") {

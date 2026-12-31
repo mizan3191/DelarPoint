@@ -1,4 +1,5 @@
 ﻿@page "/DamageProductReturn/{CustomerId:int}/{OrderId:int}"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject NotificationService NotificationService
@@ -195,224 +196,314 @@
 
     protected override async Task OnInitializedAsync()
     {
-        SupplierList = await m_Lookup.GetAllSupplierList();
-        //SupplierList = SupplierList.Where(c => !c.IsDeleted);
-
-        AllProducts = await m_Product.GetAllProduct();
-
-        Products = AllProducts;
-
-        DamageProductReturn = await m_DamageProductReturn.GetDamageProductReturnByOrderId(OrderId);
-
-        if (DamageProductReturn is null)
+        try
         {
-            DamageProductReturn = new()
-                {
-                    CustomerId = CustomerId,
-                    OrderId = OrderId
-                };
+            SupplierList = await m_Lookup.GetAllSupplierList();
+            //SupplierList = SupplierList.Where(c => !c.IsDeleted);
+
+            AllProducts = await m_Product.GetAllProduct();
+
+            Products = AllProducts;
+
+            DamageProductReturn = await m_DamageProductReturn.GetDamageProductReturnByOrderId(OrderId);
+
+            if (DamageProductReturn is null)
+            {
+                DamageProductReturn = new()
+                    {
+                        CustomerId = CustomerId,
+                        OrderId = OrderId
+                    };
+            }
+            else
+            {
+                await LoadExistingDamageProductReturn();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            await LoadExistingDamageProductReturn();
+            await LogErrorAsync(ex);
         }
     }
 
     private void AddProduct()
     {
-        if (SelectedProductId == null || SelectedProductId.Value <= 0)
+        try
         {
-            // If no product selected, just add an empty row
-            Details.Add(new DamageProductReturnDetailViewModel());
-            return;
-        }
-
-        // Create new detail with the selected product
-        var newDetail = new DamageProductReturnDetailViewModel()
+            if (SelectedProductId == null || SelectedProductId.Value <= 0)
             {
-                ProductId = SelectedProductId.Value
-            };
-
-        // Initialize product details
-        var selectedProduct = Products.FirstOrDefault(p => p.Id == SelectedProductId.Value);
-        if (selectedProduct != null)
-        {
-            if (selectedProduct.SellingPrice != null)
-            {
-                newDetail.UnitofPrice = selectedProduct.SellingPrice;
-                newDetail.LossUnitofPrice = selectedProduct.SellingPrice - selectedProduct.BuyingPrice;
-            }
-            else
-            {
-                newDetail.UnitofPrice = 0;
-                newDetail.LossUnitofPrice = 0;
+                // If no product selected, just add an empty row
+                Details.Add(new DamageProductReturnDetailViewModel());
+                return;
             }
 
-            // Initialize with default quantity 1
-            newDetail.Quantity = 1;
-            newDetail.Price = newDetail.UnitofPrice * newDetail.Quantity;
+            // Create new detail with the selected product
+            var newDetail = new DamageProductReturnDetailViewModel()
+                {
+                    ProductId = SelectedProductId.Value
+                };
+
+            // Initialize product details
+            var selectedProduct = Products.FirstOrDefault(p => p.Id == SelectedProductId.Value);
+            if (selectedProduct != null)
+            {
+                if (selectedProduct.SellingPrice != null)
+                {
+                    newDetail.UnitofPrice = selectedProduct.SellingPrice;
+                    newDetail.LossUnitofPrice = selectedProduct.SellingPrice - selectedProduct.BuyingPrice;
+                }
+                else
+                {
+                    newDetail.UnitofPrice = 0;
+                    newDetail.LossUnitofPrice = 0;
+                }
+
+                // Initialize with default quantity 1
+                newDetail.Quantity = 1;
+                newDetail.Price = newDetail.UnitofPrice * newDetail.Quantity;
+            }
+
+            Details.Add(newDetail);
+
+            // Clear the selected product
+            SelectedProductId = null;
+
+            CalculateTotalPay();
         }
-
-        Details.Add(newDetail);
-
-        // Clear the selected product
-        SelectedProductId = null;
-
-        CalculateTotalPay();
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void RemoveProduct(DamageProductReturnDetailViewModel DamageProductReturnDetail)
     {
-        Details.Remove(DamageProductReturnDetail);
-        CalculateTotalPay();
+        try
+        {
+            Details.Remove(DamageProductReturnDetail);
+            CalculateTotalPay();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void OnProductChanged(DamageProductReturnDetailViewModel DamageProductReturnDetail, object value)
     {
-        if (value is int selectedProductId)
+        try
         {
-            var product = Products.FirstOrDefault(x => x.Id == selectedProductId);
-            if (product.SellingPrice != null)
+            if (value is int selectedProductId)
             {
-                DamageProductReturnDetail.UnitofPrice = product.SellingPrice;
-                DamageProductReturnDetail.LossUnitofPrice = product.SellingPrice - product.BuyingPrice;
-            }
-            else
-            {
-                DamageProductReturnDetail.UnitofPrice = 0;
-                DamageProductReturnDetail.LossUnitofPrice = 0;
-            }
+                var product = Products.FirstOrDefault(x => x.Id == selectedProductId);
+                if (product.SellingPrice != null)
+                {
+                    DamageProductReturnDetail.UnitofPrice = product.SellingPrice;
+                    DamageProductReturnDetail.LossUnitofPrice = product.SellingPrice - product.BuyingPrice;
+                }
+                else
+                {
+                    DamageProductReturnDetail.UnitofPrice = 0;
+                    DamageProductReturnDetail.LossUnitofPrice = 0;
+                }
 
-            DamageProductReturnDetail.ProductId = selectedProductId;
-            DamageProductReturnDetail.Price = DamageProductReturnDetail.UnitofPrice * DamageProductReturnDetail.Quantity;
+                DamageProductReturnDetail.ProductId = selectedProductId;
+                DamageProductReturnDetail.Price = DamageProductReturnDetail.UnitofPrice * DamageProductReturnDetail.Quantity;
 
-            CalculateTotalPay();
+                CalculateTotalPay();
+            }
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
         }
     }
 
     private void OnQuantityChanged(DamageProductReturnDetailViewModel DamageProductReturnDetail)
     {
-        if (DamageProductReturnDetail.ProductId <= 0)
+        try
         {
-            return;
+            if (DamageProductReturnDetail.ProductId <= 0)
+            {
+                return;
+            }
+
+            DamageProductReturnDetail.Price = DamageProductReturnDetail.UnitofPrice * DamageProductReturnDetail.Quantity;
+
+            CalculateTotalPay();
         }
-
-        DamageProductReturnDetail.Price = DamageProductReturnDetail.UnitofPrice * DamageProductReturnDetail.Quantity;
-
-        CalculateTotalPay();
-
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void OnUnitPriceChanged(DamageProductReturnDetailViewModel DamageProductReturnDetail)
     {
-        if (DamageProductReturnDetail.ProductId <= 0)
+        try
         {
-            return;
+            if (DamageProductReturnDetail.ProductId <= 0)
+            {
+                return;
+            }
+
+            DamageProductReturnDetail.Price = DamageProductReturnDetail.UnitofPrice * DamageProductReturnDetail.Quantity;
+
+            CalculateTotalPay();
         }
-
-        DamageProductReturnDetail.Price = DamageProductReturnDetail.UnitofPrice * DamageProductReturnDetail.Quantity;
-
-        CalculateTotalPay();
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void OnDeliveryChargeChanged()
     {
-        CalculateTotalPay();
+        try
+        {
+            CalculateTotalPay();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void OnTotalPayChanged()
     {
-        CalculateTotalPay();
+        try
+        {
+            CalculateTotalPay();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void SaveDamageProductReturn()
     {
-        if (DamageProductReturn.CustomerId <= 0)
+        try
         {
-            notificationComponent.Show("ত্রুটি", "ড্যামেজ পণ্য ফেরত সংরক্ষণ করতে কাস্টমার আবশ্যক।", NotificationSeverity.Warning);
-            return;
-        }
-
-        DamageProductReturn.DamageProductReturnDetails = Details.Select(od => new DamageProductReturnDetails
+            if (DamageProductReturn.CustomerId <= 0)
             {
-                ProductId = od.ProductId,
-                Quantity = od.Quantity,
-                UnitPrice = od.UnitofPrice,
-                Price = od.Price
-            }).ToList();
+                notificationComponent.Show("ত্রুটি", "ড্যামেজ পণ্য ফেরত সংরক্ষণ করতে কাস্টমার আবশ্যক।", NotificationSeverity.Warning);
+                return;
+            }
 
-        // if (DamageProductReturn.DamageProductReturnDetails == null || !DamageProductReturn.DamageProductReturnDetails.Any())
-        // {
-        //     notificationComponent.Show("খালি অর্ডার", "আপনাকে অন্তত একটি পণ্য যোগ করতে হবে", NotificationSeverity.Warning);
-        //     return;
-        // }
+            DamageProductReturn.DamageProductReturnDetails = Details.Select(od => new DamageProductReturnDetails
+                {
+                    ProductId = od.ProductId,
+                    Quantity = od.Quantity,
+                    UnitPrice = od.UnitofPrice,
+                    Price = od.Price
+                }).ToList();
 
-        // if (DamageProductReturn.DamageProductReturnDetails.Any(od => od.ProductId <= 0))
-        // {
-        //     notificationComponent.Show("পণ্য সঠিক নয়", "একটি বা একাধিক পণ্য নির্বাচন করা হয়নি", NotificationSeverity.Warning);
-        //     return;
-        // }
+            // if (DamageProductReturn.DamageProductReturnDetails == null || !DamageProductReturn.DamageProductReturnDetails.Any())
+            // {
+            //     notificationComponent.Show("খালি অর্ডার", "আপনাকে অন্তত একটি পণ্য যোগ করতে হবে", NotificationSeverity.Warning);
+            //     return;
+            // }
 
-        // if (DamageProductReturn.DamageProductReturnDetails.Any(od => od.UnitPrice <= 0))
-        // {
-        //     notificationComponent.Show("পণ্য সঠিক নয়", "একটি বা একাধিক পণ্যের একক দাম শূন্য", NotificationSeverity.Warning);
-        //     return;
-        // }
-        DamageProductReturn.Date = m_Lookup.GetOrderDate(DamageProductReturn.OrderId);
+            // if (DamageProductReturn.DamageProductReturnDetails.Any(od => od.ProductId <= 0))
+            // {
+            //     notificationComponent.Show("পণ্য সঠিক নয়", "একটি বা একাধিক পণ্য নির্বাচন করা হয়নি", NotificationSeverity.Warning);
+            //     return;
+            // }
 
-        if (DamageProductReturn.Id > 0)
-        {
-            m_DamageProductReturn.UpdateDamageProductReturn(DamageProductReturn);
-            notificationComponent.Show("আপডেটের ফলাফল", "ড্যামেজ পণ্য ফেরত সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            // if (DamageProductReturn.DamageProductReturnDetails.Any(od => od.UnitPrice <= 0))
+            // {
+            //     notificationComponent.Show("পণ্য সঠিক নয়", "একটি বা একাধিক পণ্যের একক দাম শূন্য", NotificationSeverity.Warning);
+            //     return;
+            // }
+            DamageProductReturn.Date = m_Lookup.GetOrderDate(DamageProductReturn.OrderId);
+
+            if (DamageProductReturn.Id > 0)
+            {
+                m_DamageProductReturn.UpdateDamageProductReturn(DamageProductReturn);
+                notificationComponent.Show("আপডেটের ফলাফল", "ড্যামেজ পণ্য ফেরত সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            }
+            else
+            {
+                m_DamageProductReturn.CreateDamageProductReturn(DamageProductReturn);
+                notificationComponent.Show("যোগ করার ফলাফল", "ড্যামেজ পণ্য ফেরত সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
+            }
+
+            _navigationManager.NavigateTo($"/Sales");
         }
-        else
+        catch (Exception ex)
         {
-            m_DamageProductReturn.CreateDamageProductReturn(DamageProductReturn);
-            notificationComponent.Show("যোগ করার ফলাফল", "ড্যামেজ পণ্য ফেরত সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
+            LogError(ex);
         }
-
-        _navigationManager.NavigateTo($"/Sales");
     }
 
     private void CalculateTotalPay()
     {
-        DamageProductReturn.TotalAmount = Details.Sum(od => od.Price);
+        try
+        {
+            DamageProductReturn.TotalAmount = Details.Sum(od => od.Price);
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task LoadExistingDamageProductReturn()
     {
-        if (DamageProductReturn != null)
+        try
         {
-            Details = DamageProductReturn.DamageProductReturnDetails.Select(od =>
+            if (DamageProductReturn != null)
             {
-                return new DamageProductReturnDetailViewModel
-                    {
-                        ProductId = od.ProductId,
-                        Quantity = od.Quantity,
-                        UnitofPrice = od.UnitPrice,
-                        Price = od.Price
-                    };
-            }).ToList();
+                Details = DamageProductReturn.DamageProductReturnDetails.Select(od =>
+                {
+                    return new DamageProductReturnDetailViewModel
+                        {
+                            ProductId = od.ProductId,
+                            Quantity = od.Quantity,
+                            UnitofPrice = od.UnitPrice,
+                            Price = od.Price
+                        };
+                }).ToList();
 
-            CalculateTotalPay();
+                CalculateTotalPay();
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
 
     private void OnSupplierChanged()
     {
-        if (SelectedSupplierId.HasValue)
+        try
         {
-            Products = AllProducts.Where(p => p.SupplierId == SelectedSupplierId.Value).ToList();
+            if (SelectedSupplierId.HasValue)
+            {
+                Products = AllProducts.Where(p => p.SupplierId == SelectedSupplierId.Value).ToList();
+            }
+            else
+            {
+                Products = AllProducts;
+            }
         }
-        else
+        catch (Exception ex)
         {
-            Products = AllProducts;
+            LogError(ex);
         }
     }
 
     private void Cancel()
     {
-        _navigationManager.NavigateTo($"/Sales");
+        try
+        {
+            _navigationManager.NavigateTo($"/Sales");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 }

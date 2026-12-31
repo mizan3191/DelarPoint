@@ -1,4 +1,5 @@
 ﻿@page "/ShopPaymentHistory"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
@@ -191,238 +192,332 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        try
+        {
+            ShopList = await m_Lookup.GetAllShopList();
 
-        ShopList = await m_Lookup.GetAllShopList();
-
-        PaymentMethodList = await m_Lookup.GetAllPaymentMethodList();
-        await LoadData();
+            PaymentMethodList = await m_Lookup.GetAllPaymentMethodList();
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task HandleSubmit()
     {
-        if (DSRShopPaymentHistory.CustomerId <= 0)
+        try
         {
-            notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে ইস্যুকারী নির্বাচন করুন।", NotificationSeverity.Warning);
-            return;
-        }
+            if (DSRShopPaymentHistory.CustomerId <= 0)
+            {
+                notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে ইস্যুকারী নির্বাচন করুন।", NotificationSeverity.Warning);
+                return;
+            }
 
-        if (DSRShopPaymentHistory.ShopId <= 0)
+            if (DSRShopPaymentHistory.ShopId <= 0)
+            {
+                notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে একটি দোকান নির্বাচন করুন।", NotificationSeverity.Warning);
+                return;
+            }
+
+            if (DSRShopPaymentHistory.PaymentMethodId <= 0 || DSRShopPaymentHistory.PaymentMethodId is null)
+            {
+                notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে পেমেন্ট মাধ্যম নির্বাচন করুন।", NotificationSeverity.Warning);
+                return;
+            }
+
+            if (DSRShopPaymentHistory.AmountPaid <= 0)
+            {
+                notificationComponent.Show("যাচাইকরণ ত্রুটি", "পরিশোধিত টাকা শূন্যের বেশি হতে হবে।", NotificationSeverity.Warning);
+                return;
+            }
+
+
+            showModal = false;
+
+            if (DSRShopPaymentHistory.Id > 0)
+            {
+                m_DSRShopPaymentHistory.UpdateDSRShopPaymentHistory(DSRShopPaymentHistory);
+                notificationComponent.Show("আপডেটের ফলাফল", "দোকান পেমেন্ট হিস্টোরি সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            }
+            else
+            {
+                m_DSRShopPaymentHistory.CreateDSRShopPaymentHistory(DSRShopPaymentHistory);
+                notificationComponent.Show("যোগ করার ফলাফল", "দোকান পেমেন্ট হিস্টোরি সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
+            }
+
+            await LoadData();
+            StateHasChanged();
+        }
+        catch (Exception ex)
         {
-            notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে একটি দোকান নির্বাচন করুন।", NotificationSeverity.Warning);
-            return;
+            await LogErrorAsync(ex);
         }
-
-        if (DSRShopPaymentHistory.PaymentMethodId <= 0 || DSRShopPaymentHistory.PaymentMethodId is null)
-        {
-            notificationComponent.Show("যাচাইকরণ ত্রুটি", "এগিয়ে যাওয়ার আগে পেমেন্ট মাধ্যম নির্বাচন করুন।", NotificationSeverity.Warning);
-            return;
-        }
-
-        if (DSRShopPaymentHistory.AmountPaid <= 0)
-        {
-            notificationComponent.Show("যাচাইকরণ ত্রুটি", "পরিশোধিত টাকা শূন্যের বেশি হতে হবে।", NotificationSeverity.Warning);
-            return;
-        }
-
-
-        showModal = false;
-
-        if (DSRShopPaymentHistory.Id > 0)
-        {
-            m_DSRShopPaymentHistory.UpdateDSRShopPaymentHistory(DSRShopPaymentHistory);
-            notificationComponent.Show("আপডেটের ফলাফল", "দোকান পেমেন্ট হিস্টোরি সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
-        }
-        else
-        {
-            m_DSRShopPaymentHistory.CreateDSRShopPaymentHistory(DSRShopPaymentHistory);
-            notificationComponent.Show("যোগ করার ফলাফল", "দোকান পেমেন্ট হিস্টোরি সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
-        }
-
-        await LoadData();
-        StateHasChanged();
     }
 
     private void AddNew()
     {
-        DSRShopPaymentHistory = new DSRShopPaymentHistory()
-            {
-                PaymentDate = DateTime.Now,
-            };
+        try
+        {
+            DSRShopPaymentHistory = new DSRShopPaymentHistory()
+                {
+                    PaymentDate = DateTime.Now,
+                };
 
-        showModal = true;
+            showModal = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task LoadCustomer(int shopId)
     {
-        CustomerList = await m_DSRShopDue.GetAllShopDueCustomerList(shopId);
+        try
+        {
+            CustomerList = await m_DSRShopDue.GetAllShopDueCustomerList(shopId);
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task LoadShopDueCustomer(object value)
     {
-        if (value is int customerId)
+        try
         {
-            CustomerId = customerId;        
-            if (CustomerId > 0 && ShopId > 0)
+            if (value is int customerId)
             {
-                DueAmount = await m_DSRShopDue.LoadShopDueCustomerWise(ShopId, CustomerId);
+                CustomerId = customerId;        
+                if (CustomerId > 0 && ShopId > 0)
+                {
+                    DueAmount = await m_DSRShopDue.LoadShopDueCustomerWise(ShopId, CustomerId);
+                }
             }
         }
-        
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task LoadData()
     {
-        DueAmount = 0;
-        DSRDueSummaryList = await m_DSRShopPaymentHistory.GetTotalDuePerShop();
-        DSRShopPaymentHistoryList = await m_DSRShopPaymentHistory.GetAllShopPaymentHistories();
-        FilterDSRDueSummaryList = DSRDueSummaryList;
+        try
+        {
+            DueAmount = 0;
+            DSRDueSummaryList = await m_DSRShopPaymentHistory.GetTotalDuePerShop();
+            DSRShopPaymentHistoryList = await m_DSRShopPaymentHistory.GetAllShopPaymentHistories();
+            FilterDSRDueSummaryList = DSRDueSummaryList;
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task OnShopChanged(object value)
     {
-        if (value is int shopId)
+        try
         {
-            ShopId = shopId;
-            DueAmount = DSRDueSummaryList
-                .Where(x => x.ShopId == shopId)
-                .Sum(x => x.TotalShopDueAmount);
-
-            await LoadCustomer(shopId);
-
-            if (CustomerId > 0 && ShopId > 0)
+            if (value is int shopId)
             {
-                DueAmount = await m_DSRShopDue.LoadShopDueCustomerWise(ShopId, CustomerId);
+                ShopId = shopId;
+                DueAmount = DSRDueSummaryList
+                    .Where(x => x.ShopId == shopId)
+                    .Sum(x => x.TotalShopDueAmount);
+
+                await LoadCustomer(shopId);
+
+                if (CustomerId > 0 && ShopId > 0)
+                {
+                    DueAmount = await m_DSRShopDue.LoadShopDueCustomerWise(ShopId, CustomerId);
+                }
             }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
     private void CloseModal()
     {
-        showModal = false;
+        try
+        {
+            showModal = false;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
 
     private void Details(int shopId)
     {
-        _navigationManager.NavigateTo($"/ShopPaymentDetails/{shopId}");
+        try
+        {
+            _navigationManager.NavigateTo($"/ShopPaymentDetails/{shopId}");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void ShopdueList(int shopId)
     {
-        _navigationManager.NavigateTo($"/ShopDueHistory/{shopId}");
+        try
+        {
+            _navigationManager.NavigateTo($"/ShopDueHistory/{shopId}");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void ShopPaymentHistory(int shopId)
     {
-        _navigationManager.NavigateTo($"/ShopPaymentList/{shopId}");
+        try
+        {
+            _navigationManager.NavigateTo($"/ShopPaymentList/{shopId}");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
 
 
     private void OnSearch(ChangeEventArgs e)
     {
-        search = e.Value?.ToString() ?? string.Empty;
-        FilterData();
+        try
+        {
+            search = e.Value?.ToString() ?? string.Empty;
+            FilterData();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterData()
     {
-        if (string.IsNullOrWhiteSpace(search))
+        try
         {
-            FilterDSRDueSummaryList = DSRDueSummaryList;
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                FilterDSRDueSummaryList = DSRDueSummaryList;
+            }
+            else
+            {
+                FilterDSRDueSummaryList = DSRDueSummaryList.Where(c =>
+                    (!string.IsNullOrEmpty(c.ShopName) && c.ShopName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.OwnerName) && c.OwnerName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.Area) && c.Area.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.Number) && c.Number.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.TotalShopDueAmount.ToString()) && c.TotalShopDueAmount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase))
+                ).ToList();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            FilterDSRDueSummaryList = DSRDueSummaryList.Where(c =>
-                (!string.IsNullOrEmpty(c.ShopName) && c.ShopName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.OwnerName) && c.OwnerName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.Area) && c.Area.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.Number) && c.Number.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.TotalShopDueAmount.ToString()) && c.TotalShopDueAmount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase))
-            ).ToList();
+            LogError(ex);
         }
-
-
     }
 
     public async Task ExportToPdf()
     {
-        if (!ValidationHelper.ValidateAndNotify(FilterDSRDueSummaryList, notificationComponent))
-            return;
-
-        var document = Document.Create(container =>
+        try
         {
-            container.Page(page =>
+            if (!ValidationHelper.ValidateAndNotify(FilterDSRDueSummaryList, notificationComponent))
+                return;
+
+            var document = Document.Create(container =>
             {
-                // Set individual margins
-                page.MarginTop(20);     // Top margin
-                page.MarginBottom(20);  // Bottom margin
-                page.MarginLeft(40);    // Left margin
-                page.MarginRight(40);   // Right margin
+                container.Page(page =>
+                {
+                    // Set individual margins
+                    page.MarginTop(20);     // Top margin
+                    page.MarginBottom(20);  // Bottom margin
+                    page.MarginLeft(40);    // Left margin
+                    page.MarginRight(40);   // Right margin
 
-                page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
+                    page.Size(PageSizes.A4);
+                    page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
-                page.Header().Element(ComposeHeader);
+                    page.Header().Element(ComposeHeader);
 
-                page.Content()
-                    .PaddingVertical(10)
-                    .Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
+                    page.Content()
+                        .PaddingVertical(10)
+                        .Table(table =>
                         {
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                            });
+
+                            // Header
+                            table.Header(header =>
+                            {
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("দোকানের নাম").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("মালিকের নাম").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("এলাকা").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("নম্বর").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("মোট বাকির পরিমাণ").Bold();
+                            });
+
+                            // Data rows
+                            foreach (var customer in FilterDSRDueSummaryList)
+                            {
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ShopName);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.OwnerName);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Area);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Number);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{customer.TotalShopDueAmount:N2}");
+                            }
+
+                            // Total Row
+                            table.Cell().ColumnSpan(4).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDSRDueSummaryList.Sum(x => x.TotalShopDueAmount):N2}").Bold();
+
                         });
 
-                        // Header
-                        table.Header(header =>
+                    page.Footer().Row(row =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("দোকানের নাম").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("মালিকের নাম").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("এলাকা").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("নম্বর").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("মোট বাকির পরিমাণ").Bold();
+                            row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
+                            row.RelativeItem().AlignCenter().Text(text =>
+                            {
+                                text.CurrentPageNumber();
+                                text.Span(" / ");
+                                text.TotalPages();
+                            });
+                            row.RelativeItem(); // Empty space for right side (optional)
                         });
-
-                        // Data rows
-                        foreach (var customer in FilterDSRDueSummaryList)
-                        {
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ShopName);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.OwnerName);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Area);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Number);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{customer.TotalShopDueAmount:N2}");
-                        }
-
-                        // Total Row
-                        table.Cell().ColumnSpan(4).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDSRDueSummaryList.Sum(x => x.TotalShopDueAmount):N2}").Bold();
-
-                    });
-
-                page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-                        row.RelativeItem().AlignCenter().Text(text =>
-                        {
-                            text.CurrentPageNumber();
-                            text.Span(" / ");
-                            text.TotalPages();
-                        });
-                        row.RelativeItem(); // Empty space for right side (optional)
-                    });
+                });
             });
-        });
 
-        using var stream = new MemoryStream();
-        document.GeneratePdf(stream);
+            using var stream = new MemoryStream();
+            document.GeneratePdf(stream);
 
-        var fileName = $"Shops Due Histories_{DateTime.Now:yyyyMMddHHmmss}.pdf";
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+            var fileName = $"Shops Due Histories_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 

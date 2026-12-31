@@ -1032,3 +1032,36 @@ h1:focus {
         width: 96px;
     }
 }
+/* ---------- Error log page ---------- */
+.dp-error-detail {
+    padding: 16px;
+}
+
+.dp-error-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px 16px;
+    margin-bottom: 14px;
+    font-size: 0.85rem;
+    color: #334155;
+}
+
+.dp-error-label {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.dp-error-pre {
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    max-height: 360px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: #1e293b;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}

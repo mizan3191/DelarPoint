@@ -24,7 +24,9 @@
         </AuthorizeView>
 
         <article class="content px-4">
-            @Body
+            <ErrorLogBoundary @key="Navigation.Uri">
+                @Body
+            </ErrorLogBoundary>
         </article>
     </main>
    
@@ -35,3 +37,8 @@
     <a href="" class="reload">রিলোড</a>
     <a class="dismiss">🗙</a>
 </div>
+
+@code {
+    [Inject]
+    private NavigationManager Navigation { get; set; }
+}

@@ -1,4 +1,5 @@
 ﻿@page "/ShopPaymentDetails/{shopId:int}"
+@inherits PageErrorLogger
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 <PageTitle>দোকান পেমেন্টের বিস্তারিত</PageTitle>
 
@@ -134,14 +135,28 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        ShopName = m_Lookup.GetShop(shopId).Name;
-        ShopDuePaymentSummaryList = await m_DSRShopPaymentHistory.GetShopDuePaymentSummary(shopId);        
-        FilterShopDuePaymentSummaryList = ShopDuePaymentSummaryList;
+        try
+        {
+            ShopName = m_Lookup.GetShop(shopId).Name;
+            ShopDuePaymentSummaryList = await m_DSRShopPaymentHistory.GetShopDuePaymentSummary(shopId);        
+            FilterShopDuePaymentSummaryList = ShopDuePaymentSummaryList;
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private void Cancel()
     {
-        _navigationManager.NavigateTo($"/ShopPaymentHistory");
+        try
+        {
+            _navigationManager.NavigateTo($"/ShopPaymentHistory");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
 
@@ -174,123 +189,144 @@ else
 
     private void OnSearch(ChangeEventArgs e)
     {
-        search = e.Value?.ToString() ?? string.Empty;
-        FilterData();
+        try
+        {
+            search = e.Value?.ToString() ?? string.Empty;
+            FilterData();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
     private void FilterData()
     {
-        if (string.IsNullOrWhiteSpace(search))
+        try
         {
-            FilterShopDuePaymentSummaryList = ShopDuePaymentSummaryList;
-        }
-        else
-        {
-            FilterShopDuePaymentSummaryList = ShopDuePaymentSummaryList.Where(c =>
-                (c.ShopName != null && c.ShopName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (c.Area != null && c.Area.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (c.ShopPaidAmount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (c.ShopDueAmount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (c.Date.ToString("yyyy-MM-dd").Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (c.OwnerName != null && c.OwnerName.Contains(search, StringComparison.OrdinalIgnoreCase))
-            ).ToList();
-        }
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                FilterShopDuePaymentSummaryList = ShopDuePaymentSummaryList;
+            }
+            else
+            {
+                FilterShopDuePaymentSummaryList = ShopDuePaymentSummaryList.Where(c =>
+                    (c.ShopName != null && c.ShopName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (c.Area != null && c.Area.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (c.ShopPaidAmount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (c.ShopDueAmount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (c.Date.ToString("yyyy-MM-dd").Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (c.OwnerName != null && c.OwnerName.Contains(search, StringComparison.OrdinalIgnoreCase))
+                ).ToList();
+            }
 
-        // Date filtering
-        if (fromDate.HasValue || toDate.HasValue)
-        {
-            var filterFrom = fromDate?.Date ?? DateTime.MinValue;
-            var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue;
+            // Date filtering
+            if (fromDate.HasValue || toDate.HasValue)
+            {
+                var filterFrom = fromDate?.Date ?? DateTime.MinValue;
+                var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue;
 
-            FilterShopDuePaymentSummaryList = FilterShopDuePaymentSummaryList
-                .Where(x => x.Date.Date >= filterFrom && x.Date.Date < filterTo)
-                .ToList();
+                FilterShopDuePaymentSummaryList = FilterShopDuePaymentSummaryList
+                    .Where(x => x.Date.Date >= filterFrom && x.Date.Date < filterTo)
+                    .ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
         }
     }
     public async Task ExportToPdf()
     {
-        if (!ValidationHelper.ValidateAndNotify(FilterShopDuePaymentSummaryList, notificationComponent))
-            return;
-
-        var document = Document.Create(container =>
+        try
         {
-            container.Page(page =>
+            if (!ValidationHelper.ValidateAndNotify(FilterShopDuePaymentSummaryList, notificationComponent))
+                return;
+
+            var document = Document.Create(container =>
             {
-                // Set individual margins
-                page.MarginTop(20);     // Top margin
-                page.MarginBottom(20);  // Bottom margin
-                page.MarginLeft(40);    // Left margin
-                page.MarginRight(40);   // Right margin
+                container.Page(page =>
+                {
+                    // Set individual margins
+                    page.MarginTop(20);     // Top margin
+                    page.MarginBottom(20);  // Bottom margin
+                    page.MarginLeft(40);    // Left margin
+                    page.MarginRight(40);   // Right margin
 
-                page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
+                    page.Size(PageSizes.A4);
+                    page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
-                page.Header().Element(ComposeHeader);
+                    page.Header().Element(ComposeHeader);
 
-                page.Content()
-                    .PaddingVertical(10)
-                    .Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
+                    page.Content()
+                        .PaddingVertical(10)
+                        .Table(table =>
                         {
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                            });
+
+                            // Header
+                            table.Header(header =>
+                            {
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("দোকানের নাম").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("মালিকের নাম").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("এলাকা").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("বাকির পরিমাণ").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("পরিশোধিত টাকা").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
+                            });
+
+                            // Data rows
+                            foreach (var customer in FilterShopDuePaymentSummaryList)
+                            {
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ShopName);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.OwnerName);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Area);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{customer.ShopDueAmount:N2}");
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{customer.ShopPaidAmount:N2}");
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Date);
+
+                            }
+
+                             // Total Row
+                            table.Cell().ColumnSpan(3).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterShopDuePaymentSummaryList.Sum(x => x.ShopDueAmount):N2}").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterShopDuePaymentSummaryList.Sum(x => x.ShopPaidAmount):N2}").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
+
+
                         });
 
-                        // Header
-                        table.Header(header =>
+                    page.Footer().Row(row =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("দোকানের নাম").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("মালিকের নাম").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("এলাকা").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("বাকির পরিমাণ").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("পরিশোধিত টাকা").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
+                            row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
+                            row.RelativeItem().AlignCenter().Text(text =>
+                            {
+                                text.CurrentPageNumber();
+                                text.Span(" / ");
+                                text.TotalPages();
+                            });
+                            row.RelativeItem(); // Empty space for right side (optional)
                         });
-
-                        // Data rows
-                        foreach (var customer in FilterShopDuePaymentSummaryList)
-                        {
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ShopName);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.OwnerName);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Area);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{customer.ShopDueAmount:N2}");
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{customer.ShopPaidAmount:N2}");
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Date);
-                            
-                        }
-
-                         // Total Row
-                        table.Cell().ColumnSpan(3).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterShopDuePaymentSummaryList.Sum(x => x.ShopDueAmount):N2}").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterShopDuePaymentSummaryList.Sum(x => x.ShopPaidAmount):N2}").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
-
-
-                    });
-
-                page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-                        row.RelativeItem().AlignCenter().Text(text =>
-                        {
-                            text.CurrentPageNumber();
-                            text.Span(" / ");
-                            text.TotalPages();
-                        });
-                        row.RelativeItem(); // Empty space for right side (optional)
-                    });
+                });
             });
-        });
 
-        using var stream = new MemoryStream();
-        document.GeneratePdf(stream);
+            using var stream = new MemoryStream();
+            document.GeneratePdf(stream);
 
-        var fileName = $"{ShopName} Shop Transaction Histories_{DateTime.Now:yyyyMMddHHmmss}.pdf";
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+            var fileName = $"{ShopName} Shop Transaction Histories_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 

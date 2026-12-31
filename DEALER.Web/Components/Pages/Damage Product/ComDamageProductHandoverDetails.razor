@@ -1,4 +1,5 @@
 ﻿@page "/DamageProductHandoverDetails/{HandoverId:int}"
+@inherits PageErrorLogger
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @using QuestPDF.Fluent
 @using QuestPDF.Infrastructure
@@ -90,116 +91,130 @@
 
     protected override async Task OnInitializedAsync()
     {
-        handover = m_DamageProductHandover.GetDamageProductHandoverById(HandoverId);
-        handoverDetails = m_DamageProductHandover.GetAllDamageProductHandoverListDetails(HandoverId);
+        try
+        {
+            handover = m_DamageProductHandover.GetDamageProductHandoverById(HandoverId);
+            handoverDetails = m_DamageProductHandover.GetAllDamageProductHandoverListDetails(HandoverId);
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     public async Task ExportToPdf()
     {
-        if (!ValidationHelper.ValidateAndNotify(handoverDetails, notificationComponent))
-            return;
-
-        var company = m_Lookup.GetCompanyInfo();
-        
-        var document = Document.Create(container =>
+        try
         {
-            container.Page(page =>
+            if (!ValidationHelper.ValidateAndNotify(handoverDetails, notificationComponent))
+                return;
+
+            var company = m_Lookup.GetCompanyInfo();
+
+            var document = Document.Create(container =>
             {
-                // Set individual margins
-                page.MarginTop(20);     // Top margin
-                page.MarginBottom(20);  // Bottom margin
-                page.MarginLeft(40);    // Left margin
-                page.MarginRight(40);   // Right margin
-
-                page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
-
-                page.Header().Element(ComposeHeader);
-
-                page.Content()
-                    .PaddingVertical(10)
-                    .Column(column =>
-                    {
-                        // Summary section
-                        column.Item().PaddingBottom(10).Table(table =>
-                        {
-                            table.ColumnsDefinition(columns =>
-            {
-                columns.RelativeColumn(); // Left column for labels
-                columns.RelativeColumn(); // Left column for values
-                columns.RelativeColumn(); // Right column for labels
-                columns.RelativeColumn(); // Right column for values
-            });
-
-                            // Left column items
-                            table.Cell().Padding(5).Text("কোম্পানি:").Bold();
-                            table.Cell().Padding(5).Text(handover?.Supplier.Name ?? "");
-                            // Right column items
-                            table.Cell().Padding(5).Text("অতিরিক্ত দাম:").Bold();
-                            table.Cell().Padding(5).Text($"{handover?.ExtraPrice:N2}" ?? "");
-
-                            table.Cell().Padding(5).Text("তারিখ:").Bold();
-                            table.Cell().Padding(5).Text(handover?.Date.ToString("d") ?? "");
-                            table.Cell().Padding(5).Text("ছাড়ের দাম:").Bold();
-                            table.Cell().Padding(5).Text($"{handover?.DiscountPrice:N2}" ?? "");
-
-                            
-                            table.Cell().Padding(5).Text("মোট দাম:").Bold();
-                            table.Cell().Padding(5).Text($"{handover?.TotalPrice:N2}" ?? "");
-                        });
-
-                        // Details table
-                        column.Item().PaddingTop(10).Table(table =>
-                        {
-                            table.ColumnsDefinition(columns =>
-                            {
-                                columns.RelativeColumn(4);
-                                columns.RelativeColumn(2);
-                                columns.RelativeColumn(2);
-                            });
-
-                            // Header
-                            table.Header(header =>
-                            {
-                                header.Cell().Background("#f5f5f5").Padding(5).Text("পণ্যের নাম").Bold();
-                                header.Cell().Background("#f5f5f5").Padding(5).Text("পরিমাণ").Bold();
-                                header.Cell().Background("#f5f5f5").Padding(5).Text("মোট দাম").Bold();
-                            });
-
-                            // Data rows
-                            foreach (var item in handoverDetails)
-                            {
-                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(item.ProductName);
-                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(item.Quantity.ToString());
-                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{item.TotalPrice.ToString():N2}");
-                            }
-
-                            // Footer with totals
-                            table.Cell().ColumnSpan(1).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট:").Bold();
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(handoverDetails.Sum(x => x.Quantity)).Bold();
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{handoverDetails.Sum(x => x.TotalPrice):N2}").Bold();
-                        });
-                    });
-
-                page.Footer().Row(row =>
+                container.Page(page =>
                 {
-                    row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-                    row.RelativeItem().AlignCenter().Text(text =>
+                    // Set individual margins
+                    page.MarginTop(20);     // Top margin
+                    page.MarginBottom(20);  // Bottom margin
+                    page.MarginLeft(40);    // Left margin
+                    page.MarginRight(40);   // Right margin
+
+                    page.Size(PageSizes.A4);
+                    page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
+
+                    page.Header().Element(ComposeHeader);
+
+                    page.Content()
+                        .PaddingVertical(10)
+                        .Column(column =>
+                        {
+                            // Summary section
+                            column.Item().PaddingBottom(10).Table(table =>
+                            {
+                                table.ColumnsDefinition(columns =>
+                {
+                    columns.RelativeColumn(); // Left column for labels
+                    columns.RelativeColumn(); // Left column for values
+                    columns.RelativeColumn(); // Right column for labels
+                    columns.RelativeColumn(); // Right column for values
+                });
+
+                                // Left column items
+                                table.Cell().Padding(5).Text("কোম্পানি:").Bold();
+                                table.Cell().Padding(5).Text(handover?.Supplier.Name ?? "");
+                                // Right column items
+                                table.Cell().Padding(5).Text("অতিরিক্ত দাম:").Bold();
+                                table.Cell().Padding(5).Text($"{handover?.ExtraPrice:N2}" ?? "");
+
+                                table.Cell().Padding(5).Text("তারিখ:").Bold();
+                                table.Cell().Padding(5).Text(handover?.Date.ToString("d") ?? "");
+                                table.Cell().Padding(5).Text("ছাড়ের দাম:").Bold();
+                                table.Cell().Padding(5).Text($"{handover?.DiscountPrice:N2}" ?? "");
+
+
+                                table.Cell().Padding(5).Text("মোট দাম:").Bold();
+                                table.Cell().Padding(5).Text($"{handover?.TotalPrice:N2}" ?? "");
+                            });
+
+                            // Details table
+                            column.Item().PaddingTop(10).Table(table =>
+                            {
+                                table.ColumnsDefinition(columns =>
+                                {
+                                    columns.RelativeColumn(4);
+                                    columns.RelativeColumn(2);
+                                    columns.RelativeColumn(2);
+                                });
+
+                                // Header
+                                table.Header(header =>
+                                {
+                                    header.Cell().Background("#f5f5f5").Padding(5).Text("পণ্যের নাম").Bold();
+                                    header.Cell().Background("#f5f5f5").Padding(5).Text("পরিমাণ").Bold();
+                                    header.Cell().Background("#f5f5f5").Padding(5).Text("মোট দাম").Bold();
+                                });
+
+                                // Data rows
+                                foreach (var item in handoverDetails)
+                                {
+                                    table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(item.ProductName);
+                                    table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(item.Quantity.ToString());
+                                    table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{item.TotalPrice.ToString():N2}");
+                                }
+
+                                // Footer with totals
+                                table.Cell().ColumnSpan(1).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট:").Bold();
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(handoverDetails.Sum(x => x.Quantity)).Bold();
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{handoverDetails.Sum(x => x.TotalPrice):N2}").Bold();
+                            });
+                        });
+
+                    page.Footer().Row(row =>
                     {
-                        text.CurrentPageNumber();
-                        text.Span(" / ");
-                        text.TotalPages();
+                        row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
+                        row.RelativeItem().AlignCenter().Text(text =>
+                        {
+                            text.CurrentPageNumber();
+                            text.Span(" / ");
+                            text.TotalPages();
+                        });
+                        row.RelativeItem(); // Empty space for right side (optional)
                     });
-                    row.RelativeItem(); // Empty space for right side (optional)
                 });
             });
-        });
 
-        using var stream = new MemoryStream();
-        document.GeneratePdf(stream);
+            using var stream = new MemoryStream();
+            document.GeneratePdf(stream);
 
-        var fileName = $"DamageProductHandover_{HandoverId}_{DateTime.Now:yyyyMMddHHmmss}.pdf";
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+            var fileName = $"DamageProductHandover_{HandoverId}_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     void ComposeHeader(IContainer container)

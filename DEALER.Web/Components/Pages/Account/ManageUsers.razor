@@ -1,4 +1,5 @@
 ﻿@page "/ManageUser"
+@inherits PageErrorLogger
 
 @using Microsoft.AspNetCore.Authorization
 @using System.ComponentModel.DataAnnotations
@@ -139,48 +140,90 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await base.OnInitializedAsync();
+        try
+        {
+            await base.OnInitializedAsync();
 
-        LoadData();
+            LoadData();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private void Edit(int userId)
     {
-        User = m_Account.GetUser(userId);
-        Popup = true;
+        try
+        {
+            User = m_Account.GetUser(userId);
+            Popup = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void LoadData()
     {
-        Users = m_Account.GetUsers();
+        try
+        {
+            Users = m_Account.GetUsers();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void Create()
     {
-        User = new User();
-        Popup = true;
+        try
+        {
+            User = new User();
+            Popup = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void HidePopup()
     {
-        Popup = false;
+        try
+        {
+            Popup = false;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void Save()
     {
-        Popup = false;
-        if (User.Id > 0)
+        try
         {
-            m_Account.UpdateUser(User);
-            notificationComponent.Show("আপডেটের ফলাফল", "ইউজার সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
-        }
-        else
-        {
-            m_Account.CreateUser(User);
-            notificationComponent.Show("আপডেটের ফলাফল", "ইউজার সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
-        }
+            Popup = false;
+            if (User.Id > 0)
+            {
+                m_Account.UpdateUser(User);
+                notificationComponent.Show("আপডেটের ফলাফল", "ইউজার সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            }
+            else
+            {
+                m_Account.CreateUser(User);
+                notificationComponent.Show("আপডেটের ফলাফল", "ইউজার সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
+            }
 
-        LoadData();
+            LoadData();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private string GetDisplayName(Roles roles)

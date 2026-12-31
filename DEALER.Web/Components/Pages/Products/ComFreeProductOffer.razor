@@ -1,4 +1,5 @@
 ﻿@page "/FreeProductOffer/{ProductId:int}"
+@inherits PageErrorLogger
 
 @using System.ComponentModel.DataAnnotations
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
@@ -103,44 +104,56 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        ProductName = m_Product.GetProduct(ProductId).Name;
-        Products = await m_Lookup.GetAllProductList();
-
-        ////Products = Products.Where(c => !c.IsDeleted);
-
-        FreeProductOffer = m_Product.GetFreeProductOffer(ProductId);
-
-        if (FreeProductOffer is null)
+        try
         {
-            FreeProductOffer = new FreeProductOffer()
-                {
-                    ProductId = ProductId,
-                };
-        }
+            ProductName = m_Product.GetProduct(ProductId).Name;
+            Products = await m_Lookup.GetAllProductList();
 
+            ////Products = Products.Where(c => !c.IsDeleted);
+
+            FreeProductOffer = m_Product.GetFreeProductOffer(ProductId);
+
+            if (FreeProductOffer is null)
+            {
+                FreeProductOffer = new FreeProductOffer()
+                    {
+                        ProductId = ProductId,
+                    };
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task HandleSubmit()
     {
-
-        if (FreeProductOffer.Id > 0)
+        try
         {
-            m_Product.UpdateFreeProductOffer(FreeProductOffer);
-            notificationComponent.Show(
-    "ফ্রি পণ্য অফার আপডেট হয়েছে",
-    "ফ্রি পণ্য অফারটি সফলভাবে আপডেট করা হয়েছে।",
-    NotificationSeverity.Success);
-        }
-        else
-        {
-            m_Product.CreateFreeProductOffer(FreeProductOffer);
-            notificationComponent.Show(
-                "ফ্রি পণ্য অফার যোগ করা হয়েছে",
-                "ফ্রি পণ্য অফারটি সফলভাবে যোগ করা হয়েছে।",
-                NotificationSeverity.Success);
-        }
+            if (FreeProductOffer.Id > 0)
+            {
+                m_Product.UpdateFreeProductOffer(FreeProductOffer);
+                notificationComponent.Show(
+        "ফ্রি পণ্য অফার আপডেট হয়েছে",
+        "ফ্রি পণ্য অফারটি সফলভাবে আপডেট করা হয়েছে।",
+        NotificationSeverity.Success);
+            }
+            else
+            {
+                m_Product.CreateFreeProductOffer(FreeProductOffer);
+                notificationComponent.Show(
+                    "ফ্রি পণ্য অফার যোগ করা হয়েছে",
+                    "ফ্রি পণ্য অফারটি সফলভাবে যোগ করা হয়েছে।",
+                    NotificationSeverity.Success);
+            }
 
-        _navigationManager.NavigateTo($"/Products", true);
+            _navigationManager.NavigateTo($"/Products", true);
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private string GetDisplayName(GiftType giftType)
@@ -154,6 +167,13 @@ else
 
     private void CloseModal()
     {
-        _navigationManager.NavigateTo($"/Products", true);
+        try
+        {
+            _navigationManager.NavigateTo($"/Products", true);
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿@page "/Shop"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
@@ -120,99 +121,155 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadData();
+        try
+        {
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task HandleSubmit()
     {
-        if (string.IsNullOrWhiteSpace(Shop.Name))
+        try
         {
-            notificationComponent.Show("যাচাইকরণ", "দোকানের নাম আবশ্যক।", NotificationSeverity.Warning);
-            return;
+            if (string.IsNullOrWhiteSpace(Shop.Name))
+            {
+                notificationComponent.Show("যাচাইকরণ", "দোকানের নাম আবশ্যক।", NotificationSeverity.Warning);
+                return;
+            }
+
+
+            showModal = false;
+
+            if (Shop.Id > 0)
+            {
+                m_Lookup.UpdateShop(Shop);
+                notificationComponent.Show("আপডেটের ফলাফল", "দোকান সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            }
+            else
+            {
+                m_Lookup.CreateShop(Shop);
+                notificationComponent.Show("যোগ করার ফলাফল", "দোকান সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
+            }
+
+            await LoadData();
+            StateHasChanged();
         }
-
-
-        showModal = false;
-
-        if (Shop.Id > 0)
+        catch (Exception ex)
         {
-            m_Lookup.UpdateShop(Shop);
-            notificationComponent.Show("আপডেটের ফলাফল", "দোকান সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            await LogErrorAsync(ex);
         }
-        else
-        {
-            m_Lookup.CreateShop(Shop);
-            notificationComponent.Show("যোগ করার ফলাফল", "দোকান সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
-        }
-
-        await LoadData();
-        StateHasChanged();
     }
 
     private void Edit(int id)
     {
-        showModal = true;
+        try
+        {
+            showModal = true;
 
-        if (id > 0)
-        {
-            Shop = m_Lookup.GetShop(id);
-        }
-        else
-        {
-            Shop = new Shop()
+            if (id > 0)
             {
-            };
+                Shop = m_Lookup.GetShop(id);
+            }
+            else
+            {
+                Shop = new Shop()
+                {
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
         }
     }
 
     async Task ConfirmDelete(int id)
     {
-        var options = new ConfirmOptions()
-            {
-                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
-                CancelButtonText = "না, রাখুন",
-                ShowClose = true,
-            };
-
-        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
-
-        if (confirmed == true)
+        try
         {
-            await Delete(id);
+            var options = new ConfirmOptions()
+                {
+                    OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                    CancelButtonText = "না, রাখুন",
+                    ShowClose = true,
+                };
+
+            bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
+
+            if (confirmed == true)
+            {
+                await Delete(id);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
     async Task Delete(int id)
     {
-        bool isDeleted = m_Lookup.DeleteShop(id);
-        if (isDeleted)
+        try
         {
-            notificationComponent.Show("মুছে ফেলার ফলাফল", "দোকান সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
-        }else
-        {
-            notificationComponent.Show("মুছে ফেলার ফলাফল", "দোকানটি মুছে ফেলা যায়নি কারণ এটি অন্য তথ্যের সাথে যুক্ত আছে।", NotificationSeverity.Error);
-        }
+            bool isDeleted = m_Lookup.DeleteShop(id);
+            if (isDeleted)
+            {
+                notificationComponent.Show("মুছে ফেলার ফলাফল", "দোকান সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
+            }else
+            {
+                notificationComponent.Show("মুছে ফেলার ফলাফল", "দোকানটি মুছে ফেলা যায়নি কারণ এটি অন্য তথ্যের সাথে যুক্ত আছে।", NotificationSeverity.Error);
+            }
 
-        await LoadData();
-        StateHasChanged(); // If you are managing the data source manually
+            await LoadData();
+            StateHasChanged(); // If you are managing the data source manually
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private void AddNew()
     {
-        Shop = new Shop()
-            {
-            };
-        showModal = true;
+        try
+        {
+            Shop = new Shop()
+                {
+                };
+            showModal = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task LoadData()
     {
-        ShopList = await m_Lookup.GetAllShop();
+        try
+        {
+            ShopList = await m_Lookup.GetAllShop();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private void CloseModal()
     {
-        showModal = false;
+        try
+        {
+            showModal = false;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿@page "/Graphs"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
@@ -309,77 +310,131 @@
 
     protected override async Task OnInitializedAsync()
     {
-        SupplierList = await m_Lookup.GetAllSupplierList();
-        CopySupplierList = SupplierList;
-        DailyProfit = m_Chart.GetLast30DaysProfitHistory(startDate, endDate);
-        DailySales = m_Chart.Get30DaysSalesHistory(startDate, endDate);
-        DailyExpense = m_Chart.Get30DaysDailyExpenseHistory(startDate, endDate);
-        Last12MonthExpense = m_Chart.GetLast12MonthExpenseHistory(startDate, endDate);
-        MonthlyProfit = m_Chart.GetMonthlyProfitHistory(startDate, endDate);
+        try
+        {
+            SupplierList = await m_Lookup.GetAllSupplierList();
+            CopySupplierList = SupplierList;
+            DailyProfit = m_Chart.GetLast30DaysProfitHistory(startDate, endDate);
+            DailySales = m_Chart.Get30DaysSalesHistory(startDate, endDate);
+            DailyExpense = m_Chart.Get30DaysDailyExpenseHistory(startDate, endDate);
+            Last12MonthExpense = m_Chart.GetLast12MonthExpenseHistory(startDate, endDate);
+            MonthlyProfit = m_Chart.GetMonthlyProfitHistory(startDate, endDate);
 
-        StateHasChanged();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private void FilterSalesData()
     {
-        DailySales = m_Chart.Get30DaysSalesHistory(startDate, endDate);
-        StateHasChanged();
+        try
+        {
+            DailySales = m_Chart.Get30DaysSalesHistory(startDate, endDate);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterDailyExpenseData()
     {
-        DailyExpense = m_Chart.Get30DaysDailyExpenseHistory(startDate, endDate);
-        StateHasChanged();
-
-
+        try
+        {
+            DailyExpense = m_Chart.Get30DaysDailyExpenseHistory(startDate, endDate);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterProfitData()
     {
-        DailyProfit = m_Chart.GetLast30DaysProfitHistory(startDate, endDate);
-        StateHasChanged();
+        try
+        {
+            DailyProfit = m_Chart.GetLast30DaysProfitHistory(startDate, endDate);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterLast12MonthExpenseData()
     {
-        Last12MonthExpense = m_Chart.GetLast30DaysProfitHistory(startDate, endDate);
-        StateHasChanged();
+        try
+        {
+            Last12MonthExpense = m_Chart.GetLast30DaysProfitHistory(startDate, endDate);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterMonthlyProfitData()
     {
-        MonthlyProfit = m_Chart.GetLast30DaysProfitHistory(startDate, endDate);
-        StateHasChanged();
+        try
+        {
+            MonthlyProfit = m_Chart.GetLast30DaysProfitHistory(startDate, endDate);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterSupplierListData(object value)
     {
-        if (int.TryParse(value?.ToString(), out var newId))
+        try
         {
-            supplierId = newId > 0 ? newId : 0;
-            if (supplierId > 0)
+            if (int.TryParse(value?.ToString(), out var newId))
             {
-                supplierName = SupplierList.FirstOrDefault(x => x.Id == supplierId)?.Name ?? string.Empty;
-                Last12MonthSalesSupplier = m_Chart.GetLast12MonthSalesHistory(supplierId);
+                supplierId = newId > 0 ? newId : 0;
+                if (supplierId > 0)
+                {
+                    supplierName = SupplierList.FirstOrDefault(x => x.Id == supplierId)?.Name ?? string.Empty;
+                    Last12MonthSalesSupplier = m_Chart.GetLast12MonthSalesHistory(supplierId);
+                }
             }
-        }
 
-        StateHasChanged();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterSupplierList30DaysData(object value)
     {
-        if (int.TryParse(value?.ToString(), out var newId))
+        try
         {
-            CopysupplierId = newId > 0 ? newId : 0;
-            if (CopysupplierId > 0)
+            if (int.TryParse(value?.ToString(), out var newId))
             {
-                CopysupplierName = CopySupplierList.FirstOrDefault(x => x.Id == CopysupplierId)?.Name ?? string.Empty;
-                Last30DaysSalesSupplier = m_Chart.GetLast30DaysSalesHistory(CopysupplierId);
+                CopysupplierId = newId > 0 ? newId : 0;
+                if (CopysupplierId > 0)
+                {
+                    CopysupplierName = CopySupplierList.FirstOrDefault(x => x.Id == CopysupplierId)?.Name ?? string.Empty;
+                    Last30DaysSalesSupplier = m_Chart.GetLast30DaysSalesHistory(CopysupplierId);
+                }
             }
-        }
 
-        StateHasChanged();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 }

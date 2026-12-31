@@ -1,4 +1,5 @@
 @page "/TransactionHistory"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
@@ -163,64 +164,90 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        try
+        {
+            BalanceTypeList = new List<Lov>
+                        {
+                            new Lov { Id = 1, Name = "ডেবিট " },
+                            new Lov { Id = 2, Name = "ক্রেডিট " }
+                        };
 
-        BalanceTypeList = new List<Lov>
-                    {
-                        new Lov { Id = 1, Name = "ডেবিট " },
-                        new Lov { Id = 2, Name = "ক্রেডিট " }
-                    };
-
-        await LoadData();
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private async Task HandleSubmit()
     {
-        showModal = false;
-
-        if (TransactionHistory.Balance <= 0)
+        try
         {
-            notificationComponent.Show("সতর্কতা!", "সঠিক টাকার পরিমাণ দিন।", NotificationSeverity.Warning);
-            return;
-        }
+            showModal = false;
 
-        if (TransactionHistory.BalanceTypeId == 1)
+            if (TransactionHistory.Balance <= 0)
+            {
+                notificationComponent.Show("সতর্কতা!", "সঠিক টাকার পরিমাণ দিন।", NotificationSeverity.Warning);
+                return;
+            }
+
+            if (TransactionHistory.BalanceTypeId == 1)
+            {
+                TransactionHistory.BalanceIn = TransactionHistory.Balance;
+            }
+            else
+            {
+                TransactionHistory.BalanceOut = TransactionHistory.Balance;
+            }
+
+            var latestBalance = m_Lookup.GetLatestBalance();
+            TransactionHistory.CurrentBalance = TransactionHistory.BalanceTypeId == 1
+                ? latestBalance + TransactionHistory.Balance
+                : latestBalance - TransactionHistory.Balance;
+
+            m_Lookup.CreateTransactionHistory(TransactionHistory);
+            notificationComponent.Show("যোগ করার ফলাফল", "লেনদেন যোগ হয়েছে", NotificationSeverity.Success);
+
+            await LoadData();
+            StateHasChanged();
+        }
+        catch (Exception ex)
         {
-            TransactionHistory.BalanceIn = TransactionHistory.Balance;
+            await LogErrorAsync(ex);
         }
-        else
-        {
-            TransactionHistory.BalanceOut = TransactionHistory.Balance;
-        }
-
-        var latestBalance = m_Lookup.GetLatestBalance();
-        TransactionHistory.CurrentBalance = TransactionHistory.BalanceTypeId == 1
-            ? latestBalance + TransactionHistory.Balance
-            : latestBalance - TransactionHistory.Balance;
-
-        m_Lookup.CreateTransactionHistory(TransactionHistory);
-        notificationComponent.Show("যোগ করার ফলাফল", "লেনদেন যোগ হয়েছে", NotificationSeverity.Success);
-
-        await LoadData();
-        StateHasChanged();
     }
 
     private async Task LoadData()
     {
-        TransactionHistoryList = await m_Lookup.GetAllTransactionHistory(null, null);
-        FilterTransactionHistoryList = TransactionHistoryList;
-
+        try
+        {
+            TransactionHistoryList = await m_Lookup.GetAllTransactionHistory(null, null);
+            FilterTransactionHistoryList = TransactionHistoryList;
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private async void LoadSalesHistory()
     {
-        TransactionHistoryList = await m_Lookup.GetAllTransactionHistory(fromDate, toDate);
-        FilterTransactionHistoryList = TransactionHistoryList;
+        try
+        {
+            TransactionHistoryList = await m_Lookup.GetAllTransactionHistory(fromDate, toDate);
+            FilterTransactionHistoryList = TransactionHistoryList;
 
-        FilterData();
+            FilterData();
 
-        StateHasChanged();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
@@ -258,19 +285,33 @@ else
 
     private void AddNew()
     {
-        TransactionHistory = new TransactionHistory()
-            {
-                Balance = 0,
-                BalanceTypeId = 1,
-                Date = DateTime.Now,
-            };
+        try
+        {
+            TransactionHistory = new TransactionHistory()
+                {
+                    Balance = 0,
+                    BalanceTypeId = 1,
+                    Date = DateTime.Now,
+                };
 
-        showModal = true;
+            showModal = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void CloseModal()
     {
-        showModal = false;
+        try
+        {
+            showModal = false;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     public DateTime? fromDate
@@ -302,125 +343,145 @@ else
 
     private void OnSearch(ChangeEventArgs e)
     {
-        search = e.Value?.ToString() ?? string.Empty;
-        FilterData();
+        try
+        {
+            search = e.Value?.ToString() ?? string.Empty;
+            FilterData();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterData()
     {
-        if (string.IsNullOrWhiteSpace(search))
+        try
         {
-            FilterTransactionHistoryList = TransactionHistoryList;
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                FilterTransactionHistoryList = TransactionHistoryList;
+            }
+            else
+            {
+                FilterTransactionHistoryList = TransactionHistoryList.Where(c =>
+                    (!string.IsNullOrEmpty(c.BalanceIn.ToString()) && c.BalanceIn.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.BalanceOut.ToString()) && c.BalanceOut.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.CurrentBalance.ToString()) && c.CurrentBalance.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.Resone) && c.Resone.Contains(search, StringComparison.OrdinalIgnoreCase))
+                ).ToList();
+            }
+
+
+            // Apply date filtering with proper date-only comparison
+            if (fromDate.HasValue || toDate.HasValue)
+            {
+                // Convert to DateOnly for comparison (or use DateTime.Date)
+                var filterFrom = fromDate?.Date ?? DateTime.MinValue;
+                var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue; // Add 1 day to include entire end date
+
+                FilterTransactionHistoryList = FilterTransactionHistoryList.Where(x =>
+                    x.Date.Date >= filterFrom &&
+                    x.Date.Date < filterTo
+                ).ToList();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            FilterTransactionHistoryList = TransactionHistoryList.Where(c =>
-                (!string.IsNullOrEmpty(c.BalanceIn.ToString()) && c.BalanceIn.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.BalanceOut.ToString()) && c.BalanceOut.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.CurrentBalance.ToString()) && c.CurrentBalance.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.Resone) && c.Resone.Contains(search, StringComparison.OrdinalIgnoreCase))
-            ).ToList();
+            LogError(ex);
         }
-
-
-        // Apply date filtering with proper date-only comparison
-        if (fromDate.HasValue || toDate.HasValue)
-        {
-            // Convert to DateOnly for comparison (or use DateTime.Date)
-            var filterFrom = fromDate?.Date ?? DateTime.MinValue;
-            var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue; // Add 1 day to include entire end date
-
-            FilterTransactionHistoryList = FilterTransactionHistoryList.Where(x =>
-                x.Date.Date >= filterFrom &&
-                x.Date.Date < filterTo
-            ).ToList();
-        }
-
     }
 
     public async Task ExportToPdf()
     {
-        if (!ValidationHelper.ValidateAndNotify(FilterTransactionHistoryList, notificationComponent))
-            return;
-
-        var document = Document.Create(container =>
+        try
         {
-            container.Page(page =>
+            if (!ValidationHelper.ValidateAndNotify(FilterTransactionHistoryList, notificationComponent))
+                return;
+
+            var document = Document.Create(container =>
             {
-                // Set individual margins
-                page.MarginTop(20);     // Top margin
-                page.MarginBottom(20);  // Bottom margin
-                page.MarginLeft(40);    // Left margin
-                page.MarginRight(40);   // Right margin
+                container.Page(page =>
+                {
+                    // Set individual margins
+                    page.MarginTop(20);     // Top margin
+                    page.MarginBottom(20);  // Bottom margin
+                    page.MarginLeft(40);    // Left margin
+                    page.MarginRight(40);   // Right margin
 
-                page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
+                    page.Size(PageSizes.A4);
+                    page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
-                page.Header().Element(ComposeHeader);
+                    page.Header().Element(ComposeHeader);
 
-                page.Content()
-                    .PaddingVertical(10)
-                    .Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
+                    page.Content()
+                        .PaddingVertical(10)
+                        .Table(table =>
                         {
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(3.5f);
-                            columns.RelativeColumn(1.8f);
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(3.5f);
+                                columns.RelativeColumn(1.8f);
+                            });
+
+                            // Header
+                            table.Header(header =>
+                            {
+                                header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("ব্যালেন্স ইন").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("ব্যালেন্স আউট").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("বর্তমান ব্যালেন্স").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).AlignCenter().Text("কারণ").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).AlignCenter().Text("তারিখ").Bold();
+                            });
+
+                            // Data rows
+                            foreach (var customer in FilterTransactionHistoryList)
+                            {
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{customer.BalanceIn:N2}");
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{customer.BalanceOut:N2}");
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{customer.CurrentBalance?.ToString("N2") ?? "0.00"}");
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Resone);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DateFormatted);
+                            }
+
+                            table.Cell().ColumnSpan(1).PaddingVertical(5).PaddingHorizontal(5).Text("মোট:").Bold();
+                            table.Cell().ColumnSpan(4).PaddingVertical(10).Text(""); // Adjust column span to match your table
+                            // Total Row
+                            // table.Cell().ColumnSpan(1).PaddingVertical(5).PaddingHorizontal(5).Text("মোট:").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{FilterTransactionHistoryList.Sum(x => x.BalanceIn):N2}").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{FilterTransactionHistoryList.Sum(x => x.BalanceOut):N2}").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{FilterTransactionHistoryList.FirstOrDefault()?.CurrentBalance ?? 0:N2}").Bold();
+                            table.Cell().ColumnSpan(2).PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
                         });
 
-                        // Header
-                        table.Header(header =>
+                    page.Footer().Row(row =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("ব্যালেন্স ইন").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("ব্যালেন্স আউট").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("বর্তমান ব্যালেন্স").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).AlignCenter().Text("কারণ").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).AlignCenter().Text("তারিখ").Bold();
+                            row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
+                            row.RelativeItem().AlignCenter().Text(text =>
+                            {
+                                text.CurrentPageNumber();
+                                text.Span(" / ");
+                                text.TotalPages();
+                            });
+                            row.RelativeItem(); // Empty space for right side (optional)
                         });
-
-                        // Data rows
-                        foreach (var customer in FilterTransactionHistoryList)
-                        {
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{customer.BalanceIn:N2}");
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{customer.BalanceOut:N2}");
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{customer.CurrentBalance?.ToString("N2") ?? "0.00"}");
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Resone);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DateFormatted);
-                        }
-
-                        table.Cell().ColumnSpan(1).PaddingVertical(5).PaddingHorizontal(5).Text("মোট:").Bold();
-                        table.Cell().ColumnSpan(4).PaddingVertical(10).Text(""); // Adjust column span to match your table
-                        // Total Row
-                        // table.Cell().ColumnSpan(1).PaddingVertical(5).PaddingHorizontal(5).Text("মোট:").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{FilterTransactionHistoryList.Sum(x => x.BalanceIn):N2}").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{FilterTransactionHistoryList.Sum(x => x.BalanceOut):N2}").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{FilterTransactionHistoryList.FirstOrDefault()?.CurrentBalance ?? 0:N2}").Bold();
-                        table.Cell().ColumnSpan(2).PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
-                    });
-
-                page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-                        row.RelativeItem().AlignCenter().Text(text =>
-                        {
-                            text.CurrentPageNumber();
-                            text.Span(" / ");
-                            text.TotalPages();
-                        });
-                        row.RelativeItem(); // Empty space for right side (optional)
-                    });
+                });
             });
-        });
 
-        using var stream = new MemoryStream();
-        document.GeneratePdf(stream);
+            using var stream = new MemoryStream();
+            document.GeneratePdf(stream);
 
-        var fileName = $"Transaction Histories_{DateTime.Now:yyyyMMddHHmmss}.pdf";
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+            var fileName = $"Transaction Histories_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 

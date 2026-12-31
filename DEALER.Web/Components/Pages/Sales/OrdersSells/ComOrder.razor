@@ -1,4 +1,5 @@
 ﻿@page "/Sale"
+@inherits PageErrorLogger
 @page "/Sale/{Id:int}"
 @page "/Sale/{Id:int}/{CustomerId:int}"
 @page "/Sale/{Id:int}/{CustomerId:int}/{OrderId:int}"
@@ -411,349 +412,411 @@
 
     protected override async Task OnInitializedAsync()
     {
-        CategoryList = await m_Lookup.GetAllProductCategoryList();
-        RoadList = await m_Lookup.GetAllRoadList();
-        PaymentMethodList = await m_Lookup.GetAllPaymentMethodList();
-        ShippingMethodList = await m_Lookup.GetAllShippingMethodList();
-        SupplierList = await m_Lookup.GetAllSupplierList();
-        var personList = await m_Lookup.GetAllCustomerList();
-        CustomerList = personList.Where(x => x.Desc == "DSR").ToList();
-
-
-        //CategoryList = CategoryList.Where(c => !c.IsDeleted);
-        //RoadList = RoadList.Where(c => !c.IsDeleted);
-        //PaymentMethodList = PaymentMethodList.Where(c => !c.IsDeleted);
-        //ShippingMethodList = ShippingMethodList.Where(c => !c.IsDeleted);
-        //SupplierList = SupplierList.Where(c => !c.IsDeleted);
-        //CustomerList = CustomerList.Where(c => !c.IsDeleted);
-
-        //Products = await m_Product.GetAllProduct();
-
-        AllProducts = await m_Product.GetAllProduct(); 
-        Products = AllProducts;  // Initially show all products
-        Products = Products.Where(x => !x.Supplier.IsDisable);  // Initially show all products
-
-        if (Id.HasValue && Id.Value > 0)
+        try
         {
-            await LoadExistingOrder(Id.Value);
-        }
-        else
-        {
-            Order = new Order
+            CategoryList = await m_Lookup.GetAllProductCategoryList();
+            RoadList = await m_Lookup.GetAllRoadList();
+            PaymentMethodList = await m_Lookup.GetAllPaymentMethodList();
+            ShippingMethodList = await m_Lookup.GetAllShippingMethodList();
+            SupplierList = await m_Lookup.GetAllSupplierList();
+            var personList = await m_Lookup.GetAllCustomerList();
+            CustomerList = personList.Where(x => x.Desc == "DSR").ToList();
+
+
+            //CategoryList = CategoryList.Where(c => !c.IsDeleted);
+            //RoadList = RoadList.Where(c => !c.IsDeleted);
+            //PaymentMethodList = PaymentMethodList.Where(c => !c.IsDeleted);
+            //ShippingMethodList = ShippingMethodList.Where(c => !c.IsDeleted);
+            //SupplierList = SupplierList.Where(c => !c.IsDeleted);
+            //CustomerList = CustomerList.Where(c => !c.IsDeleted);
+
+            //Products = await m_Product.GetAllProduct();
+
+            AllProducts = await m_Product.GetAllProduct(); 
+            Products = AllProducts;  // Initially show all products
+            Products = Products.Where(x => !x.Supplier.IsDisable);  // Initially show all products
+
+            if (Id.HasValue && Id.Value > 0)
             {
-                //CustomerId = CustomerList.FirstOrDefault()?.Id ?? 0,
-            };
+                await LoadExistingOrder(Id.Value);
+            }
+            else
+            {
+                Order = new Order
+                {
+                    //CustomerId = CustomerList.FirstOrDefault()?.Id ?? 0,
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
 
     private void ApplyFilters()
     {
-        IEnumerable<Product> filtered = AllProducts;
-
-        if (SelectedSupplierId.HasValue)
+        try
         {
-            filtered = filtered.Where(p => p.SupplierId == SelectedSupplierId.Value);
-        }
+            IEnumerable<Product> filtered = AllProducts;
 
-        if (SelectedCategoryId.HasValue)
+            if (SelectedSupplierId.HasValue)
+            {
+                filtered = filtered.Where(p => p.SupplierId == SelectedSupplierId.Value);
+            }
+
+            if (SelectedCategoryId.HasValue)
+            {
+                filtered = filtered.Where(p => p.ProductCategoryId == SelectedCategoryId.Value);
+            }
+
+            Products = filtered.ToList();
+        }
+        catch (Exception ex)
         {
-            filtered = filtered.Where(p => p.ProductCategoryId == SelectedCategoryId.Value);
+            LogError(ex);
         }
-
-        Products = filtered.ToList();
     }
 
     private void OnSupplierChanged()
     {
-        ApplyFilters();
+        try
+        {
+            ApplyFilters();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void OnCategoryChanged()
     {
-        ApplyFilters();
+        try
+        {
+            ApplyFilters();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void AddProducts()
     {
-        if (SelectedProductIds == null || !SelectedProductIds.Any())
+        try
         {
-            return; // No products selected
-        }
-
-        foreach (var productId in SelectedProductIds)
-        {
-            if (productId <= 0) continue;
-
-            // Create new order detail with the selected product
-            var newOrderDetail = new OrderDetailViewModel()
+            if (SelectedProductIds == null || !SelectedProductIds.Any())
             {
-                ProductId = productId,
-                FreeProductOffer = new FreeProductOfferDTO(),
-            };
-
-            // Initialize product details
-            var selectedProduct = AllProducts.FirstOrDefault(p => p.Id == productId);
-            if (selectedProduct != null)
-            {
-                newOrderDetail.UnitofPrice = selectedProduct.SellingPrice;
-                newOrderDetail.BuyingPrice = selectedProduct.BuyingPrice;
-                newOrderDetail.StockQty = selectedProduct.StockQty;
-
-                // Initialize with default quantity 1
-
-                newOrderDetail.CartunUnit = selectedProduct.CartunToPiece;
-                newOrderDetail.BoxUnit = selectedProduct.BoxToPiece;
-                //newOrderDetail.Piece = 0;
-                newOrderDetail.Quantity = 0;
-
-                newOrderDetail.Price = selectedProduct.SellingPrice * newOrderDetail.Quantity;
-                //newOrderDetail.DiscountAmount = totalPrice * (newOrderDetail.Discount / 100);
-                //newOrderDetail.Price = totalPrice - newOrderDetail.DiscountAmount;
-
-                if (selectedProduct.IsFreeProductOffer)
-                {
-                    newOrderDetail.FreeProductOffer = m_Product.GetProductForFreeOffer(newOrderDetail.ProductId);
-                    if (newOrderDetail.FreeProductOffer?.BuyQuantity == 1)
-                    {
-                        newOrderDetail.FreeQuantity = newOrderDetail.Quantity * newOrderDetail.FreeProductOffer.FreeQuantity;
-                    }
-                }
+                return; // No products selected
             }
 
-            OrderDetails.Add(newOrderDetail);
+            foreach (var productId in SelectedProductIds)
+            {
+                if (productId <= 0) continue;
+
+                // Create new order detail with the selected product
+                var newOrderDetail = new OrderDetailViewModel()
+                {
+                    ProductId = productId,
+                    FreeProductOffer = new FreeProductOfferDTO(),
+                };
+
+                // Initialize product details
+                var selectedProduct = AllProducts.FirstOrDefault(p => p.Id == productId);
+                if (selectedProduct != null)
+                {
+                    newOrderDetail.UnitofPrice = selectedProduct.SellingPrice;
+                    newOrderDetail.BuyingPrice = selectedProduct.BuyingPrice;
+                    newOrderDetail.StockQty = selectedProduct.StockQty;
+
+                    // Initialize with default quantity 1
+
+                    newOrderDetail.CartunUnit = selectedProduct.CartunToPiece;
+                    newOrderDetail.BoxUnit = selectedProduct.BoxToPiece;
+                    //newOrderDetail.Piece = 0;
+                    newOrderDetail.Quantity = 0;
+
+                    newOrderDetail.Price = selectedProduct.SellingPrice * newOrderDetail.Quantity;
+                    //newOrderDetail.DiscountAmount = totalPrice * (newOrderDetail.Discount / 100);
+                    //newOrderDetail.Price = totalPrice - newOrderDetail.DiscountAmount;
+
+                    if (selectedProduct.IsFreeProductOffer)
+                    {
+                        newOrderDetail.FreeProductOffer = m_Product.GetProductForFreeOffer(newOrderDetail.ProductId);
+                        if (newOrderDetail.FreeProductOffer?.BuyQuantity == 1)
+                        {
+                            newOrderDetail.FreeQuantity = newOrderDetail.Quantity * newOrderDetail.FreeProductOffer.FreeQuantity;
+                        }
+                    }
+                }
+
+                OrderDetails.Add(newOrderDetail);
+            }
+
+            // Clear the selected products
+            SelectedProductIds = new List<int>();
+
+            CalculateTotalPay();
         }
-
-        // Clear the selected products
-        SelectedProductIds = new List<int>();
-
-        CalculateTotalPay();
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void OnUnitChanged(OrderDetailViewModel detail)
     {
-        int total = 0;
-
-        if (detail.CartunToPiece.HasValue && detail.CartunUnit.HasValue)
+        try
         {
-            total += detail.CartunToPiece.Value * detail.CartunUnit.Value;
-        }
+            int total = 0;
 
-        if (detail.BoxToPiece.HasValue && detail.BoxUnit.HasValue)
+            if (detail.CartunToPiece.HasValue && detail.CartunUnit.HasValue)
+            {
+                total += detail.CartunToPiece.Value * detail.CartunUnit.Value;
+            }
+
+            if (detail.BoxToPiece.HasValue && detail.BoxUnit.HasValue)
+            {
+                total += detail.BoxToPiece.Value * detail.BoxUnit.Value;
+            }
+
+            if (detail.Piece.HasValue)
+            {
+                total += detail.Piece.Value;
+            }
+
+            detail.Quantity = total;
+
+            // Recalculate everything else (price, discount, etc.)
+            OnQuantityChanged(detail);
+        }
+        catch (Exception ex)
         {
-            total += detail.BoxToPiece.Value * detail.BoxUnit.Value;
+            LogError(ex);
         }
-
-        if (detail.Piece.HasValue)
-        {
-            total += detail.Piece.Value;
-        }
-
-        detail.Quantity = total;
-
-        // Recalculate everything else (price, discount, etc.)
-        OnQuantityChanged(detail);
     }
 
     private void OnProductChanged(OrderDetailViewModel orderDetail, object value)
     {
-        if (value is int selectedProductId)
+        try
         {
-            orderDetail.ProductId = selectedProductId;
-
-            if (orderDetail.ProductId > 0)
+            if (value is int selectedProductId)
             {
-                var selectedProduct = AllProducts.FirstOrDefault(p => p.Id == selectedProductId);
-                if (selectedProduct != null)
+                orderDetail.ProductId = selectedProductId;
+
+                if (orderDetail.ProductId > 0)
                 {
-                    orderDetail.UnitofPrice = selectedProduct.SellingPrice;
-                    orderDetail.BuyingPrice = selectedProduct.BuyingPrice;
-                    orderDetail.StockQty = selectedProduct.StockQty;
-                    orderDetail.CartunUnit = selectedProduct.CartunToPiece;
-                    orderDetail.BoxUnit = selectedProduct.BoxToPiece;
-                     
-
-                    var totalPrice = selectedProduct.SellingPrice * orderDetail.Quantity;
-                    orderDetail.DiscountAmount = totalPrice * (orderDetail.Discount / 100);
-                    orderDetail.Price = totalPrice - orderDetail.DiscountAmount;
-
-                    CalculateTotalPay();
-                    CalculatePackagingQuantities(orderDetail);
-
-                    if (selectedProduct.IsFreeProductOffer)
+                    var selectedProduct = AllProducts.FirstOrDefault(p => p.Id == selectedProductId);
+                    if (selectedProduct != null)
                     {
-                        orderDetail.FreeProductOffer = m_Product.GetProductForFreeOffer(orderDetail.ProductId);
+                        orderDetail.UnitofPrice = selectedProduct.SellingPrice;
+                        orderDetail.BuyingPrice = selectedProduct.BuyingPrice;
+                        orderDetail.StockQty = selectedProduct.StockQty;
+                        orderDetail.CartunUnit = selectedProduct.CartunToPiece;
+                        orderDetail.BoxUnit = selectedProduct.BoxToPiece;
 
-                        if (orderDetail.FreeProductOffer is not null)
+
+                        var totalPrice = selectedProduct.SellingPrice * orderDetail.Quantity;
+                        orderDetail.DiscountAmount = totalPrice * (orderDetail.Discount / 100);
+                        orderDetail.Price = totalPrice - orderDetail.DiscountAmount;
+
+                        CalculateTotalPay();
+                        CalculatePackagingQuantities(orderDetail);
+
+                        if (selectedProduct.IsFreeProductOffer)
                         {
-                            if (orderDetail.FreeProductOffer.BuyQuantity == 1)
+                            orderDetail.FreeProductOffer = m_Product.GetProductForFreeOffer(orderDetail.ProductId);
+
+                            if (orderDetail.FreeProductOffer is not null)
                             {
-                                orderDetail.FreeQuantity = orderDetail.Quantity;
+                                if (orderDetail.FreeProductOffer.BuyQuantity == 1)
+                                {
+                                    orderDetail.FreeQuantity = orderDetail.Quantity;
+                                }
                             }
-                        }
-                        else
-                        {
-                            orderDetail.FreeQuantity = 0;
+                            else
+                            {
+                                orderDetail.FreeQuantity = 0;
+                            }
                         }
                     }
                 }
             }
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
         }
     }
 
     private void OnQuantityChanged(OrderDetailViewModel orderDetail)
     {
-        if (orderDetail.ProductId <= 0)
+        try
         {
-            return;
-        }
-
-        var selectedProduct = AllProducts.FirstOrDefault(p => p.Id == orderDetail.ProductId);
-        
-        var existingStock = ExistingOrderStockList.FirstOrDefault(e => e.ProductId == orderDetail.ProductId);
-        var stockQty = (existingStock?.StockQty ?? 0) + (selectedProduct?.StockQty ?? 0);
-       
-       if (stockQty < orderDetail.Quantity)
-        {
-            // notificationComponent.Show("আপডেটের ফলাফল", $"{selectedProduct.Name} ({stockQty}) পণ্যের স্টক শেষ হয়ে গেছে।", NotificationSeverity.Warning);
-            notificationComponent.Show(
-              "সতর্কতা",
-              $"{selectedProduct?.Name} ({stockQty}) পণ্যের স্টক শেষ হয়ে গেছে।",
-              NotificationSeverity.Warning);
-        }
-
-        if (selectedProduct != null)
-        {
-            orderDetail.Price = orderDetail.UnitofPrice * orderDetail.Quantity;
-            //var totalPrice = orderDetail.UnitofPrice * orderDetail.Quantity;
-            // orderDetail.DiscountAmount = totalPrice * (orderDetail.Discount / 100);
-            //orderDetail.Price = totalPrice - orderDetail.DiscountAmount;
-
-            CalculateTotalPay();
-            CalculatePackagingQuantities(orderDetail);
-
-            if (selectedProduct.IsFreeProductOffer && orderDetail.FreeProductOffer is not null)
+            if (orderDetail.ProductId <= 0)
             {
-                if (orderDetail.FreeProductOffer.BuyQuantity == 1)
+                return;
+            }
+
+            var selectedProduct = AllProducts.FirstOrDefault(p => p.Id == orderDetail.ProductId);
+
+            var existingStock = ExistingOrderStockList.FirstOrDefault(e => e.ProductId == orderDetail.ProductId);
+            var stockQty = (existingStock?.StockQty ?? 0) + (selectedProduct?.StockQty ?? 0);
+
+           if (stockQty < orderDetail.Quantity)
+            {
+                // notificationComponent.Show("আপডেটের ফলাফল", $"{selectedProduct.Name} ({stockQty}) পণ্যের স্টক শেষ হয়ে গেছে।", NotificationSeverity.Warning);
+                notificationComponent.Show(
+                  "সতর্কতা",
+                  $"{selectedProduct?.Name} ({stockQty}) পণ্যের স্টক শেষ হয়ে গেছে।",
+                  NotificationSeverity.Warning);
+            }
+
+            if (selectedProduct != null)
+            {
+                orderDetail.Price = orderDetail.UnitofPrice * orderDetail.Quantity;
+                //var totalPrice = orderDetail.UnitofPrice * orderDetail.Quantity;
+                // orderDetail.DiscountAmount = totalPrice * (orderDetail.Discount / 100);
+                //orderDetail.Price = totalPrice - orderDetail.DiscountAmount;
+
+                CalculateTotalPay();
+                CalculatePackagingQuantities(orderDetail);
+
+                if (selectedProduct.IsFreeProductOffer && orderDetail.FreeProductOffer is not null)
                 {
-                    orderDetail.FreeQuantity = orderDetail.Quantity * orderDetail.FreeProductOffer.FreeQuantity;
-                    //orderDetail.FreeQuantity = orderDetail.Quantity;
+                    if (orderDetail.FreeProductOffer.BuyQuantity == 1)
+                    {
+                        orderDetail.FreeQuantity = orderDetail.Quantity * orderDetail.FreeProductOffer.FreeQuantity;
+                        //orderDetail.FreeQuantity = orderDetail.Quantity;
+                    }
+                }
+                else
+                {
+                    orderDetail.FreeQuantity = 0;
                 }
             }
-            else
-            {
-                orderDetail.FreeQuantity = 0;
-            }
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
         }
     }
 
     private void SaveOrder()
     {
-
-        if (Order.CustomerId <= 0)
+        try
         {
-            notificationComponent.Show("ত্রুটি", "অর্ডার সংরক্ষণ করতে কাস্টমার আবশ্যক।", NotificationSeverity.Warning);
-            notificationComponent.Show(
-                "সতর্কতা",
-                "অর্ডার সংরক্ষণ করার জন্য DSR নির্বাচন করুন।",
-                NotificationSeverity.Warning);
-            return;
-        }
-
-        Order.OrderDetails = OrderDetails.Select(od => new OrderDetail
-        {
-            ProductId = od.ProductId,
-            Quantity = od.Quantity,
-            Discount = od.Discount,
-            FreeQuantity = od.FreeQuantity,
-            UnitPrice = od.UnitofPrice,
-            BuyingPrice = od.BuyingPrice,
-            Price = od.Price
-        }).ToList();
-
-        if (selectedRoad != null && selectedRoad.Count > 0)
-        {
-            Order.SelectedRoad = string.Join(", ", selectedRoad.ToList());
-        }
-        else
-        {
-            Order.SelectedRoad = string.Empty;
-        }
-
-        if (Order.OrderDetails == null || !Order.OrderDetails.Any())
-        {
-            notificationComponent.Show(
-             "সতর্কতা",
-             "অর্ডারে কমপক্ষে একটি পণ্য যোগ করতে হবে।",
-             NotificationSeverity.Warning);
-            return;
-        }
-
-        if (Order.OrderDetails.Any(od => od.ProductId <= 0))
-        {
-            //notificationComponent.Show("পণ্য সঠিক নয়", "একটি বা একাধিক পণ্য নির্বাচন করা হয়নি", NotificationSeverity.Warning);
-            notificationComponent.Show(
-            "পণ্য নির্বাচন করুন",
-            "এক বা একাধিক পণ্য নির্বাচন করা হয়নি।",
-            NotificationSeverity.Warning);
-            return;
-        }
-
-        //var stockQty = (existingStock?.StockQty ?? 0) + (selectedProduct?.StockQty ?? 0);
-        if (Order.OrderDetails.Any(od => od.Quantity <= 0))
-        {
-            notificationComponent.Show(
-            "স্টক নেই",
-            "নির্বাচিত পণ্যের স্টক শেষ হয়ে গেছে।",
-            NotificationSeverity.Warning);
-            return;
-        }
-
-
-        if (string.IsNullOrEmpty(Order.SelectedRoad))
-        {
-            notificationComponent.Show(
-                "রোড নির্বাচন করুন",
-                "কমপক্ষে একটি রোড নির্বাচন করতে হবে।",
-                NotificationSeverity.Warning);
-            return;
-        }
-
-        foreach (var product in Order.OrderDetails)
-        {
-            var selectedProduct = AllProducts.FirstOrDefault(p => p.Id == product.ProductId);
-            var existingStock = ExistingOrderStockList.FirstOrDefault(e => e.ProductId == product.ProductId);
-            //var stockQty = existingStock?.StockQty + selectedProduct?.StockQty;
-            var stockQty = (existingStock?.StockQty ?? 0) + (selectedProduct?.StockQty ?? 0);
-            if (stockQty < product.Quantity)
+            if (Order.CustomerId <= 0)
             {
+                notificationComponent.Show("ত্রুটি", "অর্ডার সংরক্ষণ করতে কাস্টমার আবশ্যক।", NotificationSeverity.Warning);
                 notificationComponent.Show(
-                    "স্টক নেই",
-                    $"{selectedProduct?.Name} ({stockQty}) পণ্যটি বর্তমানে স্টকে নেই।",
+                    "সতর্কতা",
+                    "অর্ডার সংরক্ষণ করার জন্য DSR নির্বাচন করুন।",
                     NotificationSeverity.Warning);
                 return;
             }
+
+            Order.OrderDetails = OrderDetails.Select(od => new OrderDetail
+            {
+                ProductId = od.ProductId,
+                Quantity = od.Quantity,
+                Discount = od.Discount,
+                FreeQuantity = od.FreeQuantity,
+                UnitPrice = od.UnitofPrice,
+                BuyingPrice = od.BuyingPrice,
+                Price = od.Price
+            }).ToList();
+
+            if (selectedRoad != null && selectedRoad.Count > 0)
+            {
+                Order.SelectedRoad = string.Join(", ", selectedRoad.ToList());
+            }
+            else
+            {
+                Order.SelectedRoad = string.Empty;
+            }
+
+            if (Order.OrderDetails == null || !Order.OrderDetails.Any())
+            {
+                notificationComponent.Show(
+                 "সতর্কতা",
+                 "অর্ডারে কমপক্ষে একটি পণ্য যোগ করতে হবে।",
+                 NotificationSeverity.Warning);
+                return;
+            }
+
+            if (Order.OrderDetails.Any(od => od.ProductId <= 0))
+            {
+                //notificationComponent.Show("পণ্য সঠিক নয়", "একটি বা একাধিক পণ্য নির্বাচন করা হয়নি", NotificationSeverity.Warning);
+                notificationComponent.Show(
+                "পণ্য নির্বাচন করুন",
+                "এক বা একাধিক পণ্য নির্বাচন করা হয়নি।",
+                NotificationSeverity.Warning);
+                return;
+            }
+
+            //var stockQty = (existingStock?.StockQty ?? 0) + (selectedProduct?.StockQty ?? 0);
+            if (Order.OrderDetails.Any(od => od.Quantity <= 0))
+            {
+                notificationComponent.Show(
+                "স্টক নেই",
+                "নির্বাচিত পণ্যের স্টক শেষ হয়ে গেছে।",
+                NotificationSeverity.Warning);
+                return;
+            }
+
+
+            if (string.IsNullOrEmpty(Order.SelectedRoad))
+            {
+                notificationComponent.Show(
+                    "রোড নির্বাচন করুন",
+                    "কমপক্ষে একটি রোড নির্বাচন করতে হবে।",
+                    NotificationSeverity.Warning);
+                return;
+            }
+
+            foreach (var product in Order.OrderDetails)
+            {
+                var selectedProduct = AllProducts.FirstOrDefault(p => p.Id == product.ProductId);
+                var existingStock = ExistingOrderStockList.FirstOrDefault(e => e.ProductId == product.ProductId);
+                //var stockQty = existingStock?.StockQty + selectedProduct?.StockQty;
+                var stockQty = (existingStock?.StockQty ?? 0) + (selectedProduct?.StockQty ?? 0);
+                if (stockQty < product.Quantity)
+                {
+                    notificationComponent.Show(
+                        "স্টক নেই",
+                        $"{selectedProduct?.Name} ({stockQty}) পণ্যটি বর্তমানে স্টকে নেই।",
+                        NotificationSeverity.Warning);
+                    return;
+                }
+            }
+
+
+            if (Order.Id > 0)
+            {
+                m_Order.UpdateOrder(Order);
+                notificationComponent.Show(
+                    "অর্ডার আপডেট হয়েছে",
+                    "অর্ডারটি সফলভাবে আপডেট করা হয়েছে।",
+                    NotificationSeverity.Success);
+            }
+            else
+            {
+                m_Order.CreateOrder(Order);
+                notificationComponent.Show(
+                    "অর্ডার করা হয়েছে",
+                    "অর্ডারটি সফলভাবে করা হয়েছে।",
+                    NotificationSeverity.Success);
+            }
+
+            _navigationManager.NavigateTo($"/Sales");
         }
-
-
-        if (Order.Id > 0)
+        catch (Exception ex)
         {
-            m_Order.UpdateOrder(Order);
-            notificationComponent.Show(
-                "অর্ডার আপডেট হয়েছে",
-                "অর্ডারটি সফলভাবে আপডেট করা হয়েছে।",
-                NotificationSeverity.Success);
+            LogError(ex);
         }
-        else
-        {
-            m_Order.CreateOrder(Order);
-            notificationComponent.Show(
-                "অর্ডার করা হয়েছে",
-                "অর্ডারটি সফলভাবে করা হয়েছে।",
-                NotificationSeverity.Success);
-        }
-
-        _navigationManager.NavigateTo($"/Sales");
     }
 
     // private void SaveOrderToDatabase(Order order)
@@ -763,107 +826,149 @@
 
     private void CalculateTotalPay()
     {
-        Order.TotalAmount = OrderDetails.Sum(od => od.Price) + Order.DeliveryCharge;
-        Order.TotalDue = Order.TotalAmount - (Order.TotalPay + Order.Discount);
+        try
+        {
+            Order.TotalAmount = OrderDetails.Sum(od => od.Price) + Order.DeliveryCharge;
+            Order.TotalDue = Order.TotalAmount - (Order.TotalPay + Order.Discount);
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task LoadExistingOrder(int orderId)
     {
-        var existingOrder = await m_Order.GetOrderById(orderId);
-        ExistingOrderStockList = await m_Order.GetExistingOrderById(orderId);
-
-        if (existingOrder != null)
+        try
         {
-            if (!string.IsNullOrEmpty(existingOrder.SelectedRoad))
+            var existingOrder = await m_Order.GetOrderById(orderId);
+            ExistingOrderStockList = await m_Order.GetExistingOrderById(orderId);
+
+            if (existingOrder != null)
             {
-                selectedRoad = existingOrder.SelectedRoad
-                                .Split(",")
-                                .Select(x => x.Trim())
-                                .ToList();
-            }
-
-            Order = existingOrder;
-
-            OrderDetails = existingOrder.OrderDetails.Select(od =>
-            {
-                var product = m_Product.GetProduct(od.ProductId);
-                var freeOffer = m_Product.GetProductForFreeOffer(od.ProductId);
-
-                var totalPrice = product.SellingPrice * od.Quantity;
-                var freeQty = 0;
-
-                if (freeOffer != null && freeOffer.BuyQuantity > 0)
+                if (!string.IsNullOrEmpty(existingOrder.SelectedRoad))
                 {
-                    freeQty = (od.Quantity / freeOffer.BuyQuantity) * freeOffer.FreeQuantity;
+                    selectedRoad = existingOrder.SelectedRoad
+                                    .Split(",")
+                                    .Select(x => x.Trim())
+                                    .ToList();
                 }
 
-                var orderDetail = new OrderDetailViewModel
+                Order = existingOrder;
+
+                OrderDetails = existingOrder.OrderDetails.Select(od =>
                 {
-                    FreeProductOffer = freeOffer,
-                    ProductId = od.ProductId,
-                    FreeQuantity = freeQty,
-                    Quantity = od.Quantity,
-                    Price = od.Price,
-                    StockQty = product.StockQty,
-                    UnitofPrice = od.UnitPrice,
-                    BuyingPrice = od.BuyingPrice,
-                    Discount = od.Discount,
-                    DiscountAmount = totalPrice * (od.Discount / 100),
-                    BoxUnit = product.BoxToPiece,
-                    CartunUnit = product.CartunToPiece
-                };
+                    var product = m_Product.GetProduct(od.ProductId);
+                    var freeOffer = m_Product.GetProductForFreeOffer(od.ProductId);
 
-                // Calculate packaging quantities from total quantity
-                CalculatePackagingQuantities(orderDetail);
+                    var totalPrice = product.SellingPrice * od.Quantity;
+                    var freeQty = 0;
 
-                return orderDetail;
-            }).ToList();
+                    if (freeOffer != null && freeOffer.BuyQuantity > 0)
+                    {
+                        freeQty = (od.Quantity / freeOffer.BuyQuantity) * freeOffer.FreeQuantity;
+                    }
 
-            CalculateTotalPay();
+                    var orderDetail = new OrderDetailViewModel
+                    {
+                        FreeProductOffer = freeOffer,
+                        ProductId = od.ProductId,
+                        FreeQuantity = freeQty,
+                        Quantity = od.Quantity,
+                        Price = od.Price,
+                        StockQty = product.StockQty,
+                        UnitofPrice = od.UnitPrice,
+                        BuyingPrice = od.BuyingPrice,
+                        Discount = od.Discount,
+                        DiscountAmount = totalPrice * (od.Discount / 100),
+                        BoxUnit = product.BoxToPiece,
+                        CartunUnit = product.CartunToPiece
+                    };
+
+                    // Calculate packaging quantities from total quantity
+                    CalculatePackagingQuantities(orderDetail);
+
+                    return orderDetail;
+                }).ToList();
+
+                CalculateTotalPay();
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
     // Add this method to handle the reverse calculation (total quantity → packaging units)
     private void CalculatePackagingQuantities(OrderDetailViewModel detail)
     {
-        int remainingQuantity = detail.Quantity;
+        try
+        {
+            int remainingQuantity = detail.Quantity;
 
-        if (detail.CartunUnit.HasValue && detail.CartunUnit.Value > 0)
-        {
-            detail.CartunToPiece = remainingQuantity / detail.CartunUnit.Value;
-            remainingQuantity %= detail.CartunUnit.Value;
-        }
-        else
-        {
-            detail.CartunToPiece = null;
-        }
+            if (detail.CartunUnit.HasValue && detail.CartunUnit.Value > 0)
+            {
+                detail.CartunToPiece = remainingQuantity / detail.CartunUnit.Value;
+                remainingQuantity %= detail.CartunUnit.Value;
+            }
+            else
+            {
+                detail.CartunToPiece = null;
+            }
 
-        if (detail.BoxUnit.HasValue && detail.BoxUnit.Value > 0)
-        {
-            detail.BoxToPiece = remainingQuantity / detail.BoxUnit.Value;
-            remainingQuantity %= detail.BoxUnit.Value;
-        }
-        else
-        {
-            detail.BoxToPiece = null;
-        }
+            if (detail.BoxUnit.HasValue && detail.BoxUnit.Value > 0)
+            {
+                detail.BoxToPiece = remainingQuantity / detail.BoxUnit.Value;
+                remainingQuantity %= detail.BoxUnit.Value;
+            }
+            else
+            {
+                detail.BoxToPiece = null;
+            }
 
-        detail.Piece = remainingQuantity > 0 ? remainingQuantity : null;
+            detail.Piece = remainingQuantity > 0 ? remainingQuantity : null;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void OnRoadChanged(IEnumerable<string> newSelection)
     {
-        selectedRoad = newSelection.ToList();
+        try
+        {
+            selectedRoad = newSelection.ToList();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void RemoveProduct(OrderDetailViewModel orderDetail)
     {
-        OrderDetails.Remove(orderDetail);
-        CalculateTotalPay();
+        try
+        {
+            OrderDetails.Remove(orderDetail);
+            CalculateTotalPay();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void Cancel()
     {
-        _navigationManager.NavigateTo($"/Sales");
+        try
+        {
+            _navigationManager.NavigateTo($"/Sales");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 }

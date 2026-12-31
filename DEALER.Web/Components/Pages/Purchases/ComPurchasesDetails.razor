@@ -1,4 +1,5 @@
 ﻿@page "/PurchasesDetails/{PurchaseId:int}"
+@inherits PageErrorLogger
 
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
@@ -91,97 +92,111 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        Purchase = await m_Purchase.GetPurchaseById(PurchaseId);
-        Purchase.TotalAmount += Purchase.Discount;
-        PurchasesDetails = await m_Purchase.GetPurchasesDetailsByOrderAsync(PurchaseId);
-        GrandTotal = PurchasesDetails.Sum(od => od.TotalPrice);
+        try
+        {
+            Purchase = await m_Purchase.GetPurchaseById(PurchaseId);
+            Purchase.TotalAmount += Purchase.Discount;
+            PurchasesDetails = await m_Purchase.GetPurchasesDetailsByOrderAsync(PurchaseId);
+            GrandTotal = PurchasesDetails.Sum(od => od.TotalPrice);
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     public async Task ExportPurchaseDetailsToPdf()
     {
-        var document = Document.Create(container =>
+        try
         {
-            container.Page(page =>
+            var document = Document.Create(container =>
             {
-                page.Size(PageSizes.A4);
-                page.Margin(30);
-                page.DefaultTextStyle(x => x.FontSize(9).FontFamily(PdfFonts.Family));
-
-                page.Header().Element(ComposeHeader);
-
-                page.Content().PaddingVertical(10).Table(table =>
+                container.Page(page =>
                 {
-                    table.ColumnsDefinition(columns =>
+                    page.Size(PageSizes.A4);
+                    page.Margin(30);
+                    page.DefaultTextStyle(x => x.FontSize(9).FontFamily(PdfFonts.Family));
+
+                    page.Header().Element(ComposeHeader);
+
+                    page.Content().PaddingVertical(10).Table(table =>
                     {
-                        columns.RelativeColumn(2); // Product Name
-                        columns.RelativeColumn(2); // Company Name
-                        columns.RelativeColumn(1); // Unit Price
-                        columns.RelativeColumn(1); // Quantity
-                        // columns.RelativeColumn(1); // Discount
-                        columns.RelativeColumn(1); // Total Price
-                    });
-
-                    // Header row
-                    table.Header(header =>
-                    {
-                        header.Cell().Background("#f0f0f0").Padding(5).Text("পণ্যের নাম").Bold();
-                        header.Cell().Background("#f0f0f0").Padding(5).Text("কোম্পানির নাম").Bold();
-                        header.Cell().Background("#f0f0f0").Padding(5).Text("একক দাম").Bold();
-                        header.Cell().Background("#f0f0f0").Padding(5).Text("পরিমাণ").Bold();
-                        // header.Cell().Background("#f0f0f0").Padding(5).Text("ছাড় %").Bold();
-                        header.Cell().Background("#f0f0f0").Padding(5).AlignRight().Text("মোট দাম").Bold();
-                    });
-
-                    // Data rows
-                    foreach (var item in PurchasesDetails)
-                    {
-                        table.Cell().Padding(5).Text(item.ProductName);
-                        table.Cell().Padding(5).Text(item.SupplierName);
-                        table.Cell().Padding(5).Text($"{item.ProductPrice:N2}");
-                        table.Cell().Padding(5).Text(item.Quantity.ToString());
-                        // table.Cell().Padding(5).Text(item.Discount.ToString());
-                        table.Cell().Padding(5).AlignRight().Text($"{item.TotalPrice:N2}");
-                    }
-
-                    // Footer rows (summary)
-                    table.Cell().ColumnSpan(4).AlignRight().Padding(5).Text("মোট পণ্যের দাম").Bold();
-                    table.Cell().Padding(5).AlignRight().Text($"{GrandTotal:N2}").Bold();
-
-                    table.Cell().ColumnSpan(4).AlignRight().Padding(5).Text("ডেলিভারি চার্জ").Bold();
-                    table.Cell().Padding(5).AlignRight().Text($"{Purchase.DeliveryCharge:N2}");
-
-                    table.Cell().ColumnSpan(4).AlignRight().Padding(5).Text("সর্বমোট টাকা").Bold();
-                    table.Cell().Padding(5).AlignRight().Text($"{Purchase.TotalAmount:N2}");
-
-                    table.Cell().ColumnSpan(4).AlignRight().Padding(5).Text("ছাড়").Bold();
-                    table.Cell().Padding(5).AlignRight().Text($"{Purchase.Discount:N2}");
-
-                    table.Cell().ColumnSpan(4).AlignRight().Padding(5).Text("মোট পরিশোধ").Bold();
-                    table.Cell().Padding(5).AlignRight().Text($"{Purchase.TotalPay:N2}");
-
-                    table.Cell().ColumnSpan(4).AlignRight().Padding(5).Text("মোট বাকি").Bold();
-                    table.Cell().Padding(5).AlignRight().Text($"{Purchase.TotalDue:N2}").Bold();
-                });
-
-                page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-                        row.RelativeItem().AlignCenter().Text(text =>
+                        table.ColumnsDefinition(columns =>
                         {
-                            text.CurrentPageNumber();
-                            text.Span(" / ");
-                            text.TotalPages();
+                            columns.RelativeColumn(2); // Product Name
+                            columns.RelativeColumn(2); // Company Name
+                            columns.RelativeColumn(1); // Unit Price
+                            columns.RelativeColumn(1); // Quantity
+                            // columns.RelativeColumn(1); // Discount
+                            columns.RelativeColumn(1); // Total Price
                         });
-                        row.RelativeItem(); // Empty space for right side (optional)
+
+                        // Header row
+                        table.Header(header =>
+                        {
+                            header.Cell().Background("#f0f0f0").Padding(5).Text("পণ্যের নাম").Bold();
+                            header.Cell().Background("#f0f0f0").Padding(5).Text("কোম্পানির নাম").Bold();
+                            header.Cell().Background("#f0f0f0").Padding(5).Text("একক দাম").Bold();
+                            header.Cell().Background("#f0f0f0").Padding(5).Text("পরিমাণ").Bold();
+                            // header.Cell().Background("#f0f0f0").Padding(5).Text("ছাড় %").Bold();
+                            header.Cell().Background("#f0f0f0").Padding(5).AlignRight().Text("মোট দাম").Bold();
+                        });
+
+                        // Data rows
+                        foreach (var item in PurchasesDetails)
+                        {
+                            table.Cell().Padding(5).Text(item.ProductName);
+                            table.Cell().Padding(5).Text(item.SupplierName);
+                            table.Cell().Padding(5).Text($"{item.ProductPrice:N2}");
+                            table.Cell().Padding(5).Text(item.Quantity.ToString());
+                            // table.Cell().Padding(5).Text(item.Discount.ToString());
+                            table.Cell().Padding(5).AlignRight().Text($"{item.TotalPrice:N2}");
+                        }
+
+                        // Footer rows (summary)
+                        table.Cell().ColumnSpan(4).AlignRight().Padding(5).Text("মোট পণ্যের দাম").Bold();
+                        table.Cell().Padding(5).AlignRight().Text($"{GrandTotal:N2}").Bold();
+
+                        table.Cell().ColumnSpan(4).AlignRight().Padding(5).Text("ডেলিভারি চার্জ").Bold();
+                        table.Cell().Padding(5).AlignRight().Text($"{Purchase.DeliveryCharge:N2}");
+
+                        table.Cell().ColumnSpan(4).AlignRight().Padding(5).Text("সর্বমোট টাকা").Bold();
+                        table.Cell().Padding(5).AlignRight().Text($"{Purchase.TotalAmount:N2}");
+
+                        table.Cell().ColumnSpan(4).AlignRight().Padding(5).Text("ছাড়").Bold();
+                        table.Cell().Padding(5).AlignRight().Text($"{Purchase.Discount:N2}");
+
+                        table.Cell().ColumnSpan(4).AlignRight().Padding(5).Text("মোট পরিশোধ").Bold();
+                        table.Cell().Padding(5).AlignRight().Text($"{Purchase.TotalPay:N2}");
+
+                        table.Cell().ColumnSpan(4).AlignRight().Padding(5).Text("মোট বাকি").Bold();
+                        table.Cell().Padding(5).AlignRight().Text($"{Purchase.TotalDue:N2}").Bold();
                     });
+
+                    page.Footer().Row(row =>
+                        {
+                            row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
+                            row.RelativeItem().AlignCenter().Text(text =>
+                            {
+                                text.CurrentPageNumber();
+                                text.Span(" / ");
+                                text.TotalPages();
+                            });
+                            row.RelativeItem(); // Empty space for right side (optional)
+                        });
+                });
             });
-        });
 
-        using var stream = new MemoryStream();
-        document.GeneratePdf(stream);
+            using var stream = new MemoryStream();
+            document.GeneratePdf(stream);
 
-        var fileName = $"PurchaseDetails_{PurchaseId}_{DateTime.Now:yyyyMMddHHmmss}.pdf";
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+            var fileName = $"PurchaseDetails_{PurchaseId}_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 

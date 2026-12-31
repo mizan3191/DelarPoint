@@ -1,4 +1,5 @@
-﻿@page "/MyCompany"
+@page "/MyCompany"
+@inherits PageErrorLogger
 @using DEALER.DataAccess
 @using DEALER.Domain
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
@@ -137,21 +138,29 @@
         }
         catch (Exception ex)
         {
+            LogError(ex);
             Console.WriteLine($"Exception: {ex.Message}");
         }
     }
 
     private async Task OnInputFileChange(InputFileChangeEventArgs e)
     {
-        var file = e.File;
-        if (file != null)
+        try
         {
-            using var stream = new MemoryStream();
-            await file.OpenReadStream().CopyToAsync(stream);
-            CompanyInfo.Image = stream.ToArray();
+            var file = e.File;
+            if (file != null)
+            {
+                using var stream = new MemoryStream();
+                await file.OpenReadStream().CopyToAsync(stream);
+                CompanyInfo.Image = stream.ToArray();
 
-            // Set base64 preview URL
-            ImagePreviewUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(CompanyInfo.Image)}";
+                // Set base64 preview URL
+                ImagePreviewUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(CompanyInfo.Image)}";
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 }

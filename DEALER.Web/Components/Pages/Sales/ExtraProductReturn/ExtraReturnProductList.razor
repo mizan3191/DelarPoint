@@ -1,4 +1,5 @@
 ﻿@page "/ExtraReturnProductList/{CustomerId:int}/{OrderId:int}"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject NotificationService NotificationService
@@ -194,215 +195,305 @@
 
     protected override async Task OnInitializedAsync()
     {
-        SupplierList = await m_Lookup.GetAllSupplierList();
-
-        AllProducts = await m_Product.GetAllProduct();
-
-        Products = AllProducts;
-
-        ExtraReturnProduct = await m_ExtraReturnProduct.GetExtraReturnProductByOrderId(OrderId);
-
-        if (ExtraReturnProduct is null)
+        try
         {
-            ExtraReturnProduct = new()
+            SupplierList = await m_Lookup.GetAllSupplierList();
+
+            AllProducts = await m_Product.GetAllProduct();
+
+            Products = AllProducts;
+
+            ExtraReturnProduct = await m_ExtraReturnProduct.GetExtraReturnProductByOrderId(OrderId);
+
+            if (ExtraReturnProduct is null)
             {
-                CustomerId = CustomerId,
-                OrderId = OrderId
-            };
+                ExtraReturnProduct = new()
+                {
+                    CustomerId = CustomerId,
+                    OrderId = OrderId
+                };
+            }
+            else
+            {
+                await LoadExistingExtraReturnProduct();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            await LoadExistingExtraReturnProduct();
+            await LogErrorAsync(ex);
         }
     }
 
     private void AddProduct()
     {
-        if (SelectedProductId == null || SelectedProductId.Value <= 0)
+        try
         {
-            // If no product selected, just add an empty row
-            Details.Add(new ExtraReturnProductDetailViewModel());
-            return;
-        }
-
-        // Create new detail with the selected product
-        var newDetail = new ExtraReturnProductDetailViewModel()
-        {
-            ProductId = SelectedProductId.Value
-        };
-
-        // Initialize product details
-        var selectedProduct = Products.FirstOrDefault(p => p.Id == SelectedProductId.Value);
-        if (selectedProduct != null)
-        {
-            if (selectedProduct.SellingPrice != null)
+            if (SelectedProductId == null || SelectedProductId.Value <= 0)
             {
-                newDetail.UnitofPrice = selectedProduct.SellingPrice;
-                newDetail.LossUnitofPrice = selectedProduct.SellingPrice - selectedProduct.BuyingPrice;
-            }
-            else
-            {
-                newDetail.UnitofPrice = 0;
-                newDetail.LossUnitofPrice = 0;
+                // If no product selected, just add an empty row
+                Details.Add(new ExtraReturnProductDetailViewModel());
+                return;
             }
 
-            // Initialize with default quantity 1
-            newDetail.Quantity = 1;
-            newDetail.Price = newDetail.UnitofPrice * newDetail.Quantity;
+            // Create new detail with the selected product
+            var newDetail = new ExtraReturnProductDetailViewModel()
+            {
+                ProductId = SelectedProductId.Value
+            };
+
+            // Initialize product details
+            var selectedProduct = Products.FirstOrDefault(p => p.Id == SelectedProductId.Value);
+            if (selectedProduct != null)
+            {
+                if (selectedProduct.SellingPrice != null)
+                {
+                    newDetail.UnitofPrice = selectedProduct.SellingPrice;
+                    newDetail.LossUnitofPrice = selectedProduct.SellingPrice - selectedProduct.BuyingPrice;
+                }
+                else
+                {
+                    newDetail.UnitofPrice = 0;
+                    newDetail.LossUnitofPrice = 0;
+                }
+
+                // Initialize with default quantity 1
+                newDetail.Quantity = 1;
+                newDetail.Price = newDetail.UnitofPrice * newDetail.Quantity;
+            }
+
+            Details.Add(newDetail);
+
+            // Clear the selected product
+            SelectedProductId = null;
+
+            CalculateTotalPay();
         }
-
-        Details.Add(newDetail);
-
-        // Clear the selected product
-        SelectedProductId = null;
-
-        CalculateTotalPay();
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void RemoveProduct(ExtraReturnProductDetailViewModel ExtraReturnProductDetail)
     {
-        Details.Remove(ExtraReturnProductDetail);
-        CalculateTotalPay();
+        try
+        {
+            Details.Remove(ExtraReturnProductDetail);
+            CalculateTotalPay();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void OnProductChanged(ExtraReturnProductDetailViewModel ExtraReturnProductDetail, object value)
     {
-        if (value is int selectedProductId)
+        try
         {
-            var product = Products.FirstOrDefault(x => x.Id == selectedProductId);
-            if (product.SellingPrice != null)
+            if (value is int selectedProductId)
             {
-                ExtraReturnProductDetail.UnitofPrice = product.SellingPrice;
-                ExtraReturnProductDetail.LossUnitofPrice = product.SellingPrice - product.BuyingPrice;
-            }
-            else
-            {
-                ExtraReturnProductDetail.UnitofPrice = 0;
-                ExtraReturnProductDetail.LossUnitofPrice = 0;
-            }
+                var product = Products.FirstOrDefault(x => x.Id == selectedProductId);
+                if (product.SellingPrice != null)
+                {
+                    ExtraReturnProductDetail.UnitofPrice = product.SellingPrice;
+                    ExtraReturnProductDetail.LossUnitofPrice = product.SellingPrice - product.BuyingPrice;
+                }
+                else
+                {
+                    ExtraReturnProductDetail.UnitofPrice = 0;
+                    ExtraReturnProductDetail.LossUnitofPrice = 0;
+                }
 
-            ExtraReturnProductDetail.ProductId = selectedProductId;
-            ExtraReturnProductDetail.Price = ExtraReturnProductDetail.UnitofPrice * ExtraReturnProductDetail.Quantity;
+                ExtraReturnProductDetail.ProductId = selectedProductId;
+                ExtraReturnProductDetail.Price = ExtraReturnProductDetail.UnitofPrice * ExtraReturnProductDetail.Quantity;
 
-            CalculateTotalPay();
+                CalculateTotalPay();
+            }
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
         }
     }
 
     private void OnQuantityChanged(ExtraReturnProductDetailViewModel ExtraReturnProductDetail)
     {
-        if (ExtraReturnProductDetail.ProductId <= 0)
+        try
         {
-            return;
+            if (ExtraReturnProductDetail.ProductId <= 0)
+            {
+                return;
+            }
+
+            ExtraReturnProductDetail.Price = ExtraReturnProductDetail.UnitofPrice * ExtraReturnProductDetail.Quantity;
+
+            CalculateTotalPay();
         }
-
-        ExtraReturnProductDetail.Price = ExtraReturnProductDetail.UnitofPrice * ExtraReturnProductDetail.Quantity;
-
-        CalculateTotalPay();
-
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void OnUnitPriceChanged(ExtraReturnProductDetailViewModel ExtraReturnProductDetail)
     {
-        if (ExtraReturnProductDetail.ProductId <= 0)
+        try
         {
-            return;
+            if (ExtraReturnProductDetail.ProductId <= 0)
+            {
+                return;
+            }
+
+            ExtraReturnProductDetail.Price = ExtraReturnProductDetail.UnitofPrice * ExtraReturnProductDetail.Quantity;
+
+            CalculateTotalPay();
         }
-
-        ExtraReturnProductDetail.Price = ExtraReturnProductDetail.UnitofPrice * ExtraReturnProductDetail.Quantity;
-
-        CalculateTotalPay();
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void OnDeliveryChargeChanged()
     {
-        CalculateTotalPay();
+        try
+        {
+            CalculateTotalPay();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void OnTotalPayChanged()
     {
-        CalculateTotalPay();
+        try
+        {
+            CalculateTotalPay();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void SaveExtraReturnProduct()
     {
-        if (ExtraReturnProduct.CustomerId <= 0)
+        try
         {
-            notificationComponent.Show(
-    "কাস্টমার নির্বাচন করুন",
-    "এক্সট্রা রিটার্ন পণ্য সংরক্ষণ করতে কাস্টমার নির্বাচন করা আবশ্যক।",
-    NotificationSeverity.Warning);
-            return;
+            if (ExtraReturnProduct.CustomerId <= 0)
+            {
+                notificationComponent.Show(
+        "কাস্টমার নির্বাচন করুন",
+        "এক্সট্রা রিটার্ন পণ্য সংরক্ষণ করতে কাস্টমার নির্বাচন করা আবশ্যক।",
+        NotificationSeverity.Warning);
+                return;
+            }
+
+            ExtraReturnProduct.ExtraReturnProductDetails = Details.Select(od => new ExtraReturnProductDetails
+            {
+                ProductId = od.ProductId,
+                Quantity = od.Quantity,
+                UnitPrice = od.UnitofPrice,
+                Price = od.Price
+            }).ToList();
+
+            ExtraReturnProduct.Date = m_Lookup.GetOrderDate(ExtraReturnProduct.OrderId);
+
+            if (ExtraReturnProduct.Id > 0)
+            {
+                m_ExtraReturnProduct.UpdateExtraReturnProduct(ExtraReturnProduct);
+                notificationComponent.Show(
+                    "এক্সট্রা রিটার্ন পণ্য আপডেট হয়েছে",
+                    "এক্সট্রা রিটার্ন পণ্যটি সফলভাবে আপডেট করা হয়েছে।",
+                    NotificationSeverity.Success);
+            }
+            else
+            {
+                m_ExtraReturnProduct.CreateExtraReturnProduct(ExtraReturnProduct);
+                notificationComponent.Show(
+                    "এক্সট্রা রিটার্ন পণ্য যোগ করা হয়েছে",
+                    "এক্সট্রা রিটার্ন পণ্যটি সফলভাবে যোগ করা হয়েছে।",
+                    NotificationSeverity.Success);
+            }
+
+            _navigationManager.NavigateTo($"/Sales");
         }
-
-        ExtraReturnProduct.ExtraReturnProductDetails = Details.Select(od => new ExtraReturnProductDetails
+        catch (Exception ex)
         {
-            ProductId = od.ProductId,
-            Quantity = od.Quantity,
-            UnitPrice = od.UnitofPrice,
-            Price = od.Price
-        }).ToList();
-
-        ExtraReturnProduct.Date = m_Lookup.GetOrderDate(ExtraReturnProduct.OrderId);
-
-        if (ExtraReturnProduct.Id > 0)
-        {
-            m_ExtraReturnProduct.UpdateExtraReturnProduct(ExtraReturnProduct);
-            notificationComponent.Show(
-                "এক্সট্রা রিটার্ন পণ্য আপডেট হয়েছে",
-                "এক্সট্রা রিটার্ন পণ্যটি সফলভাবে আপডেট করা হয়েছে।",
-                NotificationSeverity.Success);
+            LogError(ex);
         }
-        else
-        {
-            m_ExtraReturnProduct.CreateExtraReturnProduct(ExtraReturnProduct);
-            notificationComponent.Show(
-                "এক্সট্রা রিটার্ন পণ্য যোগ করা হয়েছে",
-                "এক্সট্রা রিটার্ন পণ্যটি সফলভাবে যোগ করা হয়েছে।",
-                NotificationSeverity.Success);
-        }
-
-        _navigationManager.NavigateTo($"/Sales");
     }
 
     private void CalculateTotalPay()
     {
-        ExtraReturnProduct.TotalAmount = Details.Sum(od => od.Price);
+        try
+        {
+            ExtraReturnProduct.TotalAmount = Details.Sum(od => od.Price);
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task LoadExistingExtraReturnProduct()
     {
-        if (ExtraReturnProduct != null)
+        try
         {
-            Details = ExtraReturnProduct.ExtraReturnProductDetails.Select(od =>
+            if (ExtraReturnProduct != null)
             {
-                return new ExtraReturnProductDetailViewModel
+                Details = ExtraReturnProduct.ExtraReturnProductDetails.Select(od =>
                 {
-                    ProductId = od.ProductId,
-                    Quantity = od.Quantity,
-                    UnitofPrice = od.UnitPrice,
-                    Price = od.Price
-                };
-            }).ToList();
+                    return new ExtraReturnProductDetailViewModel
+                    {
+                        ProductId = od.ProductId,
+                        Quantity = od.Quantity,
+                        UnitofPrice = od.UnitPrice,
+                        Price = od.Price
+                    };
+                }).ToList();
 
-            CalculateTotalPay();
+                CalculateTotalPay();
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
 
     private void OnSupplierChanged()
     {
-        if (SelectedSupplierId.HasValue)
+        try
         {
-            Products = AllProducts.Where(p => p.SupplierId == SelectedSupplierId.Value).ToList();
+            if (SelectedSupplierId.HasValue)
+            {
+                Products = AllProducts.Where(p => p.SupplierId == SelectedSupplierId.Value).ToList();
+            }
+            else
+            {
+                Products = AllProducts;
+            }
         }
-        else
+        catch (Exception ex)
         {
-            Products = AllProducts;
+            LogError(ex);
         }
     }
 
     private void Cancel()
     {
-        _navigationManager.NavigateTo($"/Sales");
+        try
+        {
+            _navigationManager.NavigateTo($"/Sales");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 }

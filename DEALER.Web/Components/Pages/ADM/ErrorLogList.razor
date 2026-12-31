@@ -1,0 +1,308 @@
+@page "/ADM/ErrorLogList"
+@inherits PageErrorLogger
+@attribute [Authorize(Roles = "Administrator,Admin,Manager")]
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+
+@inject IErrorLogManager m_ErrorLogs
+@inject IJSRuntime JS
+@inject DialogService DialogService
+
+<PageTitle>ত্রুটি লগ</PageTitle>
+
+<div class="dp-admin">
+    <div class="dp-dash-head">
+        <div>
+            <h3 class="dp-dash-title"><i class="fa-solid fa-bug me-2"></i>ত্রুটি লগ</h3>
+            <div class="dp-dash-sub">সিস্টেমে ঘটে যাওয়া ত্রুটিগুলো স্বয়ংক্রিয়ভাবে ডেটাবেসে সংরক্ষিত হয়। সর্বশেষ @errorLogs.Count টি ত্রুটি দেখানো হচ্ছে।</div>
+        </div>
+        <div class="dp-dash-actions">
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="LoadAsync" disabled="@loading">
+                <i class="fa-solid fa-arrows-rotate @(loading ? "fa-spin" : "")"></i> রিফ্রেশ
+            </button>
+            @if (errorLogs.Count > 0)
+            {
+                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="ClearAllAsync" disabled="@busy">
+                    <i class="fa-solid fa-trash-can"></i> সব মুছে ফেলুন
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(statusMessage))
+    {
+        <div class="alert @(statusIsError ? "alert-danger" : "alert-success") py-2">
+            <i class="fa-solid @(statusIsError ? "fa-circle-exclamation" : "fa-circle-check") me-1"></i> @statusMessage
+        </div>
+    }
+
+    <div class="dp-admin-card">
+        @if (loading)
+        {
+            <div class="dp-loading">
+                <span class="spinner-border spinner-border-sm text-primary"></span>
+                <span>ত্রুটি লগ লোড হচ্ছে...</span>
+            </div>
+        }
+        else
+        {
+            <RadzenDataGrid Data="@errorLogs" TItem="ErrorLogListDTO"
+                            EmptyText="কোনো ত্রুটি লগ পাওয়া যায়নি"
+                            PageSize="20" AllowPaging="true" AllowSorting="true" AllowFiltering="true"
+                            FilterMode="FilterMode.Simple" ShowPagingSummary="true">
+                <Columns>
+                    <RadzenDataGridColumn TItem="ErrorLogListDTO" Property="CreatedAt" Title="সময়" Width="200px">
+                        <Template Context="log">
+                            @FormatTime(log.CreatedAt)
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="ErrorLogListDTO" Property="UserName" Title="ব্যবহারকারী" Width="150px" />
+                    <RadzenDataGridColumn TItem="ErrorLogListDTO" Property="RequestPath" Title="পাথ" Width="220px" />
+                    <RadzenDataGridColumn TItem="ErrorLogListDTO" Property="Message" FilterProperty="Message" Title="বার্তা" Width="360px">
+                        <Template Context="log">
+                            <span class="d-inline-block text-truncate" style="max-width: 340px;" title="@log.Message">@log.Message</span>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="ErrorLogListDTO" Title="কাজ" Width="170px" Filterable="false" Sortable="false">
+                        <Template Context="log">
+                            <RadzenButton Icon="visibility" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                          title="বিস্তারিত" Click="@(() => View(log))" Class="me-1" />
+                            <RadzenButton Icon="content_copy" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
+                                          title="কপি" Click="@(() => CopyAsync(log))" Class="me-1" />
+                            <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
+                                          title="মুছে ফেলুন" Click="@(() => DeleteAsync(log))" />
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        }
+    </div>
+
+    @if (selectedLog is not null)
+    {
+        <div class="dp-admin-panel mt-3">
+            <div class="dp-admin-panel-head">
+                <h5><i class="fa-solid fa-triangle-exclamation text-danger"></i> ত্রুটির বিস্তারিত #@selectedLog.Id</h5>
+                <div class="d-flex flex-wrap gap-2">
+                    <RadzenButton Icon="content_copy" Text="কপি" ButtonStyle="ButtonStyle.Info" Size="ButtonSize.Small"
+                                  Click="@(() => CopyAsync(selectedLog))" />
+                    <RadzenButton Icon="delete" Text="মুছে ফেলুন" ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small"
+                                  Click="@(() => DeleteAsync(selectedLog))" />
+                    <RadzenButton Icon="close" Text="বন্ধ করুন" ButtonStyle="ButtonStyle.Secondary" Size="ButtonSize.Small"
+                                  Click="Close" />
+                </div>
+            </div>
+            <div class="dp-error-detail">
+                <div class="dp-error-meta">
+                    <div><span class="dp-error-label">ব্যবহারকারী:</span> @(string.IsNullOrWhiteSpace(selectedLog.UserName) ? "-" : selectedLog.UserName)</div>
+                    <div><span class="dp-error-label">সময়:</span> @FormatTime(selectedLog.CreatedAt)</div>
+                    <div><span class="dp-error-label">পাথ:</span> <code>@(string.IsNullOrWhiteSpace(selectedLog.RequestPath) ? "-" : selectedLog.RequestPath)</code></div>
+                </div>
+                <div class="dp-error-label mb-1">বার্তা</div>
+                <pre class="dp-error-pre">@selectedLog.Message</pre>
+                @if (!string.IsNullOrWhiteSpace(selectedLog.InnerException))
+                {
+                    <div class="dp-error-label mb-1">ইনার এক্সসেপশন</div>
+                    <pre class="dp-error-pre">@selectedLog.InnerException</pre>
+                }
+                @if (!string.IsNullOrWhiteSpace(selectedLog.StackTrace))
+                {
+                    <div class="dp-error-label mb-1">স্ট্যাক ট্রেস / সম্পূর্ণ বিবরণ</div>
+                    <pre class="dp-error-pre">@selectedLog.StackTrace</pre>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<ErrorLogListDTO> errorLogs = new();
+    private ErrorLogListDTO selectedLog;
+    private bool loading = true;
+    private bool busy;
+    private string statusMessage = string.Empty;
+    private bool statusIsError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        try
+        {
+            await m_ErrorLogs.EnsureErrorLogTableAsync();
+            errorLogs = await m_ErrorLogs.GetRecentErrorLogsAsync(300);
+
+            if (selectedLog is not null)
+            {
+                selectedLog = errorLogs.FirstOrDefault(x => x.Id == selectedLog.Id);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogPageErrorAsync(ex);
+            SetStatus("ত্রুটি লগ লোড করা যায়নি। " + ex.Message, true);
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private void View(ErrorLogListDTO log) => selectedLog = log;
+
+    private void Close() => selectedLog = null;
+
+    private async Task CopyAsync(ErrorLogListDTO log)
+    {
+        try
+        {
+            bool copied = await JS.InvokeAsync<bool>("dpCopyText", FormatLog(log));
+            SetStatus(copied ? $"ত্রুটি #{log.Id} কপি করা হয়েছে।" : "কপি করা যায়নি।", !copied);
+        }
+        catch (Exception ex)
+        {
+            await LogPageErrorAsync(ex);
+            SetStatus("কপি করা যায়নি।", true);
+        }
+    }
+
+    private async Task DeleteAsync(ErrorLogListDTO log)
+    {
+        try
+        {
+            if (busy)
+            {
+                return;
+            }
+
+            try
+            {
+                var options = new ConfirmOptions
+                {
+                    OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                    CancelButtonText = "না, রাখুন",
+                    ShowClose = true
+                };
+
+                bool? confirmed = await DialogService.Confirm($"ত্রুটি লগ #{log.Id} মুছে ফেলবেন?", "মুছে ফেলার নিশ্চিতকরণ", options);
+                if (confirmed != true)
+                {
+                    return;
+                }
+
+                busy = true;
+                await m_ErrorLogs.DeleteErrorLogAsync(log.Id);
+                if (selectedLog?.Id == log.Id)
+                {
+                    selectedLog = null;
+                }
+
+                await LoadAsync();
+                SetStatus($"ত্রুটি #{log.Id} মুছে ফেলা হয়েছে।", false);
+            }
+            catch (Exception ex)
+            {
+                await LogPageErrorAsync(ex);
+                SetStatus("ত্রুটি লগ মুছে ফেলা যায়নি।", true);
+            }
+            finally
+            {
+                busy = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
+    }
+
+    private async Task ClearAllAsync()
+    {
+        try
+        {
+            if (busy)
+            {
+                return;
+            }
+
+            try
+            {
+                var options = new ConfirmOptions
+                {
+                    OkButtonText = "হ্যাঁ, সব মুছে ফেলুন",
+                    CancelButtonText = "না, রাখুন",
+                    ShowClose = true
+                };
+
+                bool? confirmed = await DialogService.Confirm("সব ত্রুটি লগ মুছে ফেলবেন? এটি ফিরিয়ে আনা যাবে না।", "সব মুছে ফেলার নিশ্চিতকরণ", options);
+                if (confirmed != true)
+                {
+                    return;
+                }
+
+                busy = true;
+                await m_ErrorLogs.ClearErrorLogsAsync();
+                selectedLog = null;
+                await LoadAsync();
+                SetStatus("সব ত্রুটি লগ মুছে ফেলা হয়েছে।", false);
+            }
+            catch (Exception ex)
+            {
+                await LogPageErrorAsync(ex);
+                SetStatus("ত্রুটি লগ মুছে ফেলা যায়নি।", true);
+            }
+            finally
+            {
+                busy = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
+    }
+
+    private async Task LogPageErrorAsync(Exception ex)
+    {
+        await LogErrorAsync(ex);
+    }
+
+    private static string FormatTime(DateTime value)
+    {
+        return value.ToString("dd MMM yyyy, hh:mm:ss tt", new CultureInfo("bn-BD"));
+    }
+
+    private static string FormatLog(ErrorLogListDTO log)
+    {
+        return
+            $"সময়: {log.CreatedAt:O}{Environment.NewLine}" +
+            $"ব্যবহারকারী: {log.UserName}{Environment.NewLine}" +
+            $"পাথ: {log.RequestPath}{Environment.NewLine}" +
+            $"বার্তা: {log.Message}{Environment.NewLine}" +
+            $"ইনার এক্সসেপশন: {log.InnerException}{Environment.NewLine}" +
+            $"স্ট্যাক ট্রেস:{Environment.NewLine}{log.StackTrace}";
+    }
+
+    private void SetStatus(string message, bool isError)
+    {
+        try
+        {
+            statusMessage = message;
+            statusIsError = isError;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
+    }
+}

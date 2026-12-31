@@ -1,6 +1,7 @@
 ﻿@layout DEALER.Web.Components.Layout.EmptyLayout
 
 @page "/login"
+@inherits PageErrorLogger
 
 @using System.Security.Claims
 @using Microsoft.AspNetCore.Authentication
@@ -53,24 +54,31 @@
 
     private async Task Authenticate()
     {
-       var   userAccount = m_Account.GetLoginUser(Model);
-        if (userAccount == null)
+        try
         {
-            errorMessage = "ইউজার নাম বা পাসওয়ার্ড সঠিক নয়";
-            return;
-        }
-
-        var claims = new List<Claim>
+           var   userAccount = m_Account.GetLoginUser(Model);
+            if (userAccount == null)
             {
-                new Claim("UserId", userAccount.Id.ToString()),
-                new Claim(ClaimTypes.Name, userAccount.UserName),
-                new Claim(ClaimTypes.Role, userAccount.UserRole.ToString())
-            };
+                errorMessage = "ইউজার নাম বা পাসওয়ার্ড সঠিক নয়";
+                return;
+            }
 
-        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        var principal = new ClaimsPrincipal(identity);
+            var claims = new List<Claim>
+                {
+                    new Claim("UserId", userAccount.Id.ToString()),
+                    new Claim(ClaimTypes.Name, userAccount.UserName),
+                    new Claim(ClaimTypes.Role, userAccount.UserRole.ToString())
+                };
 
-        await HttpContext.SignInAsync(principal);
-        navigationManager.NavigateTo("/", true);
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var principal = new ClaimsPrincipal(identity);
+
+            await HttpContext.SignInAsync(principal);
+            navigationManager.NavigateTo("/", true);
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 }

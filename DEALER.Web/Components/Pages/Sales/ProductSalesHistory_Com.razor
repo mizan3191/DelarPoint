@@ -1,4 +1,5 @@
 ﻿@page "/ProductSalesHistory"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
@@ -142,8 +143,15 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        SalesHistoryList = await m_Lookup.GetAllProductSalesHistory(null, null);
-        FilterSalesHistoryList = SalesHistoryList;
+        try
+        {
+            SalesHistoryList = await m_Lookup.GetAllProductSalesHistory(null, null);
+            FilterSalesHistoryList = SalesHistoryList;
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
@@ -175,157 +183,184 @@ else
 
     private async void LoadSalesHistory()
     {
-        SalesHistoryList = await m_Lookup.GetAllProductSalesHistory(fromDate, toDate);
-        FilterSalesHistoryList = SalesHistoryList;
-        FilterData();
+        try
+        {
+            SalesHistoryList = await m_Lookup.GetAllProductSalesHistory(fromDate, toDate);
+            FilterSalesHistoryList = SalesHistoryList;
+            FilterData();
 
-        StateHasChanged();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private void OnSearch(ChangeEventArgs e)
     {
-        search = e.Value?.ToString() ?? string.Empty;
-        FilterData();
+        try
+        {
+            search = e.Value?.ToString() ?? string.Empty;
+            FilterData();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterData()
     {
-        if (string.IsNullOrWhiteSpace(search))
+        try
         {
-            FilterSalesHistoryList = SalesHistoryList;
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                FilterSalesHistoryList = SalesHistoryList;
+            }
+            else
+            {
+                FilterSalesHistoryList = SalesHistoryList.Where(c =>               
+                    (!string.IsNullOrEmpty(c.SupplierWithCategory) && c.SupplierWithCategory.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.SupplierName) && c.SupplierName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.ProductCategory) && c.ProductCategory.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.Quentity.ToString()) && c.Quentity.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.SellQuentity.ToString()) && c.SellQuentity.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.ReturnQuentity.ToString()) && c.ReturnQuentity.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.Amount.ToString()) && c.Amount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.ReturnAmount.ToString()) && c.ReturnAmount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.ProductName) && c.ProductName.Contains(search, StringComparison.OrdinalIgnoreCase))
+                ).ToList();
+            }
+
+
+            // Apply date filtering with proper date-only comparison
+            if (fromDate.HasValue || toDate.HasValue)
+            {
+                // Convert to DateOnly for comparison (or use DateTime.Date)
+                var filterFrom = fromDate?.Date ?? DateTime.MinValue;
+                var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue; // Add 1 day to include entire end date
+
+                FilterSalesHistoryList = FilterSalesHistoryList.Where(x =>
+                    x.Date.Date >= filterFrom &&
+                    x.Date.Date < filterTo
+                ).ToList();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            FilterSalesHistoryList = SalesHistoryList.Where(c =>               
-                (!string.IsNullOrEmpty(c.SupplierWithCategory) && c.SupplierWithCategory.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.SupplierName) && c.SupplierName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.ProductCategory) && c.ProductCategory.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.Quentity.ToString()) && c.Quentity.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.SellQuentity.ToString()) && c.SellQuentity.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.ReturnQuentity.ToString()) && c.ReturnQuentity.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.Amount.ToString()) && c.Amount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.ReturnAmount.ToString()) && c.ReturnAmount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.ProductName) && c.ProductName.Contains(search, StringComparison.OrdinalIgnoreCase))
-            ).ToList();
+            LogError(ex);
         }
-
-
-        // Apply date filtering with proper date-only comparison
-        if (fromDate.HasValue || toDate.HasValue)
-        {
-            // Convert to DateOnly for comparison (or use DateTime.Date)
-            var filterFrom = fromDate?.Date ?? DateTime.MinValue;
-            var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue; // Add 1 day to include entire end date
-
-            FilterSalesHistoryList = FilterSalesHistoryList.Where(x =>
-                x.Date.Date >= filterFrom &&
-                x.Date.Date < filterTo
-            ).ToList();
-        }
-
     }
 
     public async Task ExportToPdf()
     {
-        if (!ValidationHelper.ValidateAndNotify(FilterSalesHistoryList, notificationComponent))
-            return;
-
-        var document = Document.Create(container =>
+        try
         {
-            container.Page(page =>
+            if (!ValidationHelper.ValidateAndNotify(FilterSalesHistoryList, notificationComponent))
+                return;
+
+            var document = Document.Create(container =>
             {
-                // Set individual margins
-                page.MarginTop(20);     // Top margin
-                page.MarginBottom(20);  // Bottom margin
-                page.MarginLeft(40);    // Left margin
-                page.MarginRight(40);   // Right margin
+                container.Page(page =>
+                {
+                    // Set individual margins
+                    page.MarginTop(20);     // Top margin
+                    page.MarginBottom(20);  // Bottom margin
+                    page.MarginLeft(40);    // Left margin
+                    page.MarginRight(40);   // Right margin
 
-                page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
+                    page.Size(PageSizes.A4);
+                    page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
-                page.Header().Element(ComposeHeader);
+                    page.Header().Element(ComposeHeader);
 
-                page.Content()
-                    .PaddingVertical(10)
-                    .Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
+                    page.Content()
+                        .PaddingVertical(10)
+                        .Table(table =>
                         {
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(1);
-                            columns.RelativeColumn(1);
-                            columns.RelativeColumn(1);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(1);
+                                columns.RelativeColumn(1);
+                                columns.RelativeColumn(1);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                            });
+
+                            // Header
+                            table.Header(header =>
+                            {
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("S-Name").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("পণ্যের নাম").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("পণ্যের পরিমাণ").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("ফেরত পরিমাণ").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("বিক্রয় পরিমাণ").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("মোট টাকা").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("ফেরতের টাকা").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("S-Amt").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
+                            });
+
+                            // Data rows
+                            foreach (var customer in FilterSalesHistoryList)
+                            {
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.SupplierName);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ProductName);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Quentity.ToString());
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ReturnQuentity.ToString());
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.SellQuentity.ToString());
+
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.TotalAmount.ToString("0.00"));
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ReturnAmount.ToString("0.00"));
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Amount.ToString("0.00"));
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DateFormatted);
+
+                            }
+
+                            // Total Row
+                            table.Cell().ColumnSpan(2).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট:").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesHistoryList.Sum(x => x.Quentity)}").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesHistoryList.Sum(x => x.ReturnQuentity)}").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesHistoryList.Sum(x => x.SellQuentity)}").Bold();
+
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesHistoryList.Sum(x => x.TotalAmount):N2}").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesHistoryList.Sum(x => x.ReturnAmount):N2}").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesHistoryList.Sum(x => x.Amount):N2}").Bold();
+
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
                         });
 
-                        // Header
-                        table.Header(header =>
+                    page.Footer().Row(row =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("S-Name").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("পণ্যের নাম").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("পণ্যের পরিমাণ").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("ফেরত পরিমাণ").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("বিক্রয় পরিমাণ").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("মোট টাকা").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("ফেরতের টাকা").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("S-Amt").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
+                            row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
+                            row.RelativeItem().AlignCenter().Text(text =>
+                            {
+                                text.CurrentPageNumber();
+                                text.Span(" / ");
+                                text.TotalPages();
+                            });
+                            row.RelativeItem(); // Empty space for right side (optional)
                         });
-
-                        // Data rows
-                        foreach (var customer in FilterSalesHistoryList)
-                        {
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.SupplierName);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ProductName);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Quentity.ToString());
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ReturnQuentity.ToString());
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.SellQuentity.ToString());
-                            
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.TotalAmount.ToString("0.00"));
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ReturnAmount.ToString("0.00"));
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Amount.ToString("0.00"));
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DateFormatted);
-
-                        }
-
-                        // Total Row
-                        table.Cell().ColumnSpan(2).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট:").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesHistoryList.Sum(x => x.Quentity)}").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesHistoryList.Sum(x => x.ReturnQuentity)}").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesHistoryList.Sum(x => x.SellQuentity)}").Bold();
-                        
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesHistoryList.Sum(x => x.TotalAmount):N2}").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesHistoryList.Sum(x => x.ReturnAmount):N2}").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterSalesHistoryList.Sum(x => x.Amount):N2}").Bold();
-                       
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
-                    });
-
-                page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-                        row.RelativeItem().AlignCenter().Text(text =>
-                        {
-                            text.CurrentPageNumber();
-                            text.Span(" / ");
-                            text.TotalPages();
-                        });
-                        row.RelativeItem(); // Empty space for right side (optional)
-                    });
+                });
             });
-        });
 
-        using var stream = new MemoryStream();
-        document.GeneratePdf(stream);
+            using var stream = new MemoryStream();
+            document.GeneratePdf(stream);
 
-        var fileName = $"Sales Histories_{DateTime.Now:yyyyMMddHHmmss}.pdf";
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+            var fileName = $"Sales Histories_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 

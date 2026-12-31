@@ -1,6 +1,8 @@
 using DEALER.DataAccess;
 using DEALER.Web;
 using DEALER.Web.Components;
+using DEALER.Web.Logging;
+using DEALER.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using QuestPDF.Infrastructure;
@@ -67,6 +69,14 @@ builder.Services.AddScoped<IExtraReturnProduct, ExtraReturnProductManager>();
 builder.Services.AddScoped<IDashboardManager, DashboardManager>();
 builder.Services.AddScoped<IWidgetManager, WidgetManager>();
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IErrorLogManager, ErrorLogManager>();
+builder.Services.AddScoped<IErrorLogger, DbErrorLogger>();
+
+// Persists framework-logged errors (unhandled Blazor circuit / request exceptions)
+// into dbo.ErrorLogs automatically.
+builder.Services.AddSingleton<ILoggerProvider, DbErrorLogProvider>();
+
 builder.Services.AddScoped<IDatabaseBackupManager, DatabaseBackupManager>();
 builder.Services.AddScoped<ILicense, LicenseManager>();
 #endregion Services
@@ -93,6 +103,15 @@ using (var scope = app.Services.CreateScope())
     catch (Exception ex)
     {
         app.Logger.LogError(ex, "Unable to initialize the dashboard widgets table.");
+    }
+
+    try
+    {
+        await scope.ServiceProvider.GetRequiredService<IErrorLogManager>().EnsureErrorLogTableAsync();
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "Unable to initialize the error log table.");
     }
 }
 

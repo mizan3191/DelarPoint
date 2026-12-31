@@ -1,4 +1,5 @@
 ﻿@page "/Purchase"
+@inherits PageErrorLogger
 @page "/Purchase/{Id:int}"
 @page "/Purchase/{Id:int}/{SupplierId:int}"
 
@@ -407,445 +408,577 @@
 
     protected override async Task OnInitializedAsync()
     {
-        SupplierList = await m_Lookup.GetAllSupplierList();
-        PaymentMethodList = await m_Lookup.GetAllPaymentMethodList();
-        ShippingMethodList = await m_Lookup.GetAllShippingMethodList();
-        CategoryList = await m_Lookup.GetAllProductCategoryList();
-
-        //SupplierList = SupplierList.Where(c => !c.IsDeleted);
-        //PaymentMethodList = PaymentMethodList.Where(c => !c.IsDeleted);
-        //ShippingMethodList = ShippingMethodList.Where(c => !c.IsDeleted);
-        //CategoryList = CategoryList.Where(c => !c.IsDeleted);
-
-        if (SupplierList.Count() > 0 && SupplierId <= 0)
+        try
         {
-            SupplierId = SupplierList.FirstOrDefault().Id;
-        }
+            SupplierList = await m_Lookup.GetAllSupplierList();
+            PaymentMethodList = await m_Lookup.GetAllPaymentMethodList();
+            ShippingMethodList = await m_Lookup.GetAllShippingMethodList();
+            CategoryList = await m_Lookup.GetAllProductCategoryList();
 
-        if (Id.HasValue && Id.Value > 0)
-        {
-            IsLock = true;
-            await LoadExistingPurchase(Id.Value);
-        }
-        else
-        {
-            Purchase = new Purchase
-                {
-                    SupplierId = SupplierId,
-                };
-        }
+            //SupplierList = SupplierList.Where(c => !c.IsDeleted);
+            //PaymentMethodList = PaymentMethodList.Where(c => !c.IsDeleted);
+            //ShippingMethodList = ShippingMethodList.Where(c => !c.IsDeleted);
+            //CategoryList = CategoryList.Where(c => !c.IsDeleted);
 
-        await LoadProducts();
+            if (SupplierList.Count() > 0 && SupplierId <= 0)
+            {
+                SupplierId = SupplierList.FirstOrDefault().Id;
+            }
+
+            if (Id.HasValue && Id.Value > 0)
+            {
+                IsLock = true;
+                await LoadExistingPurchase(Id.Value);
+            }
+            else
+            {
+                Purchase = new Purchase
+                    {
+                        SupplierId = SupplierId,
+                    };
+            }
+
+            await LoadProducts();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private void OnUnitChanged(PurchaseDetailViewModel detail)
     {
-        int total = 0;
-
-        if (detail.CartunToPiece.HasValue && detail.CartunUnit.HasValue)
+        try
         {
-            total += detail.CartunToPiece.Value * detail.CartunUnit.Value;
-        }
+            int total = 0;
 
-        if (detail.BoxToPiece.HasValue && detail.BoxUnit.HasValue)
+            if (detail.CartunToPiece.HasValue && detail.CartunUnit.HasValue)
+            {
+                total += detail.CartunToPiece.Value * detail.CartunUnit.Value;
+            }
+
+            if (detail.BoxToPiece.HasValue && detail.BoxUnit.HasValue)
+            {
+                total += detail.BoxToPiece.Value * detail.BoxUnit.Value;
+            }
+
+            if (detail.Piece.HasValue)
+            {
+                total += detail.Piece.Value;
+            }
+
+            detail.Quantity = total;
+
+            // Recalculate everything else (price, discount, etc.)
+            OnQuantityChanged(detail);
+        }
+        catch (Exception ex)
         {
-            total += detail.BoxToPiece.Value * detail.BoxUnit.Value;
+            LogError(ex);
         }
-
-        if (detail.Piece.HasValue)
-        {
-            total += detail.Piece.Value;
-        }
-
-        detail.Quantity = total;
-
-        // Recalculate everything else (price, discount, etc.)
-        OnQuantityChanged(detail);
     }
 
     private void AddProducts()
     {
-        if (SelectedProductIds == null || !SelectedProductIds.Any())
+        try
         {
-            return; // No products selected
-        }
-
-        foreach (var productId in SelectedProductIds)
-        {
-            if (productId <= 0) continue;
-
-            // Create new purchase detail with the selected product
-            var newPurchaseDetail = new PurchaseDetailViewModel()
-                {
-                    ProductId = productId,
-                    FreeProductOffer = new FreeProductOfferDTO(),
-                };
-
-            // Initialize product details
-            var selectedProduct = Products.FirstOrDefault(p => p.Id == productId);
-            if (selectedProduct != null)
+            if (SelectedProductIds == null || !SelectedProductIds.Any())
             {
-                newPurchaseDetail.UnitofPrice = selectedProduct.BuyingPrice;
-
-                // Initialize with default quantity 1
-
-                newPurchaseDetail.CartunUnit = selectedProduct.CartunToPiece;
-                newPurchaseDetail.BoxUnit = selectedProduct.BoxToPiece;
-                // newPurchaseDetail.Piece = 1;
-                newPurchaseDetail.Quantity = 0;
-                var totalPrice = selectedProduct.BuyingPrice * newPurchaseDetail.Quantity;
-                newPurchaseDetail.DiscountAmount = totalPrice * (newPurchaseDetail.Discount / 100);
-                newPurchaseDetail.Price = totalPrice - (newPurchaseDetail.DiscountAmount + newPurchaseDetail.DamageProductDueAdjustment);
-
-                if (selectedProduct.IsFreeProductOffer)
-                {
-                    newPurchaseDetail.FreeProductOffer = m_Product.GetProductForFreeOffer(newPurchaseDetail.ProductId);
-                    if (newPurchaseDetail.FreeProductOffer is not null)
-                    {
-                        newPurchaseDetail.FreeQuantity = (newPurchaseDetail.Quantity / newPurchaseDetail.FreeProductOffer.BuyQuantity) * newPurchaseDetail.FreeProductOffer.FreeQuantity;
-                    }
-                    else
-                    {
-                        newPurchaseDetail.FreeQuantity = 0;
-                    }
-                }
+                return; // No products selected
             }
 
-            PurchaseDetails.Add(newPurchaseDetail);
+            foreach (var productId in SelectedProductIds)
+            {
+                if (productId <= 0) continue;
+
+                // Create new purchase detail with the selected product
+                var newPurchaseDetail = new PurchaseDetailViewModel()
+                    {
+                        ProductId = productId,
+                        FreeProductOffer = new FreeProductOfferDTO(),
+                    };
+
+                // Initialize product details
+                var selectedProduct = Products.FirstOrDefault(p => p.Id == productId);
+                if (selectedProduct != null)
+                {
+                    newPurchaseDetail.UnitofPrice = selectedProduct.BuyingPrice;
+
+                    // Initialize with default quantity 1
+
+                    newPurchaseDetail.CartunUnit = selectedProduct.CartunToPiece;
+                    newPurchaseDetail.BoxUnit = selectedProduct.BoxToPiece;
+                    // newPurchaseDetail.Piece = 1;
+                    newPurchaseDetail.Quantity = 0;
+                    var totalPrice = selectedProduct.BuyingPrice * newPurchaseDetail.Quantity;
+                    newPurchaseDetail.DiscountAmount = totalPrice * (newPurchaseDetail.Discount / 100);
+                    newPurchaseDetail.Price = totalPrice - (newPurchaseDetail.DiscountAmount + newPurchaseDetail.DamageProductDueAdjustment);
+
+                    if (selectedProduct.IsFreeProductOffer)
+                    {
+                        newPurchaseDetail.FreeProductOffer = m_Product.GetProductForFreeOffer(newPurchaseDetail.ProductId);
+                        if (newPurchaseDetail.FreeProductOffer is not null)
+                        {
+                            newPurchaseDetail.FreeQuantity = (newPurchaseDetail.Quantity / newPurchaseDetail.FreeProductOffer.BuyQuantity) * newPurchaseDetail.FreeProductOffer.FreeQuantity;
+                        }
+                        else
+                        {
+                            newPurchaseDetail.FreeQuantity = 0;
+                        }
+                    }
+                }
+
+                PurchaseDetails.Add(newPurchaseDetail);
+            }
+
+            // Clear the selected products
+            SelectedProductIds = new List<int>();
+
+            CalculateTotalPay();
         }
-
-        // Clear the selected products
-        SelectedProductIds = new List<int>();
-
-        CalculateTotalPay();
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void RemoveProduct(PurchaseDetailViewModel PurchaseDetail)
     {
-        PurchaseDetails.Remove(PurchaseDetail);
-        CalculateTotalPay();
+        try
+        {
+            PurchaseDetails.Remove(PurchaseDetail);
+            CalculateTotalPay();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void OnProductChanged(PurchaseDetailViewModel purchaseDetail, object value)
     {
-        if (value is int selectedProductId)
+        try
         {
-            purchaseDetail.ProductId = selectedProductId;
-
-            if (purchaseDetail.ProductId > 0)
+            if (value is int selectedProductId)
             {
-                var selectedProduct = Products.FirstOrDefault(p => p.Id == selectedProductId);
-                if (selectedProduct != null)
+                purchaseDetail.ProductId = selectedProductId;
+
+                if (purchaseDetail.ProductId > 0)
                 {
-                    purchaseDetail.UnitofPrice = selectedProduct.BuyingPrice;
-
-                    var totalPrice = purchaseDetail.UnitofPrice * purchaseDetail.Quantity;
-                    purchaseDetail.DiscountAmount = totalPrice * (purchaseDetail.Discount / 100);
-                    purchaseDetail.Price = totalPrice - (purchaseDetail.DiscountAmount + purchaseDetail.DamageProductDueAdjustment);
-
-                    CalculateTotalPay();
-
-                    if (selectedProduct.IsFreeProductOffer)
+                    var selectedProduct = Products.FirstOrDefault(p => p.Id == selectedProductId);
+                    if (selectedProduct != null)
                     {
-                        purchaseDetail.FreeProductOffer = m_Product.GetProductForFreeOffer(purchaseDetail.ProductId);
+                        purchaseDetail.UnitofPrice = selectedProduct.BuyingPrice;
 
-                        if (purchaseDetail.FreeProductOffer is not null)
-                        {
-                            purchaseDetail.FreeQuantity = (purchaseDetail.Quantity / purchaseDetail.FreeProductOffer.BuyQuantity) * purchaseDetail.FreeProductOffer.FreeQuantity;
-                        }
-                        else
-                        {
-                            purchaseDetail.FreeQuantity = 0;
-                        }
+                        var totalPrice = purchaseDetail.UnitofPrice * purchaseDetail.Quantity;
+                        purchaseDetail.DiscountAmount = totalPrice * (purchaseDetail.Discount / 100);
+                        purchaseDetail.Price = totalPrice - (purchaseDetail.DiscountAmount + purchaseDetail.DamageProductDueAdjustment);
 
+                        CalculateTotalPay();
+
+                        if (selectedProduct.IsFreeProductOffer)
+                        {
+                            purchaseDetail.FreeProductOffer = m_Product.GetProductForFreeOffer(purchaseDetail.ProductId);
+
+                            if (purchaseDetail.FreeProductOffer is not null)
+                            {
+                                purchaseDetail.FreeQuantity = (purchaseDetail.Quantity / purchaseDetail.FreeProductOffer.BuyQuantity) * purchaseDetail.FreeProductOffer.FreeQuantity;
+                            }
+                            else
+                            {
+                                purchaseDetail.FreeQuantity = 0;
+                            }
+
+                        }
                     }
                 }
             }
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
         }
     }
 
     private void OnQuantityChanged(PurchaseDetailViewModel PurchaseDetail)
     {
-        if (PurchaseDetail.ProductId <= 0)
+        try
         {
-            return;
+            if (PurchaseDetail.ProductId <= 0)
+            {
+                return;
+            }
+
+            var selectedProduct = Products.FirstOrDefault(p => p.Id == PurchaseDetail.ProductId);
+            if (selectedProduct != null)
+            {
+                var totalPrice = PurchaseDetail.UnitofPrice * PurchaseDetail.Quantity;
+                PurchaseDetail.DiscountAmount = totalPrice * (PurchaseDetail.Discount / 100);
+                PurchaseDetail.Price = totalPrice - (PurchaseDetail.DiscountAmount + PurchaseDetail.DamageProductDueAdjustment);
+
+                CalculateTotalPay();
+
+                if (selectedProduct.IsFreeProductOffer && PurchaseDetail.FreeProductOffer is not null)
+                {
+                    PurchaseDetail.FreeQuantity = (PurchaseDetail.Quantity / PurchaseDetail.FreeProductOffer.BuyQuantity)  * PurchaseDetail.FreeProductOffer.FreeQuantity;
+                }
+                else
+                {
+                    PurchaseDetail.FreeQuantity = 0;
+                }
+            }
         }
-
-        var selectedProduct = Products.FirstOrDefault(p => p.Id == PurchaseDetail.ProductId);
-        if (selectedProduct != null)
+        catch (Exception ex)
         {
-            var totalPrice = PurchaseDetail.UnitofPrice * PurchaseDetail.Quantity;
-            PurchaseDetail.DiscountAmount = totalPrice * (PurchaseDetail.Discount / 100);
-            PurchaseDetail.Price = totalPrice - (PurchaseDetail.DiscountAmount + PurchaseDetail.DamageProductDueAdjustment);
-
-            CalculateTotalPay();
-
-            if (selectedProduct.IsFreeProductOffer && PurchaseDetail.FreeProductOffer is not null)
-            {
-                PurchaseDetail.FreeQuantity = (PurchaseDetail.Quantity / PurchaseDetail.FreeProductOffer.BuyQuantity)  * PurchaseDetail.FreeProductOffer.FreeQuantity;
-            }
-            else
-            {
-                PurchaseDetail.FreeQuantity = 0;
-            }
+            LogError(ex);
         }
     }
 
     private void OnDeliveryChargeChanged()
     {
-        CalculateTotalPay();
+        try
+        {
+            CalculateTotalPay();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void OnTotalPayChanged()
     {
-        CalculateTotalPay();
+        try
+        {
+            CalculateTotalPay();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void SavePurchase()
     {
-        Purchase.PurchaseDetails = PurchaseDetails.Select(od => new PurchaseDetail
-            {
-                ProductId = od.ProductId,
-                Quantity = od.Quantity,
-                Discount = od.Discount,
-                UnitPrice = od.UnitofPrice,
-                Price = od.Price
-            }).ToList();
-
-
-        if (Purchase.PurchaseDetails == null || !Purchase.PurchaseDetails.Any())
+        try
         {
-            notificationComponent.Show(
-                "অর্ডার সম্পূর্ণ নয়",
-                "অর্ডারে কমপক্ষে একটি পণ্য যোগ করুন।",
-                NotificationSeverity.Warning);
-            return;
-        }
+            Purchase.PurchaseDetails = PurchaseDetails.Select(od => new PurchaseDetail
+                {
+                    ProductId = od.ProductId,
+                    Quantity = od.Quantity,
+                    Discount = od.Discount,
+                    UnitPrice = od.UnitofPrice,
+                    Price = od.Price
+                }).ToList();
 
-        if (Purchase.PurchaseDetails.Any(od => od.ProductId <= 0))
-        {
-            notificationComponent.Show(
-                "পণ্য নির্বাচন করুন",
-                "এক বা একাধিক পণ্য নির্বাচন করা হয়নি।",
-                NotificationSeverity.Warning);
 
-            return;
-        }
-
-        if (Purchase.SupplierId <= 0)
-        {
-            notificationComponent.Show(
-    "কোম্পানি নির্বাচন করুন",
-    "ক্রয় সংরক্ষণ করতে কোম্পানি নির্বাচন করা আবশ্যক।",
-    NotificationSeverity.Warning);
-
-            Console.WriteLine("ক্রয় সংরক্ষণ করতে সাপ্লায়ার আইডি আবশ্যক।");
-            return;
-        }
-
-        if (Purchase.Id > 0)
-        {
-            var result = m_Purchase.UpdatePurchase(Purchase);
-            if (result)
+            if (Purchase.PurchaseDetails == null || !Purchase.PurchaseDetails.Any())
             {
                 notificationComponent.Show(
-                    "পণ্য ক্রয় আপডেট হয়েছে",
-                    "পণ্য ক্রয়ের তথ্য সফলভাবে আপডেট করা হয়েছে।",
-                    NotificationSeverity.Success);
+                    "অর্ডার সম্পূর্ণ নয়",
+                    "অর্ডারে কমপক্ষে একটি পণ্য যোগ করুন।",
+                    NotificationSeverity.Warning);
+                return;
+            }
+
+            if (Purchase.PurchaseDetails.Any(od => od.ProductId <= 0))
+            {
+                notificationComponent.Show(
+                    "পণ্য নির্বাচন করুন",
+                    "এক বা একাধিক পণ্য নির্বাচন করা হয়নি।",
+                    NotificationSeverity.Warning);
+
+                return;
+            }
+
+            if (Purchase.SupplierId <= 0)
+            {
+                notificationComponent.Show(
+        "কোম্পানি নির্বাচন করুন",
+        "ক্রয় সংরক্ষণ করতে কোম্পানি নির্বাচন করা আবশ্যক।",
+        NotificationSeverity.Warning);
+
+                Console.WriteLine("ক্রয় সংরক্ষণ করতে সাপ্লায়ার আইডি আবশ্যক।");
+                return;
+            }
+
+            if (Purchase.Id > 0)
+            {
+                var result = m_Purchase.UpdatePurchase(Purchase);
+                if (result)
+                {
+                    notificationComponent.Show(
+                        "পণ্য ক্রয় আপডেট হয়েছে",
+                        "পণ্য ক্রয়ের তথ্য সফলভাবে আপডেট করা হয়েছে।",
+                        NotificationSeverity.Success);
+                }
+                else
+                {
+                    notificationComponent.Show(
+                        "পণ্য ক্রয় আপডেট হয়নি",
+                        "পণ্য ক্রয়ের তথ্য আপডেট করা যায়নি।",
+                        NotificationSeverity.Error);
+                }
             }
             else
             {
+                m_Purchase.CreatePurchase(Purchase);
                 notificationComponent.Show(
-                    "পণ্য ক্রয় আপডেট হয়নি",
-                    "পণ্য ক্রয়ের তথ্য আপডেট করা যায়নি।",
-                    NotificationSeverity.Error);
+                    "পণ্য ক্রয় যোগ করা হয়েছে",
+                    "পণ্য ক্রয়ের তথ্য সফলভাবে যোগ করা হয়েছে।",
+                    NotificationSeverity.Success);
             }
-        }
-        else
-        {
-            m_Purchase.CreatePurchase(Purchase);
-            notificationComponent.Show(
-                "পণ্য ক্রয় যোগ করা হয়েছে",
-                "পণ্য ক্রয়ের তথ্য সফলভাবে যোগ করা হয়েছে।",
-                NotificationSeverity.Success);
-        }
 
-        _navigationManager.NavigateTo($"/Purchases");
+            _navigationManager.NavigateTo($"/Purchases");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task LoadProducts()
     {
-        DamageProductHandoverSummaryList = await m_DamageProductHandover.GetTotalAmountSupplierWiseAsync();
-        AllProducts = await m_Product.GetAllProduct();
-        Products = AllProducts.Where(x => x.SupplierId == SupplierId).ToList();
-        AllProducts = Products;
-        FilteredProduct = Products;
+        try
+        {
+            DamageProductHandoverSummaryList = await m_DamageProductHandover.GetTotalAmountSupplierWiseAsync();
+            AllProducts = await m_Product.GetAllProduct();
+            Products = AllProducts.Where(x => x.SupplierId == SupplierId).ToList();
+            AllProducts = Products;
+            FilteredProduct = Products;
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private void CalculateTotalPay()
     {
-        Purchase.TotalAmount = PurchaseDetails.Sum(od => od.Price) + ((Purchase.DeliveryCharge + Purchase.Adjustment) - Purchase.Discount);
-        var due = Purchase.TotalPay + Purchase.DamageProductDueAdjustment;
-        Purchase.TotalDue = Purchase.TotalAmount - due;
+        try
+        {
+            Purchase.TotalAmount = PurchaseDetails.Sum(od => od.Price) + ((Purchase.DeliveryCharge + Purchase.Adjustment) - Purchase.Discount);
+            var due = Purchase.TotalPay + Purchase.DamageProductDueAdjustment;
+            Purchase.TotalDue = Purchase.TotalAmount - due;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task LoadExistingPurchase(int PurchaseId)
     {
-        var existingPurchase = await m_Purchase.GetPurchaseById(PurchaseId);
-
-        if (existingPurchase != null)
+        try
         {
-            Purchase = existingPurchase;
-            PurchaseDetails = existingPurchase.PurchaseDetails.Select(od =>
+            var existingPurchase = await m_Purchase.GetPurchaseById(PurchaseId);
+
+            if (existingPurchase != null)
             {
-                var freeOffer = m_Product.GetProductForFreeOffer(od.ProductId);
-                var product = m_Product.GetProductPrice(od.ProductId);
-
-               // var BuyingPrice = product?.BuyingPrice ?? 0;
-                var freeQty = 0;
-
-                if (freeOffer != null && freeOffer.BuyQuantity > 0)
+                Purchase = existingPurchase;
+                PurchaseDetails = existingPurchase.PurchaseDetails.Select(od =>
                 {
-                    freeQty = (od.Quantity / freeOffer.BuyQuantity) * freeOffer.FreeQuantity;
-                }
+                    var freeOffer = m_Product.GetProductForFreeOffer(od.ProductId);
+                    var product = m_Product.GetProductPrice(od.ProductId);
 
-                var purchaseDetail = new PurchaseDetailViewModel
+                   // var BuyingPrice = product?.BuyingPrice ?? 0;
+                    var freeQty = 0;
+
+                    if (freeOffer != null && freeOffer.BuyQuantity > 0)
                     {
-                        FreeProductOffer = freeOffer,
-                        ProductId = od.ProductId,
-                        FreeQuantity = freeQty,
-                        CartunUnit = product.CartunToPiece,
-                        BoxUnit = product.BoxToPiece,
-                        UnitofPrice = od.UnitPrice,
-                        Quantity = od.Quantity,
-                        DamageProductDueAdjustment = existingPurchase.DamageProductDueAdjustment,
-                        Price = od.Price,
-                    };
+                        freeQty = (od.Quantity / freeOffer.BuyQuantity) * freeOffer.FreeQuantity;
+                    }
 
-                // Calculate packaging quantities from total quantity
-                CalculatePackagingQuantities(purchaseDetail);
+                    var purchaseDetail = new PurchaseDetailViewModel
+                        {
+                            FreeProductOffer = freeOffer,
+                            ProductId = od.ProductId,
+                            FreeQuantity = freeQty,
+                            CartunUnit = product.CartunToPiece,
+                            BoxUnit = product.BoxToPiece,
+                            UnitofPrice = od.UnitPrice,
+                            Quantity = od.Quantity,
+                            DamageProductDueAdjustment = existingPurchase.DamageProductDueAdjustment,
+                            Price = od.Price,
+                        };
 
-                return purchaseDetail;
-            }).ToList();
+                    // Calculate packaging quantities from total quantity
+                    CalculatePackagingQuantities(purchaseDetail);
 
-            CalculateTotalPay();
+                    return purchaseDetail;
+                }).ToList();
+
+                CalculateTotalPay();
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
     private void CalculatePackagingQuantities(PurchaseDetailViewModel purchaseDetail)
     {
-        int remainingQuantity = purchaseDetail.Quantity;
+        try
+        {
+            int remainingQuantity = purchaseDetail.Quantity;
 
-        if (purchaseDetail.CartunUnit.HasValue && purchaseDetail.CartunUnit.Value > 0)
-        {
-            purchaseDetail.CartunToPiece = remainingQuantity / purchaseDetail.CartunUnit.Value;
-            remainingQuantity %= purchaseDetail.CartunUnit.Value;
-        }
-        else
-        {
-            purchaseDetail.CartunToPiece = null;
-        }
+            if (purchaseDetail.CartunUnit.HasValue && purchaseDetail.CartunUnit.Value > 0)
+            {
+                purchaseDetail.CartunToPiece = remainingQuantity / purchaseDetail.CartunUnit.Value;
+                remainingQuantity %= purchaseDetail.CartunUnit.Value;
+            }
+            else
+            {
+                purchaseDetail.CartunToPiece = null;
+            }
 
-        if (purchaseDetail.BoxUnit.HasValue && purchaseDetail.BoxUnit.Value > 0)
-        {
-            purchaseDetail.BoxToPiece = remainingQuantity / purchaseDetail.BoxUnit.Value;
-            remainingQuantity %= purchaseDetail.BoxUnit.Value;
-        }
-        else
-        {
-            purchaseDetail.BoxToPiece = null;
-        }
+            if (purchaseDetail.BoxUnit.HasValue && purchaseDetail.BoxUnit.Value > 0)
+            {
+                purchaseDetail.BoxToPiece = remainingQuantity / purchaseDetail.BoxUnit.Value;
+                remainingQuantity %= purchaseDetail.BoxUnit.Value;
+            }
+            else
+            {
+                purchaseDetail.BoxToPiece = null;
+            }
 
-        purchaseDetail.Piece = remainingQuantity > 0 ? remainingQuantity : null;
+            purchaseDetail.Piece = remainingQuantity > 0 ? remainingQuantity : null;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void OnSupplierChanged(object value)
     {
-        if (int.TryParse(value?.ToString(), out var newId))
+        try
         {
-            SupplierId = newId > 0 ? newId : SupplierId;
+            if (int.TryParse(value?.ToString(), out var newId))
+            {
+                SupplierId = newId > 0 ? newId : SupplierId;
 
-            Purchase = new Purchase
-                {
-                    SupplierId = SupplierId,
-                };
+                Purchase = new Purchase
+                    {
+                        SupplierId = SupplierId,
+                    };
 
-            DueAmount = DamageProductHandoverSummaryList
-                .Where(x => x.SupplierId == SupplierId)
-                .Sum(x => x.TotalDueAmount);
+                DueAmount = DamageProductHandoverSummaryList
+                    .Where(x => x.SupplierId == SupplierId)
+                    .Sum(x => x.TotalDueAmount);
 
-            PurchaseDetails = new List<PurchaseDetailViewModel>();
+                PurchaseDetails = new List<PurchaseDetailViewModel>();
 
-            ApplyProductFilters(); // << central filter method
+                ApplyProductFilters(); // << central filter method
+            }
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
         }
     }
 
     private void OnCategoryChanged()
     {
-        ApplyProductFilters(); // << central filter method
+        try
+        {
+            ApplyProductFilters(); // << central filter method
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async void ApplyProductFilters()
     {
-       
-        IEnumerable<Product> filtered = AllProducts;
-        if (SupplierId > 0)
+        try
         {
-             AllProducts = await m_Product.GetAllProduct();
-             Products = AllProducts.Where(x => x.SupplierId == SupplierId).ToList();
-             AllProducts = Products;
-            filtered = AllProducts;
+            IEnumerable<Product> filtered = AllProducts;
+            if (SupplierId > 0)
+            {
+                 AllProducts = await m_Product.GetAllProduct();
+                 Products = AllProducts.Where(x => x.SupplierId == SupplierId).ToList();
+                 AllProducts = Products;
+                filtered = AllProducts;
 
-            filtered = filtered.Where(x => x.SupplierId == SupplierId);
+                filtered = filtered.Where(x => x.SupplierId == SupplierId);
+            }
+
+            if (SelectedCategoryId.HasValue)
+            {
+                filtered = filtered.Where(x => x.ProductCategoryId == SelectedCategoryId.Value);
+            }
+
+            Products = filtered.ToList();        // Optional: if you still want this
+            FilteredProduct = filtered.ToList(); // Main list for dropdown or display
         }
-
-        if (SelectedCategoryId.HasValue)
+        catch (Exception ex)
         {
-            filtered = filtered.Where(x => x.ProductCategoryId == SelectedCategoryId.Value);
+            await LogErrorAsync(ex);
         }
-
-        Products = filtered.ToList();        // Optional: if you still want this
-        FilteredProduct = filtered.ToList(); // Main list for dropdown or display
     }
 
     private void OnPaymentMethodChanged(object value)
     {
-        if (value == null)
+        try
         {
-            // Handle clear selection
-            Purchase.PaymentMethodId = null;
+            if (value == null)
+            {
+                // Handle clear selection
+                Purchase.PaymentMethodId = null;
+            }
+            else if (int.TryParse(value.ToString(), out var newId))
+            {
+                Purchase.PaymentMethodId = newId > 0 ? newId : 0;
+            }
+            else
+            {
+                // Handle unexpected values (optional)
+                Purchase.PaymentMethodId = 0;
+            }
         }
-        else if (int.TryParse(value.ToString(), out var newId))
+        catch (Exception ex)
         {
-            Purchase.PaymentMethodId = newId > 0 ? newId : 0;
-        }
-        else
-        {
-            // Handle unexpected values (optional)
-            Purchase.PaymentMethodId = 0;
+            LogError(ex);
         }
     }
 
     private void OnShippingMethodChanged(object value)
     {
-        if (value == null)
+        try
         {
-            // Handle clear selection
-            Purchase.ShippingMethodId = null;
+            if (value == null)
+            {
+                // Handle clear selection
+                Purchase.ShippingMethodId = null;
+            }
+           else if (int.TryParse(value.ToString(), out var newId))
+            {
+                Purchase.ShippingMethodId = newId > 0 ? newId : 0;
+            }
+            else
+            {
+                // Handle unexpected values (optional)
+                Purchase.ShippingMethodId = 0;
+            }
         }
-       else if (int.TryParse(value.ToString(), out var newId))
+        catch (Exception ex)
         {
-            Purchase.ShippingMethodId = newId > 0 ? newId : 0;
-        }
-        else
-        {
-            // Handle unexpected values (optional)
-            Purchase.ShippingMethodId = 0;
+            LogError(ex);
         }
     }
 
     private void Cancel()
     {
-        _navigationManager.NavigateTo($"/Purchases");
+        try
+        {
+            _navigationManager.NavigateTo($"/Purchases");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 }

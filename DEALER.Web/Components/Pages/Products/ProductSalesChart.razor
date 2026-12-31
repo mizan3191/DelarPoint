@@ -1,4 +1,5 @@
 ﻿@page "/ProductSalesChart/{ProductId:int}"
+@inherits PageErrorLogger
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
 
@@ -82,54 +83,89 @@
 
     protected override async Task OnInitializedAsync()
     {
-        ProductInfo = m_Product.GetProduct(ProductId);
-        if (ProductInfo.Name is not null)
+        try
         {
-            ProductName = ProductInfo.Name;
-        }
+            ProductInfo = m_Product.GetProduct(ProductId);
+            if (ProductInfo.Name is not null)
+            {
+                ProductName = ProductInfo.Name;
+            }
 
-        await LoadData();
-        StateHasChanged();
+            await LoadData();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task FilterSalesData()
     {
-        await LoadData();
-        StateHasChanged();
+        try
+        {
+            await LoadData();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private void OnStartDateChanged(DateTime? dateOnly)
     {
-        if (dateOnly.HasValue)
+        try
         {
             if (dateOnly.HasValue)
             {
-                // Start of the day: 00:00:00
-                startDate = new DateTime(dateOnly.Value.Year, dateOnly.Value.Month, dateOnly.Value.Day, 0, 0, 0);
+                if (dateOnly.HasValue)
+                {
+                    // Start of the day: 00:00:00
+                    startDate = new DateTime(dateOnly.Value.Year, dateOnly.Value.Month, dateOnly.Value.Day, 0, 0, 0);
+                }
             }
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
         }
     }
 
     private void OnEndDateChanged(DateTime? dateOnly)
     {
-        if (dateOnly.HasValue)
+        try
         {
-            // End of the day: 23:59:59
-            endDate = new DateTime(dateOnly.Value.Year, dateOnly.Value.Month, dateOnly.Value.Day, 23, 59, 59);
+            if (dateOnly.HasValue)
+            {
+                // End of the day: 23:59:59
+                endDate = new DateTime(dateOnly.Value.Year, dateOnly.Value.Month, dateOnly.Value.Day, 23, 59, 59);
+            }
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
         }
     }
 
     private async Task LoadData()
     {
-        ProductSales = await m_Chart.LoadProductSales(ProductId, startDate, endDate);
-
-        if (ProductSales.Any())
+        try
         {
-            maxValue = ProductSales.Max(x => x.QuantitySold) + 10;
-            minValue = Math.Max(ProductSales.Min(x => x.QuantitySold) - 10, 0);
-            int range = maxValue - minValue;
-            int desiredSteps = 5;
-            stepValue = (int)Math.Ceiling((double)range / desiredSteps);
+            ProductSales = await m_Chart.LoadProductSales(ProductId, startDate, endDate);
+
+            if (ProductSales.Any())
+            {
+                maxValue = ProductSales.Max(x => x.QuantitySold) + 10;
+                minValue = Math.Max(ProductSales.Min(x => x.QuantitySold) - 10, 0);
+                int range = maxValue - minValue;
+                int desiredSteps = 5;
+                stepValue = (int)Math.Ceiling((double)range / desiredSteps);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 }

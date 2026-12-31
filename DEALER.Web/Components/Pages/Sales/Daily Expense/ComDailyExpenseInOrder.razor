@@ -1,4 +1,5 @@
 ﻿@page "/ExpenseOrderTime/{DSRCustomerId:int}/{OrderId:int}"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
@@ -135,131 +136,194 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        ExpenseTypeList = await m_Lookup.GetAllDailyExpenseTypeList();
+        try
+        {
+            ExpenseTypeList = await m_Lookup.GetAllDailyExpenseTypeList();
 
-        //ExpenseTypeList = ExpenseTypeList.Where(c => !c.IsDeleted);
-        
-        LoadData();
+            //ExpenseTypeList = ExpenseTypeList.Where(c => !c.IsDeleted);
+
+            LoadData();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task HandleSubmit()
     {
-        if (DailyExpense.DailyExpenseTypeId <= 0)
+        try
         {
-            notificationComponent.Show(
-                "খরচের ধরন নির্বাচন করুন",
-                "আগে একটি খরচের ধরন নির্বাচন করুন।",
-                NotificationSeverity.Warning);
-            return;
-        }
+            if (DailyExpense.DailyExpenseTypeId <= 0)
+            {
+                notificationComponent.Show(
+                    "খরচের ধরন নির্বাচন করুন",
+                    "আগে একটি খরচের ধরন নির্বাচন করুন।",
+                    NotificationSeverity.Warning);
+                return;
+            }
 
-        if (DailyExpense.Amount <= 0)
+            if (DailyExpense.Amount <= 0)
+            {
+                notificationComponent.Show(
+                    "সঠিক পরিমাণ দিন",
+                    "পরিমাণ অবশ্যই শূন্যের চেয়ে বেশি হতে হবে।",
+                    NotificationSeverity.Warning);
+                return;
+            }
+
+            showModal = false;
+
+            if (DailyExpense.Id > 0)
+            {
+                m_DailyExpense.UpdateDailyExpenseInOrder(DailyExpense);
+                notificationComponent.Show(
+                    "দৈনিক খরচ আপডেট হয়েছে",
+                    "দৈনিক খরচটি সফলভাবে আপডেট করা হয়েছে।",
+                    NotificationSeverity.Success);
+            }
+            else
+            {
+
+                m_DailyExpense.CreateDailyExpenseInOrder(DailyExpense);
+                notificationComponent.Show(
+                    "দৈনিক খরচ যোগ করা হয়েছে",
+                    "দৈনিক খরচটি সফলভাবে যোগ করা হয়েছে।",
+                    NotificationSeverity.Success);
+            }
+
+            LoadData();
+            StateHasChanged();
+        }
+        catch (Exception ex)
         {
-            notificationComponent.Show(
-                "সঠিক পরিমাণ দিন",
-                "পরিমাণ অবশ্যই শূন্যের চেয়ে বেশি হতে হবে।",
-                NotificationSeverity.Warning);
-            return;
+            await LogErrorAsync(ex);
         }
-
-        showModal = false;
-
-        if (DailyExpense.Id > 0)
-        {
-            m_DailyExpense.UpdateDailyExpenseInOrder(DailyExpense);
-            notificationComponent.Show(
-                "দৈনিক খরচ আপডেট হয়েছে",
-                "দৈনিক খরচটি সফলভাবে আপডেট করা হয়েছে।",
-                NotificationSeverity.Success);
-        }
-        else
-        {
-
-            m_DailyExpense.CreateDailyExpenseInOrder(DailyExpense);
-            notificationComponent.Show(
-                "দৈনিক খরচ যোগ করা হয়েছে",
-                "দৈনিক খরচটি সফলভাবে যোগ করা হয়েছে।",
-                NotificationSeverity.Success);
-        }
-
-        LoadData();
-        StateHasChanged();
     }
 
     private void Edit(int id)
     {
-        showModal = true;
+        try
+        {
+            showModal = true;
 
-        if (id > 0)
-        {
-            DailyExpense = m_DailyExpense.GetDailyExpense(id);
-        }
-        else
-        {
-            DailyExpense = new DailyExpense()
+            if (id > 0)
             {
-                CustomerId = DSRCustomerId,
-                OrderId = OrderId,
-                Date = m_Lookup.GetOrderDate(OrderId),
-            };
+                DailyExpense = m_DailyExpense.GetDailyExpense(id);
+            }
+            else
+            {
+                DailyExpense = new DailyExpense()
+                {
+                    CustomerId = DSRCustomerId,
+                    OrderId = OrderId,
+                    Date = m_Lookup.GetOrderDate(OrderId),
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
         }
     }
 
     private void AddNew()
     {
-        DailyExpense = new DailyExpense()
+        try
         {
+            DailyExpense = new DailyExpense()
+            {
 
-            CustomerId = DSRCustomerId,
-            OrderId = OrderId,
-            Date = m_Lookup.GetOrderDate(OrderId),
-        };
+                CustomerId = DSRCustomerId,
+                OrderId = OrderId,
+                Date = m_Lookup.GetOrderDate(OrderId),
+            };
 
-        showModal = true;
+            showModal = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
 
     async Task ConfirmDelete(int id)
     {
-        var options = new ConfirmOptions()
+        try
         {
-            OkButtonText = "হ্যাঁ, মুছে ফেলুন",
-            CancelButtonText = "না, রাখুন",
-            ShowClose = true,
-        };
+            var options = new ConfirmOptions()
+            {
+                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                CancelButtonText = "না, রাখুন",
+                ShowClose = true,
+            };
 
-        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
+            bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
 
-        if (confirmed == true)
+            if (confirmed == true)
+            {
+                await Delete(id);
+            }
+        }
+        catch (Exception ex)
         {
-            await Delete(id);
+            await LogErrorAsync(ex);
         }
     }
 
     async Task Delete(int id)
     {
-        m_DailyExpense.DeleteDailyExpense(id);
-        notificationComponent.Show(
-            "দৈনিক খরচ মুছে ফেলা হয়েছে",
-            "দৈনিক খরচটি সফলভাবে মুছে ফেলা হয়েছে।",
-            NotificationSeverity.Success);
+        try
+        {
+            m_DailyExpense.DeleteDailyExpense(id);
+            notificationComponent.Show(
+                "দৈনিক খরচ মুছে ফেলা হয়েছে",
+                "দৈনিক খরচটি সফলভাবে মুছে ফেলা হয়েছে।",
+                NotificationSeverity.Success);
 
-        LoadData();
-        StateHasChanged();
+            LoadData();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private void LoadData()
     {
-        DailyExpenseList = m_DailyExpense.GetAllDailyExpense(OrderId);
+        try
+        {
+            DailyExpenseList = m_DailyExpense.GetAllDailyExpense(OrderId);
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void CloseModal()
     {
-        showModal = false;
+        try
+        {
+            showModal = false;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void Cancel()
     {
-        _navigationManager.NavigateTo($"/Sales");
+        try
+        {
+            _navigationManager.NavigateTo($"/Sales");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿@page "/DailyExpense"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
@@ -182,149 +183,212 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        CustomerList = await m_Lookup.GetAllCustomerList();
-        DailyExpenseTypeList = await m_Lookup.GetAllDailyExpenseTypeList();
+        try
+        {
+            CustomerList = await m_Lookup.GetAllCustomerList();
+            DailyExpenseTypeList = await m_Lookup.GetAllDailyExpenseTypeList();
 
-        await LoadData();
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task HandleSubmit()
     {
-        if (DailyExpense.DailyExpenseTypeId <= 0)
+        try
         {
-            notificationComponent.Show(
-                "খরচের ধরন নির্বাচন করুন",
-                "অনুগ্রহ করে একটি খরচের ধরন নির্বাচন করুন।",
-                NotificationSeverity.Warning);
-            return;
-        }
-
-        if (DailyExpense.CustomerId <= 0)
-        {
-            notificationComponent.Show(
-                "ইস্যুকারীর নাম নির্বাচন করুন",
-                "অনুগ্রহ করে ইস্যুকারীর নাম নির্বাচন করুন।",
-                NotificationSeverity.Warning);
-            return;
-        }
-
-        if (DailyExpense.Amount <= 0)
-        {
-            notificationComponent.Show(
-                "পরিমাণ সঠিক নয়",
-                "অনুগ্রহ করে শূন্যের চেয়ে বেশি একটি সঠিক পরিমাণ লিখুন।",
-                NotificationSeverity.Warning);
-            return;
-        }
-
-
-        showModal = false;
-
-        if (DailyExpense.Id > 0)
-        {
-            if (DailyExpense.OrderId > 0)
+            if (DailyExpense.DailyExpenseTypeId <= 0)
             {
-                m_DailyExpense.UpdateDailyExpenseInOrder(DailyExpense);
+                notificationComponent.Show(
+                    "খরচের ধরন নির্বাচন করুন",
+                    "অনুগ্রহ করে একটি খরচের ধরন নির্বাচন করুন।",
+                    NotificationSeverity.Warning);
+                return;
+            }
+
+            if (DailyExpense.CustomerId <= 0)
+            {
+                notificationComponent.Show(
+                    "ইস্যুকারীর নাম নির্বাচন করুন",
+                    "অনুগ্রহ করে ইস্যুকারীর নাম নির্বাচন করুন।",
+                    NotificationSeverity.Warning);
+                return;
+            }
+
+            if (DailyExpense.Amount <= 0)
+            {
+                notificationComponent.Show(
+                    "পরিমাণ সঠিক নয়",
+                    "অনুগ্রহ করে শূন্যের চেয়ে বেশি একটি সঠিক পরিমাণ লিখুন।",
+                    NotificationSeverity.Warning);
+                return;
+            }
+
+
+            showModal = false;
+
+            if (DailyExpense.Id > 0)
+            {
+                if (DailyExpense.OrderId > 0)
+                {
+                    m_DailyExpense.UpdateDailyExpenseInOrder(DailyExpense);
+                }
+                else
+                {
+                    m_DailyExpense.UpdateDailyExpense(DailyExpense);
+                }
+
+                notificationComponent.Show(
+                    "দৈনিক খরচ আপডেট হয়েছে",
+                    "দৈনিক খরচটি সফলভাবে আপডেট করা হয়েছে।",
+                    NotificationSeverity.Success);
             }
             else
             {
-                m_DailyExpense.UpdateDailyExpense(DailyExpense);
+                m_DailyExpense.CreateDailyExpense(DailyExpense);
+                notificationComponent.Show(
+                    "দৈনিক খরচ যোগ করা হয়েছে",
+                    "দৈনিক খরচটি সফলভাবে যোগ করা হয়েছে।",
+                    NotificationSeverity.Success);
             }
 
-            notificationComponent.Show(
-                "দৈনিক খরচ আপডেট হয়েছে",
-                "দৈনিক খরচটি সফলভাবে আপডেট করা হয়েছে।",
-                NotificationSeverity.Success);
+            await LoadData();
+            StateHasChanged();
         }
-        else
+        catch (Exception ex)
         {
-            m_DailyExpense.CreateDailyExpense(DailyExpense);
-            notificationComponent.Show(
-                "দৈনিক খরচ যোগ করা হয়েছে",
-                "দৈনিক খরচটি সফলভাবে যোগ করা হয়েছে।",
-                NotificationSeverity.Success);
+            await LogErrorAsync(ex);
         }
-
-        await LoadData();
-        StateHasChanged();
     }
 
     private void Edit(int id)
     {
-        showModal = true;
+        try
+        {
+            showModal = true;
 
-        if (id > 0)
-        {
-            DailyExpense = m_DailyExpense.GetDailyExpense(id);
+            if (id > 0)
+            {
+                DailyExpense = m_DailyExpense.GetDailyExpense(id);
+            }
+            else
+            {
+                DailyExpense = new DailyExpense()
+                    {
+                        Date = DateTime.Now,
+                    };
+            }
         }
-        else
+        catch (Exception ex)
         {
-            DailyExpense = new DailyExpense()
-                {
-                    Date = DateTime.Now,
-                };
+            LogError(ex);
         }
     }
 
     async Task ConfirmDelete(int id)
     {
-        var options = new ConfirmOptions()
-            {
-                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
-                CancelButtonText = "না, রাখুন",
-                ShowClose = true,
-            };
-
-        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
-
-        if (confirmed == true)
+        try
         {
-            await Delete(id);
+            var options = new ConfirmOptions()
+                {
+                    OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                    CancelButtonText = "না, রাখুন",
+                    ShowClose = true,
+                };
+
+            bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
+
+            if (confirmed == true)
+            {
+                await Delete(id);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
 
     async Task Delete(int id)
     {
+        try
+        {
 
-        m_DailyExpense.DeleteDailyExpense(id);
+            m_DailyExpense.DeleteDailyExpense(id);
 
-        notificationComponent.Show("মুছে ফেলার ফলাফল", "ড্যামেজ পণ্য সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
+            notificationComponent.Show("মুছে ফেলার ফলাফল", "ড্যামেজ পণ্য সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
 
-        await LoadData();
-        StateHasChanged();
+            await LoadData();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private void AddNew()
     {
-        DailyExpense = new DailyExpense()
-            {
-                Date = DateTime.Now,
-            };
-        showModal = true;
+        try
+        {
+            DailyExpense = new DailyExpense()
+                {
+                    Date = DateTime.Now,
+                };
+            showModal = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task LoadData()
     {
-        DailyExpenseList = await m_DailyExpense.GetAllDailyExpense(null, null);
-        FilterDailyExpenseList = DailyExpenseList;
+        try
+        {
+            DailyExpenseList = await m_DailyExpense.GetAllDailyExpense(null, null);
+            FilterDailyExpenseList = DailyExpenseList;
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private async void LoadSalesHistory()
     {
-        DailyExpenseList = await m_DailyExpense.GetAllDailyExpense(fromDate, toDate);
-        FilterDailyExpenseList = DailyExpenseList;
+        try
+        {
+            DailyExpenseList = await m_DailyExpense.GetAllDailyExpense(fromDate, toDate);
+            FilterDailyExpenseList = DailyExpenseList;
 
-        FilterData();
+            FilterData();
 
-        StateHasChanged();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private void CloseModal()
     {
-        showModal = false;
+        try
+        {
+            showModal = false;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
 
@@ -356,111 +420,131 @@ else
 
     private void OnSearch(ChangeEventArgs e)
     {
-        search = e.Value?.ToString() ?? string.Empty;
-        FilterData();
+        try
+        {
+            search = e.Value?.ToString() ?? string.Empty;
+            FilterData();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterData()
     {
-        if (string.IsNullOrWhiteSpace(search))
+        try
         {
-            FilterDailyExpenseList = DailyExpenseList;
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                FilterDailyExpenseList = DailyExpenseList;
+            }
+            else
+            {
+                FilterDailyExpenseList = DailyExpenseList.Where(c =>
+                    (!string.IsNullOrEmpty(c.DailyExpenseType.Name) && c.DailyExpenseType.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.Amount.ToString()) && c.Amount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.Customer.Name) && c.Customer.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase))
+                ).ToList();
+            }
+
+            // Apply date filtering with proper date-only comparison
+            if (fromDate.HasValue || toDate.HasValue)
+            {
+                // Convert to DateOnly for comparison (or use DateTime.Date)
+                var filterFrom = fromDate?.Date ?? DateTime.MinValue;
+                var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue; // Add 1 day to include entire end date
+
+                FilterDailyExpenseList = FilterDailyExpenseList.Where(x =>
+                    x.Date.Date >= filterFrom &&
+                    x.Date.Date < filterTo
+                ).ToList();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            FilterDailyExpenseList = DailyExpenseList.Where(c =>
-                (!string.IsNullOrEmpty(c.DailyExpenseType.Name) && c.DailyExpenseType.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.Amount.ToString()) && c.Amount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.Customer.Name) && c.Customer.Name.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase))
-            ).ToList();
+            LogError(ex);
         }
-
-        // Apply date filtering with proper date-only comparison
-        if (fromDate.HasValue || toDate.HasValue)
-        {
-            // Convert to DateOnly for comparison (or use DateTime.Date)
-            var filterFrom = fromDate?.Date ?? DateTime.MinValue;
-            var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue; // Add 1 day to include entire end date
-
-            FilterDailyExpenseList = FilterDailyExpenseList.Where(x =>
-                x.Date.Date >= filterFrom &&
-                x.Date.Date < filterTo
-            ).ToList();
-        }
-
     }
 
     public async Task ExportToPdf()
     {
-        if (!ValidationHelper.ValidateAndNotify(FilterDailyExpenseList, notificationComponent))
-            return;
-
-        var document = Document.Create(container =>
+        try
         {
-            container.Page(page =>
+            if (!ValidationHelper.ValidateAndNotify(FilterDailyExpenseList, notificationComponent))
+                return;
+
+            var document = Document.Create(container =>
             {
-                // Set individual margins
-                page.MarginTop(20);     // Top margin
-                page.MarginBottom(20);  // Bottom margin
-                page.MarginLeft(40);    // Left margin
-                page.MarginRight(40);   // Right margin
+                container.Page(page =>
+                {
+                    // Set individual margins
+                    page.MarginTop(20);     // Top margin
+                    page.MarginBottom(20);  // Bottom margin
+                    page.MarginLeft(40);    // Left margin
+                    page.MarginRight(40);   // Right margin
 
-                page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
+                    page.Size(PageSizes.A4);
+                    page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
-                page.Header().Element(ComposeHeader);
+                    page.Header().Element(ComposeHeader);
 
-                page.Content()
-                    .PaddingVertical(10)
-                    .Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
+                    page.Content()
+                        .PaddingVertical(10)
+                        .Table(table =>
                         {
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(3);
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(3);
+                            });
+
+                            // Header
+                            table.Header(header =>
+                            {
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("খরচের ধরন").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("টাকা").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("ইস্যু করেছেন").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ ও সময়").Bold();
+                            });
+
+                            // Data rows
+                            foreach (var customer in FilterDailyExpenseList)
+                            {
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DailyExpenseType.Name);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Amount);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Customer.Name);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Date);
+                            }
                         });
 
-                        // Header
-                        table.Header(header =>
+                    page.Footer().Row(row =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("খরচের ধরন").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("টাকা").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("ইস্যু করেছেন").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ ও সময়").Bold();
+                            row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
+                            row.RelativeItem().AlignCenter().Text(text =>
+                            {
+                                text.CurrentPageNumber();
+                                text.Span(" / ");
+                                text.TotalPages();
+                            });
+                            row.RelativeItem(); // Empty space for right side (optional)
                         });
-
-                        // Data rows
-                        foreach (var customer in FilterDailyExpenseList)
-                        {
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DailyExpenseType.Name);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Amount);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Customer.Name);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Date);
-                        }
-                    });
-
-                page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-                        row.RelativeItem().AlignCenter().Text(text =>
-                        {
-                            text.CurrentPageNumber();
-                            text.Span(" / ");
-                            text.TotalPages();
-                        });
-                        row.RelativeItem(); // Empty space for right side (optional)
-                    });
+                });
             });
-        });
 
-        using var stream = new MemoryStream();
-        document.GeneratePdf(stream);
+            using var stream = new MemoryStream();
+            document.GeneratePdf(stream);
 
-        var fileName = $"Daily Expense List_{DateTime.Now:yyyyMMddHHmmss}.pdf";
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+            var fileName = $"Daily Expense List_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     void ComposeHeader(IContainer container)

@@ -1,4 +1,5 @@
 ﻿@page "/ProductAdjustment"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
@@ -188,46 +189,59 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadData();
+        try
+        {
+            await LoadData();
 
-        Products = await m_Lookup.GetAllProductList();
-        CustomerList = await m_Lookup.GetAllCustomerList();
-        ReasonofAdjustments = await m_Lookup.GetAllReasonofAdjustmentList();
+            Products = await m_Lookup.GetAllProductList();
+            CustomerList = await m_Lookup.GetAllCustomerList();
+            ReasonofAdjustments = await m_Lookup.GetAllReasonofAdjustmentList();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task HandleSubmit()
     {
-
-        if (ProductConsumption.QuantityConsumed == 0)
+        try
         {
-            notificationComponent.Show(
-    "পরিমাণ সঠিক নয়",
-    "অনুগ্রহ করে শূন্যের চেয়ে বেশি একটি সঠিক পরিমাণ লিখুন।",
-    NotificationSeverity.Warning);
-            return;
+            if (ProductConsumption.QuantityConsumed == 0)
+            {
+                notificationComponent.Show(
+        "পরিমাণ সঠিক নয়",
+        "অনুগ্রহ করে শূন্যের চেয়ে বেশি একটি সঠিক পরিমাণ লিখুন।",
+        NotificationSeverity.Warning);
+                return;
+            }
+
+            showModal = false;
+
+            if (ProductConsumption.Id > 0)
+            {
+                ProductConsumption.DateConsumed = DateTime.Now;
+                m_Product.UpdateProductConsumption(ProductConsumption);
+                notificationComponent.Show(
+        "পণ্য সমন্বয় আপডেট হয়েছে",
+        "পণ্য সমন্বয়ের তথ্য সফলভাবে আপডেট করা হয়েছে।",
+        NotificationSeverity.Success);
+            }
+            else
+            {
+                m_Product.CreateProductConsumption(ProductConsumption);
+                notificationComponent.Show(
+                    "পণ্য সমন্বয় যোগ করা হয়েছে",
+                    "পণ্য সমন্বয়ের তথ্য সফলভাবে যোগ করা হয়েছে।",
+                    NotificationSeverity.Success);
+            }
+
+            await LoadData();
         }
-
-        showModal = false;
-
-        if (ProductConsumption.Id > 0)
+        catch (Exception ex)
         {
-            ProductConsumption.DateConsumed = DateTime.Now;
-            m_Product.UpdateProductConsumption(ProductConsumption);
-            notificationComponent.Show(
-    "পণ্য সমন্বয় আপডেট হয়েছে",
-    "পণ্য সমন্বয়ের তথ্য সফলভাবে আপডেট করা হয়েছে।",
-    NotificationSeverity.Success);
+            await LogErrorAsync(ex);
         }
-        else
-        {
-            m_Product.CreateProductConsumption(ProductConsumption);
-            notificationComponent.Show(
-                "পণ্য সমন্বয় যোগ করা হয়েছে",
-                "পণ্য সমন্বয়ের তথ্য সফলভাবে যোগ করা হয়েছে।",
-                NotificationSeverity.Success);
-        }
-
-        await LoadData();
     }
 
 
@@ -261,194 +275,264 @@ else
 
     private void Edit(int id)
     {
-        showModal = true;
+        try
+        {
+            showModal = true;
 
-        if (id > 0)
-        {
-            ProductConsumption = m_Product.GetProductConsumption(id);
+            if (id > 0)
+            {
+                ProductConsumption = m_Product.GetProductConsumption(id);
+            }
+            else
+            {
+                ProductConsumption = new ProductConsumption()
+                    {
+                        DateConsumed = DateTime.Now
+                    };
+            }
         }
-        else
+        catch (Exception ex)
         {
-            ProductConsumption = new ProductConsumption()
-                {
-                    DateConsumed = DateTime.Now
-                };
+            LogError(ex);
         }
     }
 
     async Task ConfirmDelete(int id)
     {
-        var options = new ConfirmOptions()
-            {
-                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
-                CancelButtonText = "না, রাখুন",
-                ShowClose = true,
-            };
-
-        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
-
-        if (confirmed == true)
+        try
         {
-            await Delete(id);
+            var options = new ConfirmOptions()
+                {
+                    OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                    CancelButtonText = "না, রাখুন",
+                    ShowClose = true,
+                };
+
+            bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
+
+            if (confirmed == true)
+            {
+                await Delete(id);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
     async Task Delete(int id)
     {
-        m_Product.DeleteProductConsumption(id);
-        notificationComponent.Show(
-            "পণ্য সমন্বয় মুছে ফেলা হয়েছে",
-            "পণ্য সমন্বয়ের তথ্য সফলভাবে মুছে ফেলা হয়েছে।",
-            NotificationSeverity.Success);
+        try
+        {
+            m_Product.DeleteProductConsumption(id);
+            notificationComponent.Show(
+                "পণ্য সমন্বয় মুছে ফেলা হয়েছে",
+                "পণ্য সমন্বয়ের তথ্য সফলভাবে মুছে ফেলা হয়েছে।",
+                NotificationSeverity.Success);
 
-        await LoadData();
-        StateHasChanged(); // If you are managing the data source manually
+            await LoadData();
+            StateHasChanged(); // If you are managing the data source manually
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private void AddNew()
     {
-        ProductConsumption = new ProductConsumption()
-            {
-                DateConsumed = DateTime.Now,
-            };
+        try
+        {
+            ProductConsumption = new ProductConsumption()
+                {
+                    DateConsumed = DateTime.Now,
+                };
 
-        showModal = true;
+            showModal = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task LoadData()
     {
-        ProductConsumptions = await m_Product.GetAllProductConsumption(null, null);
-        FilterProductConsumptions = ProductConsumptions;
+        try
+        {
+            ProductConsumptions = await m_Product.GetAllProductConsumption(null, null);
+            FilterProductConsumptions = ProductConsumptions;
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private async void LoadSalesHistory()
     {
-        ProductConsumptions = await m_Product.GetAllProductConsumption(fromDate, toDate);
-        FilterProductConsumptions = ProductConsumptions;
+        try
+        {
+            ProductConsumptions = await m_Product.GetAllProductConsumption(fromDate, toDate);
+            FilterProductConsumptions = ProductConsumptions;
 
-        FilterData();
+            FilterData();
 
-        StateHasChanged();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private void CloseModal()
     {
-        showModal = false;
+        try
+        {
+            showModal = false;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
 
     private void OnSearch(ChangeEventArgs e)
     {
-        search = e.Value?.ToString() ?? string.Empty;
-        FilterData();
+        try
+        {
+            search = e.Value?.ToString() ?? string.Empty;
+            FilterData();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterData()
     {
-        if (string.IsNullOrWhiteSpace(search))
+        try
         {
-            FilterProductConsumptions = ProductConsumptions;
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                FilterProductConsumptions = ProductConsumptions;
+            }
+            else
+            {
+                FilterProductConsumptions = ProductConsumptions.Where(c =>
+                    (!string.IsNullOrEmpty(c.ProductName) && c.ProductName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.ReasonOfConsumed.ToString()) && c.ReasonOfConsumed.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    //(!string.IsNullOrEmpty(c.Person) && c.Person.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.QuantityConsumed.ToString()) && c.QuantityConsumed.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase))
+                ).ToList();
+            }
+
+
+            // Apply date filtering with proper date-only comparison
+            if (fromDate.HasValue || toDate.HasValue)
+            {
+                // Convert to DateOnly for comparison (or use DateTime.Date)
+                var filterFrom = fromDate?.Date ?? DateTime.MinValue;
+                var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue; // Add 1 day to include entire end date
+
+                FilterProductConsumptions = FilterProductConsumptions.Where(x =>
+                    x.DateConsumed.Date >= filterFrom &&
+                    x.DateConsumed.Date < filterTo
+                ).ToList();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            FilterProductConsumptions = ProductConsumptions.Where(c =>
-                (!string.IsNullOrEmpty(c.ProductName) && c.ProductName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.ReasonOfConsumed.ToString()) && c.ReasonOfConsumed.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                //(!string.IsNullOrEmpty(c.Person) && c.Person.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.QuantityConsumed.ToString()) && c.QuantityConsumed.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase))
-            ).ToList();
-        }
-
-
-        // Apply date filtering with proper date-only comparison
-        if (fromDate.HasValue || toDate.HasValue)
-        {
-            // Convert to DateOnly for comparison (or use DateTime.Date)
-            var filterFrom = fromDate?.Date ?? DateTime.MinValue;
-            var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue; // Add 1 day to include entire end date
-
-            FilterProductConsumptions = FilterProductConsumptions.Where(x =>
-                x.DateConsumed.Date >= filterFrom &&
-                x.DateConsumed.Date < filterTo
-            ).ToList();
+            LogError(ex);
         }
     }
 
     public async Task ExportToPdf()
     {
-        if (!ValidationHelper.ValidateAndNotify(FilterProductConsumptions, notificationComponent))
-            return;
-
-        var document = Document.Create(container =>
+        try
         {
-            container.Page(page =>
+            if (!ValidationHelper.ValidateAndNotify(FilterProductConsumptions, notificationComponent))
+                return;
+
+            var document = Document.Create(container =>
             {
-                // Set individual margins
-                page.MarginTop(20);     // Top margin
-                page.MarginBottom(20);  // Bottom margin
-                page.MarginLeft(40);    // Left margin
-                page.MarginRight(40);   // Right margin
+                container.Page(page =>
+                {
+                    // Set individual margins
+                    page.MarginTop(20);     // Top margin
+                    page.MarginBottom(20);  // Bottom margin
+                    page.MarginLeft(40);    // Left margin
+                    page.MarginRight(40);   // Right margin
 
-                page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
+                    page.Size(PageSizes.A4);
+                    page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
-                page.Header().Element(ComposeHeader);
+                    page.Header().Element(ComposeHeader);
 
-                page.Content()
-                    .PaddingVertical(10)
-                    .Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
+                    page.Content()
+                        .PaddingVertical(10)
+                        .Table(table =>
                         {
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(3);
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(3);
+                            });
+
+                            // Header
+                            table.Header(header =>
+                            {
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("পণ্যের নাম").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("কারণ").Bold();
+                               // header.Cell().Background("#f5f5f5").Padding(5).Text("ব্যক্তি").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("পরিমাণ").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
+                            });
+
+                            // Data rows
+                            foreach (var customer in FilterProductConsumptions)
+                            {
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ProductName);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ReasonOfConsumed);
+                                //table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Person);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.QuantityConsumed);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DateFormatted);
+                            }
                         });
 
-                        // Header
-                        table.Header(header =>
+                    page.Footer().Row(row =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("পণ্যের নাম").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("কারণ").Bold();
-                           // header.Cell().Background("#f5f5f5").Padding(5).Text("ব্যক্তি").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("পরিমাণ").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
+                            row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
+                            row.RelativeItem().AlignCenter().Text(text =>
+                            {
+                                text.CurrentPageNumber();
+                                text.Span(" / ");
+                                text.TotalPages();
+                            });
+                            row.RelativeItem(); // Empty space for right side (optional)
                         });
-
-                        // Data rows
-                        foreach (var customer in FilterProductConsumptions)
-                        {
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ProductName);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ReasonOfConsumed);
-                            //table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.Person);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.QuantityConsumed);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DateFormatted);
-                        }
-                    });
-
-                page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-                        row.RelativeItem().AlignCenter().Text(text =>
-                        {
-                            text.CurrentPageNumber();
-                            text.Span(" / ");
-                            text.TotalPages();
-                        });
-                        row.RelativeItem(); // Empty space for right side (optional)
-                    });
+                });
             });
-        });
 
-        using var stream = new MemoryStream();
-        document.GeneratePdf(stream);
+            using var stream = new MemoryStream();
+            document.GeneratePdf(stream);
 
-        var fileName = $"Products Adjustment_{DateTime.Now:yyyyMMddHHmmss}.pdf";
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+            var fileName = $"Products Adjustment_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 

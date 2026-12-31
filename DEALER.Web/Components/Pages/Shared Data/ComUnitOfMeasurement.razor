@@ -1,4 +1,5 @@
 ﻿@page "/UnitOfMeasurement"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
@@ -103,92 +104,148 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadData();
+        try
+        {
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task HandleSubmit()
     {
-        if (string.IsNullOrWhiteSpace(UnitOfMeasurement.Name))
+        try
         {
-            notificationComponent.Show("যাচাইকরণ", "পরিমাপের এককের নাম আবশ্যক।", NotificationSeverity.Warning);
-            return;
+            if (string.IsNullOrWhiteSpace(UnitOfMeasurement.Name))
+            {
+                notificationComponent.Show("যাচাইকরণ", "পরিমাপের এককের নাম আবশ্যক।", NotificationSeverity.Warning);
+                return;
+            }
+
+            showModal = false;
+
+            if (UnitOfMeasurement.Id > 0)
+            {
+                m_Lookup.UpdateUnitOfMeasurement(UnitOfMeasurement);
+                notificationComponent.Show("আপডেটের ফলাফল", "পরিমাপের একক সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            }
+            else
+            {
+                m_Lookup.CreateUnitOfMeasurement(UnitOfMeasurement);
+                notificationComponent.Show("যোগ করার ফলাফল", "পরিমাপের একক সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
+            }
+
+            await LoadData();
+            StateHasChanged();
         }
-
-        showModal = false;
-
-        if (UnitOfMeasurement.Id > 0)
+        catch (Exception ex)
         {
-            m_Lookup.UpdateUnitOfMeasurement(UnitOfMeasurement);
-            notificationComponent.Show("আপডেটের ফলাফল", "পরিমাপের একক সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            await LogErrorAsync(ex);
         }
-        else
-        {
-            m_Lookup.CreateUnitOfMeasurement(UnitOfMeasurement);
-            notificationComponent.Show("যোগ করার ফলাফল", "পরিমাপের একক সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
-        }
-
-        await LoadData();
-        StateHasChanged();
     }
 
     private void Edit(int id)
     {
-        showModal = true;
+        try
+        {
+            showModal = true;
 
-        if (id > 0)
-        {
-            UnitOfMeasurement = m_Lookup.GetUnitOfMeasurement(id);
+            if (id > 0)
+            {
+                UnitOfMeasurement = m_Lookup.GetUnitOfMeasurement(id);
+            }
+            else
+            {
+                UnitOfMeasurement = new UnitOfMeasurement()
+                    {
+                    };
+            }
         }
-        else
+        catch (Exception ex)
         {
-            UnitOfMeasurement = new UnitOfMeasurement()
-                {
-                };
+            LogError(ex);
         }
     }
 
     async Task ConfirmDelete(int id)
     {
-        var options = new ConfirmOptions()
-            {
-                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
-                CancelButtonText = "না, রাখুন",
-                ShowClose = true,
-            };
-
-        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
-
-        if (confirmed == true)
+        try
         {
-            await Delete(id);
+            var options = new ConfirmOptions()
+                {
+                    OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                    CancelButtonText = "না, রাখুন",
+                    ShowClose = true,
+                };
+
+            bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
+
+            if (confirmed == true)
+            {
+                await Delete(id);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
     async Task Delete(int id)
     {
-        m_Lookup.DeleteUnitOfMeasurement(id);
-        notificationComponent.Show("মুছে ফেলার ফলাফল", "পরিমাপের একক সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
+        try
+        {
+            m_Lookup.DeleteUnitOfMeasurement(id);
+            notificationComponent.Show("মুছে ফেলার ফলাফল", "পরিমাপের একক সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
 
-        await LoadData();
-        StateHasChanged(); // If you are managing the data source manually
+            await LoadData();
+            StateHasChanged(); // If you are managing the data source manually
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private void AddNew()
     {
-        UnitOfMeasurement = new UnitOfMeasurement()
-            {
-            };
-        showModal = true;
+        try
+        {
+            UnitOfMeasurement = new UnitOfMeasurement()
+                {
+                };
+            showModal = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task LoadData()
     {
-        UnitOfMeasurementList = await m_Lookup.GetAllUnitOfMeasurement();
+        try
+        {
+            UnitOfMeasurementList = await m_Lookup.GetAllUnitOfMeasurement();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private void CloseModal()
     {
-        showModal = false;
+        try
+        {
+            showModal = false;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 }

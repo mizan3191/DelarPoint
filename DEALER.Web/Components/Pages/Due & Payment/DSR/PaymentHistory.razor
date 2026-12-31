@@ -1,4 +1,5 @@
 ﻿@page "/PaymentHistory"
+@inherits PageErrorLogger
 @page "/PaymentHistory/{CustomerId:int}"
 @using DEALER.Domain
 
@@ -256,15 +257,22 @@
 
     protected override async Task OnInitializedAsync()
     {
-        ClientList = await m_Lookup.GetAllCustomerList();
-        PaymentMethodList = await m_Lookup.GetAllPaymentMethodList();
-
-        //ClientList = ClientList.Where(c => !c.IsDeleted);
-        //PaymentMethodList = PaymentMethodList.Where(c => !c.IsDeleted);
-
-        if (CustomerId > 0)
+        try
         {
-            await OnClientChange(CustomerId);
+            ClientList = await m_Lookup.GetAllCustomerList();
+            PaymentMethodList = await m_Lookup.GetAllPaymentMethodList();
+
+            //ClientList = ClientList.Where(c => !c.IsDeleted);
+            //PaymentMethodList = PaymentMethodList.Where(c => !c.IsDeleted);
+
+            if (CustomerId > 0)
+            {
+                await OnClientChange(CustomerId);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
@@ -297,263 +305,345 @@
 
     private void AddPayment()
     {
-        showpPopup = true;
-
-        if (CustomerId > 0)
+        try
         {
-            CustomerPaymentHistory = new()
-                {
-                    CustomerId = CustomerId,
-                };
-        }
-        else
-        {
-            showpPopup = false;
-            notificationComponent.Show("নির্বাচনের ফলাফল", "কাস্টমার নির্বাচন করুন", NotificationSeverity.Error);
-        }
+            showpPopup = true;
 
+            if (CustomerId > 0)
+            {
+                CustomerPaymentHistory = new()
+                    {
+                        CustomerId = CustomerId,
+                    };
+            }
+            else
+            {
+                showpPopup = false;
+                notificationComponent.Show("নির্বাচনের ফলাফল", "কাস্টমার নির্বাচন করুন", NotificationSeverity.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task OnClientChange(int clientId)
     {
-        if (clientId > 0)
+        try
         {
-            ClientName = m_Customer.GetCustomer(clientId).Name;
-            PaymentHistoryList = await m_Order.GetCustomerPaymentHistoryById(CustomerId);
-            TotalDue = 0;
-            if (PaymentHistoryList.Count() > 0)
+            if (clientId > 0)
             {
-                TotalDue = PaymentHistoryList.First().TotalDueAfterPayment;
-                FilterPaymentHistoryList = PaymentHistoryList;
+                ClientName = m_Customer.GetCustomer(clientId).Name;
+                PaymentHistoryList = await m_Order.GetCustomerPaymentHistoryById(CustomerId);
+                TotalDue = 0;
+                if (PaymentHistoryList.Count() > 0)
+                {
+                    TotalDue = PaymentHistoryList.First().TotalDueAfterPayment;
+                    FilterPaymentHistoryList = PaymentHistoryList;
+                }
+               // notificationComponent.Show("পরিবর্তনের ফলাফল", "কাস্টমার সফলভাবে পরিবর্তন করা হয়েছে", NotificationSeverity.Success);
             }
-           // notificationComponent.Show("পরিবর্তনের ফলাফল", "কাস্টমার সফলভাবে পরিবর্তন করা হয়েছে", NotificationSeverity.Success);
+            else
+            {
+                PaymentHistoryList = new List<CustomerPaymentHistoryDTO>();
+                TotalDue = 0;
+                ClientName = string.Empty;
+                notificationComponent.Show("পরিবর্তনের ফলাফল", "কাস্টমার সফলভাবে সরানো হয়েছে", NotificationSeverity.Warning);
+            }
         }
-        else
+        catch (Exception ex)
         {
-            PaymentHistoryList = new List<CustomerPaymentHistoryDTO>();
-            TotalDue = 0;
-            ClientName = string.Empty;
-            notificationComponent.Show("পরিবর্তনের ফলাফল", "কাস্টমার সফলভাবে সরানো হয়েছে", NotificationSeverity.Warning);
+            await LogErrorAsync(ex);
         }
     }
 
     private async Task OnSupplierChanged(object value)
     {
-        if (int.TryParse(value?.ToString(), out var id))
+        try
         {
-            SelectedClientId = id;
-            CustomerId = id;
-            await OnClientChange(CustomerId);            
-            StateHasChanged();
+            if (int.TryParse(value?.ToString(), out var id))
+            {
+                SelectedClientId = id;
+                CustomerId = id;
+                await OnClientChange(CustomerId);            
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
     private void Edit(int id)
     {
-        if (id > 0)
+        try
         {
-            CustomerPaymentHistory = m_Customer.GetCustomerPaymentHistory(id);
-        }
-        else
-        {
-            CustomerPaymentHistory = new CustomerPaymentHistory();
-        }
+            if (id > 0)
+            {
+                CustomerPaymentHistory = m_Customer.GetCustomerPaymentHistory(id);
+            }
+            else
+            {
+                CustomerPaymentHistory = new CustomerPaymentHistory();
+            }
 
-        showpPopup = true;
+            showpPopup = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void ClosePopup()
     {
-        showpPopup = false;
+        try
+        {
+            showpPopup = false;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async void HandlePaymentSubmit()
     {
-        if (CustomerPaymentHistory.AmountPaid <= 0)
+        try
         {
-            notificationComponent.Show("আপডেটের ফলাফল", "কাস্টমারের পেমেন্টের টাকা ০ হতে পারবে না।", NotificationSeverity.Warning);
-            return;
-        }
-
-        showpPopup = false;
-
-        if (CustomerPaymentHistory.Id > 0)
-        {
-            m_Customer.UpdateCustomerPayment(CustomerPaymentHistory); ;
-            notificationComponent.Show("আপডেটের ফলাফল", "কাস্টমার পেমেন্ট সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
-        }
-        else
-        {
-            if (CustomerPaymentHistory.AmountPaid > 0)
+            if (CustomerPaymentHistory.AmountPaid <= 0)
             {
-                m_Customer.AddCustomerPayment(CustomerPaymentHistory);
-                notificationComponent.Show("যোগ করার ফলাফল", "কাস্টমার পেমেন্ট সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
+                notificationComponent.Show("আপডেটের ফলাফল", "কাস্টমারের পেমেন্টের টাকা ০ হতে পারবে না।", NotificationSeverity.Warning);
+                return;
             }
-        }
 
-        await OnClientChange(CustomerId);
-        StateHasChanged();
+            showpPopup = false;
+
+            if (CustomerPaymentHistory.Id > 0)
+            {
+                m_Customer.UpdateCustomerPayment(CustomerPaymentHistory); ;
+                notificationComponent.Show("আপডেটের ফলাফল", "কাস্টমার পেমেন্ট সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            }
+            else
+            {
+                if (CustomerPaymentHistory.AmountPaid > 0)
+                {
+                    m_Customer.AddCustomerPayment(CustomerPaymentHistory);
+                    notificationComponent.Show("যোগ করার ফলাফল", "কাস্টমার পেমেন্ট সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
+                }
+            }
+
+            await OnClientChange(CustomerId);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private void OnPaymentMethodChanged(object value)
     {
-        if (int.TryParse(value.ToString(), out var newId))
+        try
         {
-            CustomerPaymentHistory.PaymentMethodId = newId > 0 ? newId : 0;
+            if (int.TryParse(value.ToString(), out var newId))
+            {
+                CustomerPaymentHistory.PaymentMethodId = newId > 0 ? newId : 0;
+            }
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
         }
     }
 
 
     async Task ConfirmDelete(int id)
     {
-        var options = new ConfirmOptions()
-            {
-                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
-                CancelButtonText = "না, রাখুন",
-                ShowClose = true,
-            };
-
-        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
-
-        if (confirmed == true)
+        try
         {
-            await Delete(id);
+            var options = new ConfirmOptions()
+                {
+                    OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                    CancelButtonText = "না, রাখুন",
+                    ShowClose = true,
+                };
+
+            bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
+
+            if (confirmed == true)
+            {
+                await Delete(id);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
     async Task Delete(int id)
     {
-        m_Customer.DeleteCustomerPayment(id);
-        notificationComponent.Show("মুছে ফেলার ফলাফল", "পেমেন্ট সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
-        await OnClientChange(CustomerId);
-        StateHasChanged();
+        try
+        {
+            m_Customer.DeleteCustomerPayment(id);
+            notificationComponent.Show("মুছে ফেলার ফলাফল", "পেমেন্ট সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
+            await OnClientChange(CustomerId);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private void OnSearch(ChangeEventArgs e)
     {
-        search = e.Value?.ToString() ?? string.Empty;
-        FilterData();
+        try
+        {
+            search = e.Value?.ToString() ?? string.Empty;
+            FilterData();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterData()
     {
-        if (string.IsNullOrWhiteSpace(search))
+        try
         {
-            FilterPaymentHistoryList = PaymentHistoryList;
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                FilterPaymentHistoryList = PaymentHistoryList;
+            }
+            else
+            {
+                FilterPaymentHistoryList = PaymentHistoryList.Where(c =>
+                    (!string.IsNullOrEmpty(c.TotalAmountThisOrder.ToString()) && c.TotalAmountThisOrder.Value.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.AmountPaid.ToString()) && c.AmountPaid.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.TotalDueBeforePayment.ToString()) && c.TotalDueBeforePayment.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.TotalDueAfterPayment.ToString()) && c.TotalDueAfterPayment.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.PaymentMethod) && c.PaymentMethod.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.Number) && c.Number.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.TransactionID) && c.TransactionID.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase))
+                ).ToList();
+            }
+
+
+            // Apply date filtering with proper date-only comparison
+            if (fromDate.HasValue || toDate.HasValue)
+            {
+                // Convert to DateOnly for comparison (or use DateTime.Date)
+                var filterFrom = fromDate?.Date ?? DateTime.MinValue;
+                var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue; // Add 1 day to include entire end date
+
+                FilterPaymentHistoryList = FilterPaymentHistoryList.Where(x =>
+                    x.PaymentDate.Date >= filterFrom &&
+                    x.PaymentDate.Date < filterTo
+                ).ToList();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            FilterPaymentHistoryList = PaymentHistoryList.Where(c =>
-                (!string.IsNullOrEmpty(c.TotalAmountThisOrder.ToString()) && c.TotalAmountThisOrder.Value.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.AmountPaid.ToString()) && c.AmountPaid.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.TotalDueBeforePayment.ToString()) && c.TotalDueBeforePayment.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.TotalDueAfterPayment.ToString()) && c.TotalDueAfterPayment.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.PaymentMethod) && c.PaymentMethod.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.Number) && c.Number.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.TransactionID) && c.TransactionID.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase))
-            ).ToList();
+            LogError(ex);
         }
-
-
-        // Apply date filtering with proper date-only comparison
-        if (fromDate.HasValue || toDate.HasValue)
-        {
-            // Convert to DateOnly for comparison (or use DateTime.Date)
-            var filterFrom = fromDate?.Date ?? DateTime.MinValue;
-            var filterTo = toDate?.Date.AddDays(1) ?? DateTime.MaxValue; // Add 1 day to include entire end date
-
-            FilterPaymentHistoryList = FilterPaymentHistoryList.Where(x =>
-                x.PaymentDate.Date >= filterFrom &&
-                x.PaymentDate.Date < filterTo
-            ).ToList();
-        }
-
     }
 
     public async Task ExportToPdf()
     {
-        if (!ValidationHelper.ValidateAndNotify(FilterPaymentHistoryList, notificationComponent))
-            return;
-
-        var document = Document.Create(container =>
+        try
         {
-            container.Page(page =>
+            if (!ValidationHelper.ValidateAndNotify(FilterPaymentHistoryList, notificationComponent))
+                return;
+
+            var document = Document.Create(container =>
             {
-                // Set individual margins
-                page.MarginTop(20);     // Top margin
-                page.MarginBottom(20);  // Bottom margin
-                page.MarginLeft(40);    // Left margin
-                page.MarginRight(40);   // Right margin
+                container.Page(page =>
+                {
+                    // Set individual margins
+                    page.MarginTop(20);     // Top margin
+                    page.MarginBottom(20);  // Bottom margin
+                    page.MarginLeft(40);    // Left margin
+                    page.MarginRight(40);   // Right margin
 
-                page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
+                    page.Size(PageSizes.A4);
+                    page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
-                page.Header().Element(ComposeHeader);
+                    page.Header().Element(ComposeHeader);
 
-                page.Content()
-                    .PaddingVertical(10)
-                    .Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
+                    page.Content()
+                        .PaddingVertical(10)
+                        .Table(table =>
                         {
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                            });
+
+                            // Header
+                            table.Header(header =>
+                            {
+                                header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("মোট টাকা").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("পরিশোধিত টাকা").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("পূর্বের বাকি").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("পরবর্তী বাকি").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("পেমেন্ট মাধ্যম").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
+                            });
+
+                            // Data rows
+                            foreach (var customer in FilterPaymentHistoryList)
+                            {
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{customer.TotalAmountThisOrder:N2}");
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{customer.AmountPaid:N2}");
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{customer.TotalDueBeforePayment:N2}");
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{customer.TotalDueAfterPayment:N2}");
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.PaymentMethod);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DateFormatted);
+                            }
+
+                            // Total Row
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{FilterPaymentHistoryList?.Sum(x => x.TotalAmountThisOrder ?? 0).ToString("N2") ?? "0.00"}").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{FilterPaymentHistoryList.Sum(x => x.AmountPaid).ToString("0.00"):N2}").Bold();
+                            table.Cell().ColumnSpan(2).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{FilterPaymentHistoryList.FirstOrDefault()?.TotalDueAfterPayment.ToString("0.00"):N2}").Bold();
                         });
 
-                        // Header
-                        table.Header(header =>
+                    page.Footer().Row(row =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("মোট টাকা").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("পরিশোধিত টাকা").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("পূর্বের বাকি").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).AlignRight().Text("পরবর্তী বাকি").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("পেমেন্ট মাধ্যম").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
+                            row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
+                            row.RelativeItem().AlignCenter().Text(text =>
+                            {
+                                text.CurrentPageNumber();
+                                text.Span(" / ");
+                                text.TotalPages();
+                            });
+                            row.RelativeItem(); // Empty space for right side (optional)
                         });
-
-                        // Data rows
-                        foreach (var customer in FilterPaymentHistoryList)
-                        {
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{customer.TotalAmountThisOrder:N2}");
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{customer.AmountPaid:N2}");
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{customer.TotalDueBeforePayment:N2}");
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{customer.TotalDueAfterPayment:N2}");
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.PaymentMethod);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DateFormatted);
-                        }
-
-                        // Total Row
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{FilterPaymentHistoryList?.Sum(x => x.TotalAmountThisOrder ?? 0).ToString("N2") ?? "0.00"}").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{FilterPaymentHistoryList.Sum(x => x.AmountPaid).ToString("0.00"):N2}").Bold();
-                        table.Cell().ColumnSpan(2).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text($"{FilterPaymentHistoryList.FirstOrDefault()?.TotalDueAfterPayment.ToString("0.00"):N2}").Bold();
-                    });
-
-                page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-                        row.RelativeItem().AlignCenter().Text(text =>
-                        {
-                            text.CurrentPageNumber();
-                            text.Span(" / ");
-                            text.TotalPages();
-                        });
-                        row.RelativeItem(); // Empty space for right side (optional)
-                    });
+                });
             });
-        });
 
-        using var stream = new MemoryStream();
-        document.GeneratePdf(stream);
+            using var stream = new MemoryStream();
+            document.GeneratePdf(stream);
 
-        var fileName = $"{ClientName} Transaction History_{DateTime.Now:yyyyMMddHHmmss}.pdf";
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+            var fileName = $"{ClientName} Transaction History_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 

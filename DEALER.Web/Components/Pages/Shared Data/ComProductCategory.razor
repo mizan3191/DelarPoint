@@ -1,4 +1,5 @@
 ﻿@page "/ProductCategory"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
@@ -103,47 +104,68 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadData();
+        try
+        {
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task HandleSubmit()
     {
-        if (string.IsNullOrWhiteSpace(ProductCategory.Name))
+        try
         {
-            notificationComponent.Show("যাচাইকরণ", "পণ্যের ক্যাটাগরির নাম আবশ্যক।", NotificationSeverity.Warning);
-            return;
+            if (string.IsNullOrWhiteSpace(ProductCategory.Name))
+            {
+                notificationComponent.Show("যাচাইকরণ", "পণ্যের ক্যাটাগরির নাম আবশ্যক।", NotificationSeverity.Warning);
+                return;
+            }
+
+
+            showModal = false;
+
+            if (ProductCategory.Id > 0)
+            {
+                m_ProductCategory.UpdateProductCategory(ProductCategory);
+                notificationComponent.Show("আপডেটের ফলাফল", "পণ্যের ক্যাটাগরি সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            }
+            else
+            {
+                m_ProductCategory.CreateProductCategory(ProductCategory);
+                notificationComponent.Show("যোগ করার ফলাফল", "পণ্যের ক্যাটাগরি সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
+            }
+
+            _navigationManager.NavigateTo($"/ProductCategory", true);
         }
-
-
-        showModal = false;
-
-        if (ProductCategory.Id > 0)
+        catch (Exception ex)
         {
-            m_ProductCategory.UpdateProductCategory(ProductCategory);
-            notificationComponent.Show("আপডেটের ফলাফল", "পণ্যের ক্যাটাগরি সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
+            await LogErrorAsync(ex);
         }
-        else
-        {
-            m_ProductCategory.CreateProductCategory(ProductCategory);
-            notificationComponent.Show("যোগ করার ফলাফল", "পণ্যের ক্যাটাগরি সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
-        }
-
-        _navigationManager.NavigateTo($"/ProductCategory", true);
     }
 
     private void Edit(int id)
     {
-        showModal = true;
+        try
+        {
+            showModal = true;
 
-        if (id > 0)
-        {
-            ProductCategory = m_ProductCategory.GetProductCategory(id);
+            if (id > 0)
+            {
+                ProductCategory = m_ProductCategory.GetProductCategory(id);
+            }
+            else
+            {
+                ProductCategory = new ProductCategory()
+                    {
+                    };
+            }
         }
-        else
+        catch (Exception ex)
         {
-            ProductCategory = new ProductCategory()
-                {
-                };
+            LogError(ex);
         }
     }
 
@@ -157,52 +179,87 @@ else
 
     async Task ConfirmDelete(int id)
     {
-        var options = new ConfirmOptions()
-            {
-                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
-                CancelButtonText = "না, রাখুন",
-                ShowClose = true,
-            };
-
-        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
-
-        if (confirmed == true)
+        try
         {
-            await Delete(id);
+            var options = new ConfirmOptions()
+                {
+                    OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                    CancelButtonText = "না, রাখুন",
+                    ShowClose = true,
+                };
+
+            bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
+
+            if (confirmed == true)
+            {
+                await Delete(id);
+            }
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
         }
     }
 
     async Task Delete(int id)
     {
-       bool isDeletedC =  m_ProductCategory.DeleteProductCategory(id);
-       if (!isDeletedC)
+        try
         {
-            notificationComponent.Show("মুছে ফেলার ফলাফল", "পণ্যের ক্যাটাগরি মুছে ফেলা যায়নি। এর সাথে পণ্য যুক্ত আছে।", NotificationSeverity.Error);
-            return;
+           bool isDeletedC =  m_ProductCategory.DeleteProductCategory(id);
+           if (!isDeletedC)
+            {
+                notificationComponent.Show("মুছে ফেলার ফলাফল", "পণ্যের ক্যাটাগরি মুছে ফেলা যায়নি। এর সাথে পণ্য যুক্ত আছে।", NotificationSeverity.Error);
+                return;
+            }
+
+            notificationComponent.Show("মুছে ফেলার ফলাফল", "পণ্যের ক্যাটাগরি সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
+
+            await LoadData();
+            StateHasChanged(); // If you are managing the data source manually
         }
-
-        notificationComponent.Show("মুছে ফেলার ফলাফল", "পণ্যের ক্যাটাগরি সফলভাবে মুছে ফেলা হয়েছে", NotificationSeverity.Error);
-
-        await LoadData();
-        StateHasChanged(); // If you are managing the data source manually
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
 
     private void AddNew()
     {
-        ProductCategory = new ProductCategory()
-            {
-            };
-        showModal = true;
+        try
+        {
+            ProductCategory = new ProductCategory()
+                {
+                };
+            showModal = true;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private async Task LoadData()
     {
-        ProductCategories = await m_ProductCategory.GetAllProductCategories();
+        try
+        {
+            ProductCategories = await m_ProductCategory.GetAllProductCategories();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private void CloseModal()
     {
-        showModal = false;
+        try
+        {
+            showModal = false;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 }

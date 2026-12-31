@@ -60,7 +60,9 @@
             }
             else
             {
-                @Body
+                <ErrorLogBoundary @key="Navigation.Uri">
+                    @Body
+                </ErrorLogBoundary>
             }
         </article>
     </main>
@@ -68,6 +70,9 @@
 </div>
 
 @code {
+    [Inject]
+    private NavigationManager Navigation { get; set; }
+
     private bool isExpired = false;
     private string licenseMessage = string.Empty;
 

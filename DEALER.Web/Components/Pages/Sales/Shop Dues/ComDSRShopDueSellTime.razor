@@ -1,4 +1,5 @@
 ﻿@page "/ShopDuesSellTime/{DSRCustomerId:int}/{OrderId:int}"
+@inherits PageErrorLogger
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject DialogService DialogService
@@ -178,106 +179,153 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        CustomerList = await m_Lookup.GetAllCustomerList();
-        ShopList = await m_Lookup.GetAllShopList();
+        try
+        {
+            CustomerList = await m_Lookup.GetAllCustomerList();
+            ShopList = await m_Lookup.GetAllShopList();
 
-        //ShopList = ShopList.Where(c => !c.IsDeleted);
-        //CustomerList = CustomerList.Where(c => !c.IsDeleted);
+            //ShopList = ShopList.Where(c => !c.IsDeleted);
+            //CustomerList = CustomerList.Where(c => !c.IsDeleted);
 
-        LoadData();
+            LoadData();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     private async Task HandleSubmit()
     {
-
-        if (DSRShopDue.CustomerId <= 0 || DSRShopDue.CustomerId is null)
+        try
         {
-            notificationComponent.Show(
-    "নাম নির্বাচন করুন",
-    "চালিয়ে যাওয়ার আগে একটি নাম নির্বাচন করুন।",
-    NotificationSeverity.Warning);
-            return;
-        }
+            if (DSRShopDue.CustomerId <= 0 || DSRShopDue.CustomerId is null)
+            {
+                notificationComponent.Show(
+        "নাম নির্বাচন করুন",
+        "চালিয়ে যাওয়ার আগে একটি নাম নির্বাচন করুন।",
+        NotificationSeverity.Warning);
+                return;
+            }
 
-        if (DSRShopDue.ShopId <= 0)
+            if (DSRShopDue.ShopId <= 0)
+            {
+                notificationComponent.Show(
+                    "দোকান নির্বাচন করুন",
+                    "চালিয়ে যাওয়ার আগে একটি দোকান নির্বাচন করুন।",
+                    NotificationSeverity.Warning);
+                return;
+            }
+
+            if (DSRShopDue.DueAmount <= 0)
+            {
+                notificationComponent.Show(
+                    "বকেয়া পরিমাণ সঠিক নয়",
+                    "বকেয়া পরিমাণ অবশ্যই শূন্যের চেয়ে বেশি হতে হবে।",
+                    NotificationSeverity.Warning);
+                return;
+            }
+
+            showModal = false;
+
+            if (DSRShopDue.Id > 0)
+            {
+                m_DSRShopDue.UpdateDSRShopDue(DSRShopDue);
+                notificationComponent.Show(
+                    "দোকানের বকেয়া আপডেট হয়েছে",
+                    "দোকানের বকেয়ার তথ্য সফলভাবে আপডেট করা হয়েছে।",
+                    NotificationSeverity.Success);
+            }
+            else
+            {
+                m_DSRShopDue.CreateDSRShopDue(DSRShopDue);
+                notificationComponent.Show(
+                    "দোকানের বকেয়া যোগ করা হয়েছে",
+                    "দোকানের বকেয়ার তথ্য সফলভাবে যোগ করা হয়েছে।",
+                    NotificationSeverity.Success);
+            }
+
+            LoadData();
+            StateHasChanged();
+        }
+        catch (Exception ex)
         {
-            notificationComponent.Show(
-                "দোকান নির্বাচন করুন",
-                "চালিয়ে যাওয়ার আগে একটি দোকান নির্বাচন করুন।",
-                NotificationSeverity.Warning);
-            return;
+            await LogErrorAsync(ex);
         }
-
-        if (DSRShopDue.DueAmount <= 0)
-        {
-            notificationComponent.Show(
-                "বকেয়া পরিমাণ সঠিক নয়",
-                "বকেয়া পরিমাণ অবশ্যই শূন্যের চেয়ে বেশি হতে হবে।",
-                NotificationSeverity.Warning);
-            return;
-        }
-
-        showModal = false;
-
-        if (DSRShopDue.Id > 0)
-        {
-            m_DSRShopDue.UpdateDSRShopDue(DSRShopDue);
-            notificationComponent.Show(
-                "দোকানের বকেয়া আপডেট হয়েছে",
-                "দোকানের বকেয়ার তথ্য সফলভাবে আপডেট করা হয়েছে।",
-                NotificationSeverity.Success);
-        }
-        else
-        {
-            m_DSRShopDue.CreateDSRShopDue(DSRShopDue);
-            notificationComponent.Show(
-                "দোকানের বকেয়া যোগ করা হয়েছে",
-                "দোকানের বকেয়ার তথ্য সফলভাবে যোগ করা হয়েছে।",
-                NotificationSeverity.Success);
-        }
-
-        LoadData();
-        StateHasChanged();
     }
 
     private async Task ConfirmDelete(int id)
     {
-        var options = new ConfirmOptions()
+        try
         {
-            OkButtonText = "হ্যাঁ, মুছে ফেলুন",
-            CancelButtonText = "না, রাখুন",
-            ShowClose = true,
-        };
+            var options = new ConfirmOptions()
+            {
+                OkButtonText = "হ্যাঁ, মুছে ফেলুন",
+                CancelButtonText = "না, রাখুন",
+                ShowClose = true,
+            };
 
-        bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
+            bool? confirmed = await DialogService.Confirm("আপনি কি নিশ্চিত এই আইটেমটি মুছে ফেলতে চান?", "মুছে ফেলার নিশ্চিতকরণ", options);
 
-        if (confirmed == true)
+            if (confirmed == true)
+            {
+                Delete(id);
+            }
+        }
+        catch (Exception ex)
         {
-            Delete(id);
+            await LogErrorAsync(ex);
         }
     }
 
     private void Delete(int id)
     {
-        m_DSRShopDue.DeleteShopDue(id);
-        notificationComponent.Show(
-            "দোকানের বকেয়া মুছে ফেলা হয়েছে",
-            "দোকানের বকেয়ার তথ্য সফলভাবে মুছে ফেলা হয়েছে।",
-            NotificationSeverity.Success);
+        try
+        {
+            m_DSRShopDue.DeleteShopDue(id);
+            notificationComponent.Show(
+                "দোকানের বকেয়া মুছে ফেলা হয়েছে",
+                "দোকানের বকেয়ার তথ্য সফলভাবে মুছে ফেলা হয়েছে।",
+                NotificationSeverity.Success);
 
-        LoadData();
-        StateHasChanged(); // If you are managing the data source manually
+            LoadData();
+            StateHasChanged(); // If you are managing the data source manually
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void Edit(int id)
     {
-        showModal = true;
-
-        if (id > 0)
+        try
         {
-            DSRShopDue = m_DSRShopDue.GetDSRShopDue(id);
+            showModal = true;
+
+            if (id > 0)
+            {
+                DSRShopDue = m_DSRShopDue.GetDSRShopDue(id);
+            }
+            else
+            {
+                DSRShopDue = new DSRShopDue()
+                {
+                    DSRCustomerId = DSRCustomerId,
+                    OrderId = OrderId,
+                    Date = m_Lookup.GetOrderDate(OrderId),
+                };
+            }
         }
-        else
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
+    }
+
+    private void AddNew()
+    {
+        try
         {
             DSRShopDue = new DSRShopDue()
             {
@@ -285,141 +333,175 @@ else
                 OrderId = OrderId,
                 Date = m_Lookup.GetOrderDate(OrderId),
             };
+
+            showModal = true;
         }
-    }
-
-    private void AddNew()
-    {
-        DSRShopDue = new DSRShopDue()
+        catch (Exception ex)
         {
-            DSRCustomerId = DSRCustomerId,
-            OrderId = OrderId,
-            Date = m_Lookup.GetOrderDate(OrderId),
-        };
-
-        showModal = true;
+            LogError(ex);
+        }
     }
 
     private void LoadData()
     {
-        DSRShopDueList = m_DSRShopDue.GetAllDSRShopDueByOrderId(OrderId);
-        FilterDSRShopDueList = DSRShopDueList;
+        try
+        {
+            DSRShopDueList = m_DSRShopDue.GetAllDSRShopDueByOrderId(OrderId);
+            FilterDSRShopDueList = DSRShopDueList;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void CloseModal()
     {
-        showModal = false;
+        try
+        {
+            showModal = false;
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
 
     private void Cancel()
     {
-        _navigationManager.NavigateTo($"/Sales");
+        try
+        {
+            _navigationManager.NavigateTo($"/Sales");
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
 
     private void OnSearch(ChangeEventArgs e)
     {
-        search = e.Value?.ToString() ?? string.Empty;
-        FilterData();
+        try
+        {
+            search = e.Value?.ToString() ?? string.Empty;
+            FilterData();
+        }
+        catch (Exception ex)
+        {
+            LogError(ex);
+        }
     }
 
     private void FilterData()
     {
-        if (string.IsNullOrWhiteSpace(search))
+        try
         {
-            FilterDSRShopDueList = DSRShopDueList;
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                FilterDSRShopDueList = DSRShopDueList;
+            }
+            else
+            {
+                FilterDSRShopDueList = DSRShopDueList.Where(c =>
+                    (!string.IsNullOrEmpty(c.ShopName) && c.ShopName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.DueAmount.ToString()) && c.DueAmount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(c.CustomerName) && c.CustomerName.Contains(search, StringComparison.OrdinalIgnoreCase))
+                ).ToList();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            FilterDSRShopDueList = DSRShopDueList.Where(c =>
-                (!string.IsNullOrEmpty(c.ShopName) && c.ShopName.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.DueAmount.ToString()) && c.DueAmount.ToString().Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.DateFormatted) && c.DateFormatted.Contains(search, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrEmpty(c.CustomerName) && c.CustomerName.Contains(search, StringComparison.OrdinalIgnoreCase))
-            ).ToList();
+            LogError(ex);
         }
-
-
     }
 
     public async Task ExportToPdf()
     {
-        if (!ValidationHelper.ValidateAndNotify(FilterDSRShopDueList, notificationComponent))
-            return;
-
-        var document = Document.Create(container =>
+        try
         {
-            container.Page(page =>
+            if (!ValidationHelper.ValidateAndNotify(FilterDSRShopDueList, notificationComponent))
+                return;
+
+            var document = Document.Create(container =>
             {
-                // Set individual margins
-                page.MarginTop(20);     // Top margin
-                page.MarginBottom(20);  // Bottom margin
-                page.MarginLeft(40);    // Left margin
-                page.MarginRight(40);   // Right margin
+                container.Page(page =>
+                {
+                    // Set individual margins
+                    page.MarginTop(20);     // Top margin
+                    page.MarginBottom(20);  // Bottom margin
+                    page.MarginLeft(40);    // Left margin
+                    page.MarginRight(40);   // Right margin
 
-                page.Size(PageSizes.A4);
-                page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
+                    page.Size(PageSizes.A4);
+                    page.DefaultTextStyle(style => style.FontSize(10).FontFamily(PdfFonts.Family));
 
-                page.Header().Element(ComposeHeader);
+                    page.Header().Element(ComposeHeader);
 
-                page.Content()
-                    .PaddingVertical(10)
-                    .Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
+                    page.Content()
+                        .PaddingVertical(10)
+                        .Table(table =>
                         {
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(2);
-                            columns.RelativeColumn(3);
+                            table.ColumnsDefinition(columns =>
+                            {
+                                columns.RelativeColumn(3);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(2);
+                                columns.RelativeColumn(3);
+                            });
+
+                            // Header
+                            table.Header(header =>
+                            {
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("দোকানের নাম").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("টাকা").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("ইস্যু করেছেন").Bold();
+                                header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
+                            });
+
+                            // Data rows
+                            foreach (var customer in FilterDSRShopDueList)
+                            {
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ShopName);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{customer.DueAmount:N2}");
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.CustomerName);
+                                table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DateFormatted);
+
+                            }
+
+                            // Total Row
+                            table.Cell().ColumnSpan(1).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDSRShopDueList.Sum(x => x.DueAmount):N2}").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
+                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
                         });
 
-                        // Header
-                        table.Header(header =>
+                    page.Footer().Row(row =>
                         {
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("দোকানের নাম").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("টাকা").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("ইস্যু করেছেন").Bold();
-                            header.Cell().Background("#f5f5f5").Padding(5).Text("তারিখ").Bold();
+                            row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
+                            row.RelativeItem().AlignCenter().Text(text =>
+                            {
+                                text.CurrentPageNumber();
+                                text.Span(" / ");
+                                text.TotalPages();
+                            });
+                            row.RelativeItem(); // Empty space for right side (optional)
                         });
-
-                        // Data rows
-                        foreach (var customer in FilterDSRShopDueList)
-                        {
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.ShopName);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{customer.DueAmount:N2}");
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.CustomerName);
-                            table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text(customer.DateFormatted);
-
-                        }
-
-                        // Total Row
-                        table.Cell().ColumnSpan(1).PaddingVertical(5).PaddingHorizontal(5).AlignRight().Text("মোট").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text($"{FilterDSRShopDueList.Sum(x => x.DueAmount):N2}").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
-                        table.Cell().PaddingVertical(5).PaddingHorizontal(5).Text("").Bold();
-                    });
-
-                page.Footer().Row(row =>
-                    {
-                        row.RelativeItem().AlignLeft().Text(DateTime.Now.ToString("dd/MM/yyyy HH:mm"));
-                        row.RelativeItem().AlignCenter().Text(text =>
-                        {
-                            text.CurrentPageNumber();
-                            text.Span(" / ");
-                            text.TotalPages();
-                        });
-                        row.RelativeItem(); // Empty space for right side (optional)
-                    });
+                });
             });
-        });
 
-        using var stream = new MemoryStream();
-        document.GeneratePdf(stream);
+            using var stream = new MemoryStream();
+            document.GeneratePdf(stream);
 
-        var fileName = $"Shop Dues_{DateTime.Now:yyyyMMddHHmmss}.pdf";
-        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+            var fileName = $"Shop Dues_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, "application/pdf", stream.ToArray());
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
     }
 
     void ComposeHeader(IContainer container)
