@@ -430,7 +430,7 @@
         }
     }
 
-    private async void HandlePaymentSubmit()
+    private async Task HandlePaymentSubmit()
     {
         try
         {
@@ -438,14 +438,26 @@
 
             if (SupplierPaymentHistory.Id > 0)
             {
-                m_Supplier.UpdateSupplierPayment(SupplierPaymentHistory); ;
+                var updated = m_Supplier.UpdateSupplierPayment(SupplierPaymentHistory);
+                if (!updated)
+                {
+                    notificationComponent.Show("আপডেট ব্যর্থ", "কোম্পানি পেমেন্ট আপডেট করা যায়নি। আবার চেষ্টা করুন।", NotificationSeverity.Error);
+                    return;
+                }
+
                 notificationComponent.Show("আপডেটের ফলাফল", "কোম্পানি পেমেন্ট সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
             }
             else
             {
                 if (SupplierPaymentHistory.AmountPaid > 0)
                 {
-                    m_Supplier.AddSupplierPayment(SupplierPaymentHistory);
+                    var newId = m_Supplier.AddSupplierPayment(SupplierPaymentHistory);
+                    if (newId <= 0)
+                    {
+                        notificationComponent.Show("যোগ ব্যর্থ", "কোম্পানি পেমেন্ট যোগ করা যায়নি। আবার চেষ্টা করুন।", NotificationSeverity.Error);
+                        return;
+                    }
+
                     notificationComponent.Show("যোগ করার ফলাফল", "কোম্পানি পেমেন্ট সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
                 }
             }

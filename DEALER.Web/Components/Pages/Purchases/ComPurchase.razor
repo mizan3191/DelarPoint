@@ -870,7 +870,7 @@
 
                 PurchaseDetails = new List<PurchaseDetailViewModel>();
 
-                ApplyProductFilters(); // << central filter method
+                SafeApplyProductFilters(); // << central filter method
             }
         }
         catch (Exception ex)
@@ -883,7 +883,7 @@
     {
         try
         {
-            ApplyProductFilters(); // << central filter method
+            SafeApplyProductFilters(); // << central filter method
         }
         catch (Exception ex)
         {
@@ -891,7 +891,25 @@
         }
     }
 
-    private async void ApplyProductFilters()
+    // Fire-and-forget wrapper for the sync change handlers above.
+    private void SafeApplyProductFilters()
+    {
+        _ = ApplyProductFiltersSafelyAsync();
+    }
+
+    private async Task ApplyProductFiltersSafelyAsync()
+    {
+        try
+        {
+            await ApplyProductFilters();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
+    }
+
+    private async Task ApplyProductFilters()
     {
         try
         {

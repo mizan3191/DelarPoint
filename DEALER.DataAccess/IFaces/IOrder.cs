@@ -10,6 +10,7 @@
         Task<Order> GetOrderById(int orderId);
         Task<OrderInfo> GetOrderInfoById(int orderId);
         PersonInfoDTO GetPersonInfo(int personId);
+        Task<PersonInfoDTO> GetPersonInfoAsync(int personId);
         IEnumerable<OrdersByPersonDTO> GetAllOrdersByPerson(int personId);
         IEnumerable<OrderDetailsDTO> GetOrderDetailsByOrderId(int orderId);
         Task<IEnumerable<OrderDetailsDTO>> GetOrderDetailsByOrderAsync(int orderId);

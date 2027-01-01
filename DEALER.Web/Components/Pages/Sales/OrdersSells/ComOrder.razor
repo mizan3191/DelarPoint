@@ -796,7 +796,16 @@
 
             if (Order.Id > 0)
             {
-                m_Order.UpdateOrder(Order);
+                var updated = m_Order.UpdateOrder(Order);
+                if (!updated)
+                {
+                    notificationComponent.Show(
+                        "আপডেট ব্যর্থ",
+                        "অর্ডারটি আপডেট করা যায়নি। আবার চেষ্টা করুন।",
+                        NotificationSeverity.Error);
+                    return;
+                }
+
                 notificationComponent.Show(
                     "অর্ডার আপডেট হয়েছে",
                     "অর্ডারটি সফলভাবে আপডেট করা হয়েছে।",
@@ -804,7 +813,16 @@
             }
             else
             {
-                m_Order.CreateOrder(Order);
+                var created = m_Order.CreateOrder(Order);
+                if (!created)
+                {
+                    notificationComponent.Show(
+                        "সংরক্ষণ ব্যর্থ",
+                        "অর্ডারটি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+                        NotificationSeverity.Error);
+                    return;
+                }
+
                 notificationComponent.Show(
                     "অর্ডার করা হয়েছে",
                     "অর্ডারটি সফলভাবে করা হয়েছে।",

@@ -41,7 +41,7 @@ else
         </div>
     </div>
 
-        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@Orders" TItem="OrdersByPersonDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
+        <RadzenDataGrid EmptyText="কোনো ডেটা নেই" Data="@FilteredOrders" TItem="OrdersByPersonDTO" PageSize="10" AllowPaging="true" AllowSorting="true" AllowFiltering="false">
             <Columns>
                 <RadzenDataGridColumn TItem="OrdersByPersonDTO" Property="@nameof(OrdersByPersonDTO.OrderId)" Title="অর্ডার আইডি" Width="100px" />
                 <RadzenDataGridColumn TItem="OrdersByPersonDTO" Property="@nameof(OrdersByPersonDTO.ProductsName)" Title="নাম" Width="350px" />
@@ -92,7 +92,7 @@ else
     {
 
         Orders = m_Order.GetAllOrdersByPerson(Id); 
-        ClientName = m_Customer.GetCustomer(Id).Name;
+        ClientName = m_Customer.GetCustomer(Id)?.Name ?? string.Empty;
         FilteredOrders = Orders;
     }
 

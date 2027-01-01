@@ -22,8 +22,22 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
 
-builder.Services.AddDbContext<DEALERContext>(options =>
-options.UseSqlServer(builder.Configuration.GetConnectionString("BoniyadiDb")));
+// Blazor Server keeps one scoped DEALERContext per circuit, but several components on the
+// same page (the page itself, its header component, the nav menu, ...) run their own queries
+// while another one is still enumerating. EF Core rejects that with "A second operation was
+// started on this context instance" / "already an open DataReader". Registering a context
+// factory lets those components open their own short-lived context instead of sharing the
+// circuit-scoped one.
+builder.Services.AddDbContextFactory<DEALERContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("BoniyadiDb"),
+        sql => sql.EnableRetryOnFailure(
+            maxRetryCount: 3,
+            maxRetryDelay: TimeSpan.FromSeconds(2),
+            errorNumbersToAdd: null)));
+
+builder.Services.AddScoped<DEALERContext>(sp =>
+    sp.GetRequiredService<IDbContextFactory<DEALERContext>>().CreateDbContext());
 
 
 builder.Services.AddScoped<ProtectedSessionStorage>();
@@ -79,6 +93,11 @@ builder.Services.AddSingleton<ILoggerProvider, DbErrorLogProvider>();
 
 builder.Services.AddScoped<IDatabaseBackupManager, DatabaseBackupManager>();
 builder.Services.AddScoped<ILicense, LicenseManager>();
+
+// Shared state for the Database Backup confirmation dialog. The dialog is rendered
+// at the layout root (outside the sidebar's scroll container) so it always covers
+// the whole viewport — see Services/BackupModalState.cs.
+builder.Services.AddScoped<BackupModalState>();
 #endregion Services
 
 QuestPDF.Settings.License = LicenseType.Community;
@@ -121,7 +140,7 @@ app.MapGet("/api/backup/download", async (IDatabaseBackupManager backupManager) 
     var zipBytes = await backupManager.CreateBackupZipAsync();
     var fileName = $"database_backup_{DateTime.Now:yyyyMMdd_HHmmss}.zip";
     return Results.File(zipBytes, "application/zip", fileName);
-});
+}).RequireAuthorization();
 
 
 // Configure the HTTP request pipeline.

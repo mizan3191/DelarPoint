@@ -1,0 +1,62 @@
+/*
+    Database Backup dialog overlay.
+
+    These rules are scoped to BackupModal.razor (CSS isolation), which is where the
+    .dp-backdrop / .dp-dialog elements live. The overlay must sit above every layer of
+    the application: the sidebar, the page content, Radzen grids and Radzen dialogs.
+*/
+
+.dp-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    /* Radzen's own notification/dialog layers sit at 1000-1105; keep the backdrop
+       just above the page content but below the dialog itself. */
+    z-index: 1090;
+}
+
+.dp-dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1100;
+    width: 90%;
+    max-width: 400px;
+    pointer-events: auto;
+}
+
+.dp-dialog-content {
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    color: #212529;
+}
+
+.dp-dialog-content h5 {
+    margin-top: 0;
+}
+
+.dp-dialog-content p {
+    margin-bottom: 10px;
+}
+
+.dp-dialog-error {
+    background: #f8d7da;
+    color: #842029;
+    border: 1px solid #f5c2c7;
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+}
+
+.dp-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 15px;
+}

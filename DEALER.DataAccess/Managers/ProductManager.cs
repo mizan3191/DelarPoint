@@ -136,6 +136,24 @@ namespace DEALER.DataAccess
             }
         }
 
+        public async Task<Product> GetProductAsync(int id)
+        {
+            try
+            {
+                return await _dbContext.Products
+                    .AsNoTracking()
+                    .Include(c => c.ProductCategory)
+                    .Include(c => c.ProductsSize)
+                    .Include(c => c.Packaging)
+                    .Include(c => c.Supplier)
+                    .FirstOrDefaultAsync(c => c.Id == id);
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+
         public Product GetProductPrice(int id)
         {
             try

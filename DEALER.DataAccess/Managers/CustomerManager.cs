@@ -150,8 +150,7 @@ namespace DEALER.DataAccess
 
                 var existingPaymentDue = _dbContext.CustomerPaymentHistories
                                     .AsNoTracking()
-                                    .FirstOrDefault(p => p.Id == customerPayment.Id)
-                                    .TotalDueBeforePayment;
+                                    .FirstOrDefault(p => p.Id == customerPayment.Id)?.TotalDueBeforePayment ?? 0;
 
                 double totalDueBefore = existingPaymentDue;
                 double totalDueAfter = totalDueBefore - customerPayment.AmountPaid;
@@ -246,6 +245,12 @@ namespace DEALER.DataAccess
             {
                 var entity = _dbContext.CustomerPaymentHistories
                     .FirstOrDefault(c => c.Id == id);
+
+                if (entity == null)
+                {
+                    transaction.Rollback();
+                    return false;
+                }
 
                 entity.IsDeleted = true;
 

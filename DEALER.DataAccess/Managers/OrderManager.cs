@@ -254,6 +254,11 @@ namespace DEALER.DataAccess
 
                     if (existingPayment != null)
                     {
+                        // Snapshot the previous "due after payment" BEFORE we overwrite it,
+                        // then use it as the new "due before payment" for this entry.
+                        var previousDueAfter = existingPaymentDue?.TotalDueAfterPayment
+                                               ?? existingPayment.TotalDueAfterPayment;
+
                         existingPayment.CustomerId = order.CustomerId;
                         existingPayment.PaymentMethodId = order.PaymentMethodId;
                         //existingPayment.Number = order.Number;
@@ -261,26 +266,27 @@ namespace DEALER.DataAccess
                         existingPayment.TotalAmountThisOrder = order.TotalAmount;
                         existingPayment.AmountPaid = order.TotalPay;
                         existingPayment.PaymentDate = order.Date;
-                        existingPayment.TotalDueBeforePayment = order.TotalPay;
+                        existingPayment.TotalDueBeforePayment = previousDueAfter;
                         existingPayment.TotalDueAfterPayment = (existingPayment.TotalDueBeforePayment + order.TotalAmount) - order.TotalPay;
 
-                        var UpDownAmount = existingPaymentDue.TotalDueAfterPayment - existingPayment.TotalDueAfterPayment;
+                        var UpDownAmount = previousDueAfter - existingPayment.TotalDueAfterPayment;
 
                         _dbContext.Update(existingPayment);
                         _dbContext.SaveChanges();
 
                         RecalculateCustomerPaymentsAsync(existingPayment.CustomerId, existingPayment.Id, UpDownAmount);
-
-
                     }
                     else
                     {
                         var existingCustomerPaymentHistories = _dbContext.CustomerPaymentHistories
                                             .FirstOrDefault(p => p.OrderId == order.Id);
 
-                        existingCustomerPaymentHistories.IsDeleted = true;
-                        _dbContext.Update(existingCustomerPaymentHistories);
-                        _dbContext.SaveChanges();
+                        if (existingCustomerPaymentHistories != null)
+                        {
+                            existingCustomerPaymentHistories.IsDeleted = true;
+                            _dbContext.Update(existingCustomerPaymentHistories);
+                            _dbContext.SaveChanges();
+                        }
 
 
                         var lastPayment = _dbContext.CustomerPaymentHistories
@@ -446,6 +452,34 @@ namespace DEALER.DataAccess
                           District = o.District,
                       })
                   .FirstOrDefault();
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+
+        public async Task<PersonInfoDTO> GetPersonInfoAsync(int personId)
+        {
+            try
+            {
+                return await _dbContext.Customers
+                  .AsNoTracking()
+                  .Where(o => o.Id == personId)
+                      .Select(o => new PersonInfoDTO
+                      {
+                          Id = o.Id,
+                          Name = o.Name,
+                          Email = o.Email,
+                          Phone = o.Phone,
+                          OptionalPhone = o.OptionalPhone,
+                          HouseName = o.HouseName,
+                          HouseNumber = o.HouseNumber,
+                          Village = o.Village,
+                          Upazilla = o.Upazilla,
+                          District = o.District,
+                      })
+                  .FirstOrDefaultAsync();
             }
             catch (Exception ex)
             {
@@ -878,15 +912,25 @@ namespace DEALER.DataAccess
 
         public async Task<IEnumerable<ExistingOrderDTO>> GetExistingOrderById(int orderId)
         {
-            return await _dbContext.OrderDetails
-                    .Where(x => x.OrderId == orderId)
-                    .Select(x => new ExistingOrderDTO
-                    {
-                        Id = x.Id,
-                        ProductId = x.ProductId,
-                        StockQty = x.Quantity
-                    })
-                    .ToListAsync();
+            try
+            {
+                return await _dbContext.OrderDetails
+                        .AsNoTracking()
+                        .Where(x => x.OrderId == orderId)
+                        .Select(x => new ExistingOrderDTO
+                        {
+                            Id = x.Id,
+                            ProductId = x.ProductId,
+                            StockQty = x.Quantity
+                        })
+                        .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+                // Never let a stock-lookup failure take down the whole order page; the edit
+                // form can still be opened without the "existing stock" snapshot.
+                return Enumerable.Empty<ExistingOrderDTO>();
+            }
         }
     }
 }

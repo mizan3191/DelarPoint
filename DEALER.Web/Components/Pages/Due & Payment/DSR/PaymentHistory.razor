@@ -334,7 +334,7 @@
         {
             if (clientId > 0)
             {
-                ClientName = m_Customer.GetCustomer(clientId).Name;
+                ClientName = m_Customer.GetCustomer(clientId)?.Name ?? string.Empty;
                 PaymentHistoryList = await m_Order.GetCustomerPaymentHistoryById(CustomerId);
                 TotalDue = 0;
                 if (PaymentHistoryList.Count() > 0)
@@ -409,7 +409,7 @@
         }
     }
 
-    private async void HandlePaymentSubmit()
+    private async Task HandlePaymentSubmit()
     {
         try
         {
@@ -423,14 +423,26 @@
 
             if (CustomerPaymentHistory.Id > 0)
             {
-                m_Customer.UpdateCustomerPayment(CustomerPaymentHistory); ;
+                var updated = m_Customer.UpdateCustomerPayment(CustomerPaymentHistory);
+                if (!updated)
+                {
+                    notificationComponent.Show("আপডেট ব্যর্থ", "কাস্টমার পেমেন্ট আপডেট করা যায়নি। আবার চেষ্টা করুন।", NotificationSeverity.Error);
+                    return;
+                }
+
                 notificationComponent.Show("আপডেটের ফলাফল", "কাস্টমার পেমেন্ট সফলভাবে আপডেট করা হয়েছে", NotificationSeverity.Warning);
             }
             else
             {
                 if (CustomerPaymentHistory.AmountPaid > 0)
                 {
-                    m_Customer.AddCustomerPayment(CustomerPaymentHistory);
+                    var newId = m_Customer.AddCustomerPayment(CustomerPaymentHistory);
+                    if (newId <= 0)
+                    {
+                        notificationComponent.Show("যোগ ব্যর্থ", "কাস্টমার পেমেন্ট যোগ করা যায়নি। আবার চেষ্টা করুন।", NotificationSeverity.Error);
+                        return;
+                    }
+
                     notificationComponent.Show("যোগ করার ফলাফল", "কাস্টমার পেমেন্ট সফলভাবে যোগ করা হয়েছে", NotificationSeverity.Success);
                 }
             }

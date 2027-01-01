@@ -154,7 +154,7 @@ else
             if (_fromDate != value?.Date) // Ensure we store only the date part
             {
                 _fromDate = value?.Date;
-                LoadSalesHistory();
+                SafeLoadSalesHistory();
             }
         }
     }
@@ -167,7 +167,7 @@ else
             if (_toDate != value?.Date) // Ensure we store only the date part
             {
                 _toDate = value?.Date;
-                LoadSalesHistory();
+                SafeLoadSalesHistory();
             }
         }
     }
@@ -205,7 +205,16 @@ else
     {
         try
         {
-            m_Order.DeleteOrder(id);
+            var deleted = m_Order.DeleteOrder(id);
+            if (!deleted)
+            {
+                notificationComponent.Show(
+                    "মুছে ফেলা ব্যর্থ",
+                    "অর্ডারটি মুছে ফেলা যায়নি। আবার চেষ্টা করুন।",
+                    NotificationSeverity.Error);
+                return;
+            }
+
             notificationComponent.Show(
                 "অর্ডার মুছে ফেলা হয়েছে",
                 "অর্ডারটি সফলভাবে মুছে ফেলা হয়েছে।",
@@ -235,7 +244,26 @@ else
     }
 
 
-    private async void LoadSalesHistory()
+    // Fire-and-forget wrapper used by property setters: awaits the async load but never
+    // lets an exception escape into the caller (it is already logged inside the method).
+    private void SafeLoadSalesHistory()
+    {
+        _ = LoadSalesHistorySafelyAsync();
+    }
+
+    private async Task LoadSalesHistorySafelyAsync()
+    {
+        try
+        {
+            await LoadSalesHistory();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
+    }
+
+    private async Task LoadSalesHistory()
     {
         try
         {

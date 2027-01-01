@@ -129,9 +129,13 @@
         display: flex;
     }
 
+/* Do NOT add padding-left here: the "ডেটাবেস ব্যাকআপ" link is a plain <a class="nav-link">,
+   so this scoped selector matches it directly, while the other items are rendered by the
+   NavLink component (which does not carry the component's scope attribute). A padding-left
+   here therefore applied to that single link only and pushed it ~16px further right than
+   the rest of the menu. Bootstrap's .nav-link padding keeps all top-level items aligned. */
 .nav-link {
     color: #adb5bd;
-    padding-left: 2rem;
 }
 
     .nav-link:hover {
@@ -141,38 +145,4 @@
 .toggle-icon {
     margin-left: auto;
     font-size: 1rem;
-}
-
-.modal-backdrop-custom {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 1040;
-}
-
-.modal-custom {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 1050;
-    width: 90%;
-    max-width: 400px;
-}
-
-.modal-content-custom {
-    background: #fff;
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
-}
-
-.modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 15px;
 }

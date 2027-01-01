@@ -279,22 +279,105 @@ namespace DEALER.DataAccess
             _dbContext.SaveChanges();
         }
 
+        // ---------------------------------------------------------------------------------
+        // Password hashing
+        //
+        // Legacy hashes: Base64(SHA256(password + Base64("BeratenSoftware"))) — every user
+        // shares the same global salt, so a leaked hash is cheap to crack. New hashes use
+        // PBKDF2-HMAC-SHA256 with a random per-user salt, stored as:
+        //     pbkdf2$<iterations>$<base64 salt>$<base64 hash>
+        // VerifyPassword accepts both formats, so existing users keep working and are
+        // upgraded transparently on their next successful login (see AccountManager).
+        // ---------------------------------------------------------------------------------
+
+        private const string Pbkdf2Prefix = "pbkdf2$";
+        private const int Pbkdf2Iterations = 100_000;
+        private const int Pbkdf2SaltSize = 16;
+        private const int Pbkdf2HashSize = 32;
+
         public string EncryptPassword(string password)
         {
-            // Create Salt
+            if (password == null)
+            {
+                password = string.Empty;
+            }
+
+            byte[] salt = RandomNumberGenerator.GetBytes(Pbkdf2SaltSize);
+            byte[] hash = Rfc2898DeriveBytes.Pbkdf2(
+                Encoding.UTF8.GetBytes(password),
+                salt,
+                Pbkdf2Iterations,
+                HashAlgorithmName.SHA256,
+                Pbkdf2HashSize);
+
+            return Pbkdf2Prefix + Pbkdf2Iterations + "$"
+                 + Convert.ToBase64String(salt) + "$"
+                 + Convert.ToBase64String(hash);
+        }
+
+        /// <summary>
+        /// Returns true when <paramref name="password"/> matches a stored hash. Supports both
+        /// the new PBKDF2 format and the legacy salted-SHA256 format.
+        /// </summary>
+        public bool VerifyPassword(string password, string storedHash)
+        {
+            if (string.IsNullOrEmpty(storedHash))
+            {
+                return false;
+            }
+
+            password ??= string.Empty;
+
+            if (storedHash.StartsWith(Pbkdf2Prefix, StringComparison.Ordinal))
+            {
+                try
+                {
+                    var parts = storedHash.Split('$');
+                    if (parts.Length != 4)
+                    {
+                        return false;
+                    }
+
+                    int iterations = int.Parse(parts[1]);
+                    byte[] salt = Convert.FromBase64String(parts[2]);
+                    byte[] expected = Convert.FromBase64String(parts[3]);
+
+                    byte[] actual = Rfc2898DeriveBytes.Pbkdf2(
+                        Encoding.UTF8.GetBytes(password),
+                        salt,
+                        iterations,
+                        HashAlgorithmName.SHA256,
+                        expected.Length);
+
+                    return CryptographicOperations.FixedTimeEquals(actual, expected);
+                }
+                catch
+                {
+                    return false;
+                }
+            }
+
+            // Legacy format (global salt + SHA256).
+            return string.Equals(EncryptPasswordLegacy(password), storedHash, StringComparison.Ordinal);
+        }
+
+        /// <summary>True when the stored hash still uses the weak legacy format.</summary>
+        public bool IsLegacyPasswordHash(string storedHash)
+        {
+            return !string.IsNullOrEmpty(storedHash)
+                && !storedHash.StartsWith(Pbkdf2Prefix, StringComparison.Ordinal);
+        }
+
+        /// <summary>The original global-salt SHA256 scheme, kept only for verifying old hashes.</summary>
+        public string EncryptPasswordLegacy(string password)
+        {
             byte[] userBytes = ASCIIEncoding.ASCII.GetBytes("BeratenSoftware");
             string salt = Convert.ToBase64String(userBytes);
-
-            // Mix Password & Salt
             string saltAndPwd = string.Concat(password, salt);
 
-            UTF8Encoding encoder = new UTF8Encoding();
             using SHA256 sha256hasher = SHA256.Create();
-
-            byte[] hashedDataBytes = sha256hasher.ComputeHash(encoder.GetBytes(saltAndPwd));
-
-            string hashedPwd = Convert.ToBase64String(hashedDataBytes);
-            return hashedPwd;
+            byte[] hashedDataBytes = sha256hasher.ComputeHash(Encoding.UTF8.GetBytes(saltAndPwd));
+            return Convert.ToBase64String(hashedDataBytes);
         }
     }
 }

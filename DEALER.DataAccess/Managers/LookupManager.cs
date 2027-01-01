@@ -11,7 +11,9 @@ namespace DEALER.DataAccess
 
         public DateTime GetOrderDate(int orderId)
         {
-            return _dbContext.Orders.FirstOrDefault(x => x.Id == orderId).Date;
+            // Fall back to today when the order does not exist (e.g. bare /CustomerProductReturn
+            // route with OrderId = 0) instead of throwing a NullReferenceException.
+            return _dbContext.Orders.FirstOrDefault(x => x.Id == orderId)?.Date ?? DateTime.Today;
         }
 
         public (string CompanyName, string Address) GetCompanyInfo()

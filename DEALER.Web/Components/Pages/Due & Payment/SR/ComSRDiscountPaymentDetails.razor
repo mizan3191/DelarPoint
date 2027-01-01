@@ -204,7 +204,7 @@
             //CustomerList = CustomerList.Where(c => !c.IsDeleted);
             //PaymentMethodList = PaymentMethodList.Where(c => !c.IsDeleted);
 
-            SRName = m_Customer.GetCustomer(CustomerId).Name;
+            SRName = m_Customer.GetCustomer(CustomerId)?.Name ?? string.Empty;
 
             await LoadData();
         }

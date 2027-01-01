@@ -106,7 +106,7 @@ else
     {
         try
         {
-            ProductName = m_Product.GetProduct(ProductId).Name;
+            ProductName = m_Product.GetProduct(ProductId)?.Name ?? string.Empty;
             Products = await m_Lookup.GetAllProductList();
 
             ////Products = Products.Where(c => !c.IsDeleted);

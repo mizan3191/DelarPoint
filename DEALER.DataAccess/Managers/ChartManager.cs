@@ -27,10 +27,16 @@ namespace DEALER.DataAccess
                     UnitPrice = pd.UnitPrice
                 })
                 .GroupBy(x => x.SaleDate)
+                .Select(g => new
+                {
+                    Date = g.Key,
+                    Amount = (decimal)Math.Round(g.Sum(x => (x.Quantity - x.ReturnQuantity) * x.UnitPrice), 2)
+                })
+                .ToList() // move the grouped rows to memory, then format the Bengali label
                 .Select(g => new BarGraphDTO
                 {
-                    MonthName = g.Key.ToString("MMM-dd", BnCulture),
-                    Amount = (decimal)Math.Round(g.Sum(x => (x.Quantity - x.ReturnQuantity) * x.UnitPrice), 2)
+                    MonthName = g.Date.ToString("MMM-dd", BnCulture),
+                    Amount = g.Amount
                 })
                 .ToList();
 
@@ -153,21 +159,30 @@ namespace DEALER.DataAccess
             var startDate = fromDate ?? DateTime.Now.AddDays(-30);
             var endDate = toDate ?? DateTime.Now;
 
-            var productsList = await _dbContext.OrderDetails
+            // EF Core cannot translate CultureInfo.ToString() inside the SQL projection
+            // (it throws "client projection contains a reference to a constant expression").
+            // Group and sum in SQL, then format the label in memory.
+            var raw = await _dbContext.OrderDetails
                 .Where(od => od.ProductId == productId &&
                              od.Order!.Date >= startDate &&
                              od.Order.Date <= endDate &&
                              !od.Order.IsDeleted)
                 .AsNoTracking()
                 .GroupBy(od => od.Order.Date.Date)
-                .Select(g => new ProductSalesDTO
+                .Select(g => new
                 {
                     Date = g.Key,
-                    FormattedDate = g.Key.ToString("MMM dd", BnCulture),
                     QuantitySold = g.Sum(od => (od.Quantity - (od.ReturnQuantity ?? 0)))
                 })
-                .OrderBy(ps => ps.Date)
+                .OrderBy(x => x.Date)
                 .ToListAsync();
+
+            var productsList = raw.Select(x => new ProductSalesDTO
+            {
+                Date = x.Date,
+                FormattedDate = x.Date.ToString("MMM dd", BnCulture),
+                QuantitySold = x.QuantitySold
+            }).ToList();
 
             return productsList;
         }

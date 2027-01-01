@@ -50,12 +50,34 @@
 
         public User GetLoginUser(LoginModel loginModel)
         {
-            var password = EncryptPassword(loginModel.Password);
-            var entity = _dbContext.Users.FirstOrDefault(x => x.UserName == loginModel.UserName && x.Password == password && x.IsDisable == false);
-
-            if (entity == null)
+            if (loginModel == null || string.IsNullOrWhiteSpace(loginModel.UserName))
             {
                 return null;
+            }
+
+            // Look the user up by name first, then verify the password in constant time.
+            // (The old code compared hashes inside the SQL WHERE clause and used "==".)
+            var entity = _dbContext.Users
+                .FirstOrDefault(x => x.UserName == loginModel.UserName && x.IsDisable == false);
+
+            if (entity == null || !VerifyPassword(loginModel.Password, entity.Password))
+            {
+                return null;
+            }
+
+            // Transparent upgrade: a legacy global-salt hash is replaced with a per-user
+            // PBKDF2 hash the first time the user logs in successfully.
+            if (IsLegacyPasswordHash(entity.Password))
+            {
+                try
+                {
+                    entity.Password = EncryptPassword(loginModel.Password);
+                    _dbContext.SaveChanges();
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine(ex);
+                }
             }
 
             return entity;

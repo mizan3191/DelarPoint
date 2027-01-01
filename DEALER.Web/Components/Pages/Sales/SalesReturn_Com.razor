@@ -162,7 +162,7 @@ else
             if (_fromDate != value)
             {
                 _fromDate = value;
-                LoadSalesHistory();
+                SafeLoadSalesHistory();
             }
         }
     }
@@ -175,13 +175,32 @@ else
             if (_toDate != value)
             {
                 _toDate = value;
-                LoadSalesHistory();
+                SafeLoadSalesHistory();
             }
         }
     }
 
 
-    private async void LoadSalesHistory()
+    // Fire-and-forget wrapper used by property setters: awaits the async load but never
+    // lets an exception escape into the caller (it is already logged inside the method).
+    private void SafeLoadSalesHistory()
+    {
+        _ = LoadSalesHistorySafelyAsync();
+    }
+
+    private async Task LoadSalesHistorySafelyAsync()
+    {
+        try
+        {
+            await LoadSalesHistory();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+        }
+    }
+
+    private async Task LoadSalesHistory()
     {
         try
         {

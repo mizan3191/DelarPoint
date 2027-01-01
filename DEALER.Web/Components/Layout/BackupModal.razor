@@ -1,0 +1,95 @@
+@using DEALER.Web.Services
+@implements IDisposable
+@inherits PageErrorLogger
+@inject BackupModalState State
+@inject IDatabaseBackupManager m_BackupManager
+@inject IJSRuntime JS
+
+@*
+    Database Backup confirmation dialog.
+
+    Rendered by NavMenu immediately after `.nav-scrollable` (which has `overflow-y: auto`
+    and would clip/scroll a `position: fixed` overlay). It stays inside the NavMenu
+    component so the modal and the "ডেটাবেস ব্যাকআপ" button share the same circuit-scoped
+    BackupModalState. The sidebar's `z-index: 1030` (MainLayout.razor.css) keeps the dialog
+    above the page content.
+*@
+
+@if (State.IsOpen)
+{
+    <div class="dp-backdrop" @onclick="CloseModal"></div>
+    <div class="dp-dialog" role="dialog" aria-modal="true" aria-label="ডেটাবেস ব্যাকআপ">
+        <div class="dp-dialog-content">
+            <h5>ডেটাবেস ব্যাকআপ</h5>
+            <p>আপনি কি ডেটাবেস ব্যাকআপ ডাউনলোড করতে চান?</p>
+
+            @if (!string.IsNullOrEmpty(State.ErrorMessage))
+            {
+                <div class="dp-dialog-error">@State.ErrorMessage</div>
+            }
+
+            <div class="dp-dialog-actions">
+                <button class="btn btn-secondary" @onclick="CloseModal" disabled="@State.IsDownloading">
+                    বাতিল
+                </button>
+                <button class="btn btn-primary" @onclick="ConfirmBackup" disabled="@State.IsDownloading">
+                    @if (State.IsDownloading)
+                    {
+                        <span class="spinner-border spinner-border-sm me-1"></span>
+                        <span>ডাউনলোড হচ্ছে...</span>
+                    }
+                    else
+                    {
+                        <span>হ্যাঁ, ডাউনলোড করুন</span>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        State.OnChange += HandleStateChanged;
+    }
+
+    private void HandleStateChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void CloseModal()
+    {
+        State.Close();
+    }
+
+    private async Task ConfirmBackup()
+    {
+        if (State.IsDownloading)
+        {
+            return;
+        }
+
+        State.BeginDownload();
+
+        try
+        {
+            var zipBytes = await m_BackupManager.CreateBackupZipAsync();
+            var fileName = $"database_backup_{DateTime.Now:yyyyMMdd_HHmmss}.zip";
+            await JS.InvokeVoidAsync("saveAsFile", fileName, Convert.ToBase64String(zipBytes));
+            State.CompleteDownload();
+        }
+        catch (Exception ex)
+        {
+            await LogErrorAsync(ex);
+            State.EndDownload();
+            State.SetError("ব্যাকআপ তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+        }
+    }
+
+    public void Dispose()
+    {
+        State.OnChange -= HandleStateChanged;
+    }
+}

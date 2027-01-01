@@ -10,6 +10,11 @@ main {
 
 .sidebar {
     background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
+    /* The backup modal is rendered inside the sidebar. On narrow screens the sidebar is
+       not sticky, so it needs its own stacking context as well — otherwise the page
+       content (position: relative cards) paints above the modal. */
+    position: relative;
+    z-index: 1030;
 }
 
 .top-row {
@@ -56,6 +61,11 @@ main {
         height: 100vh;
         position: sticky;
         top: 0;
+        /* The backup modal lives inside the sidebar but must cover the whole page.
+           Without a z-index the sticky sidebar is not a stacking context, so the page
+           content (position: relative cards) paints above the modal regardless of the
+           modal's own z-index. */
+        z-index: 1030;
     }
 
     .top-row {

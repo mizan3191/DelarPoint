@@ -153,7 +153,7 @@ DelarPoint/
   - **Manage User** (`Admin,Manager,Administrator`): Staff, Staff Salary, Company, Manage User, **Dashboard Widgets** (nested `Admin,Administrator` only), My Business
   - **History** (`Admin,Manager,Administrator`): Transaction History, Chart History
   - **Database Backup** (`Admin,Administrator`): opens an in-page modal and downloads a zipped DB backup.
-- The Backup modal uses custom classes `.modal-backdrop-custom`, `.modal-custom`, `.modal-content-custom`.
+- The Backup modal is `Components/Layout/BackupModal.razor` (classes `.dp-backdrop`, `.dp-dialog`, `.dp-dialog-content` in `BackupModal.razor.css`). It is rendered by `NavMenu` right after `.nav-scrollable`, opened through the circuit-scoped `Services/BackupModalState`.
 
 ### 4.3 Visual language
 - **Primary accent**: `#1b6ec2` (Bootstrap primary override in `app.css`), hover/border `#1861ac`.
@@ -557,7 +557,7 @@ CREATE INDEX [IX_Widgets_UserId_WidgetOrder]
 | Lookup pages: `/CustomerType`, `/DailyExpenseType`, `/ExpenseType`, `/Packaging`, `/PaymentMethod`, `/ProductCategory`, `/ReasonofAdjustment`, `/Road`, `/ShippingMethod`, `/Shop`, `/Size`, `/UnitOfMeasurement` | Shared lookup CRUD |
 
 ### API endpoints
-- `GET /api/backup/download` — returns a zipped database backup (defined in `Program.cs`).
+- `GET /api/backup/download` — returns a zipped database backup (defined in `Program.cs`, requires authentication; uses `DatabaseBackupManager`).
 - `ReportsController` (`[Route("api/[controller]")]`): RDLC report actions such as `GET /api/Reports/OrderDetail/{orderId}`, `OrderDetailsReport/{orderId}`, `OrderDetailsA4Report/{orderId}`, etc. (`ReportsController.cs`).
 
 ---
@@ -566,7 +566,7 @@ CREATE INDEX [IX_Widgets_UserId_WidgetOrder]
 
 ### appsettings
 - `ConnectionStrings:BoniyadiDb` — SQL Server connection (database `DelarPointDB`).
-- `BackupSettings:BackupRootPath` — `E:\DatabaseBackups` (used by backup manager).
+- `BackupSettings:BackupRootPath` — `E:\DatabaseBackups`; `DatabaseBackupManager` keeps a copy of every backup zip in `{BackupRootPath}\yyyy-MM-dd\` in addition to returning it for download.
 - `LicenseSettings:ExpiryToken` — license expiry validation token.
 
 ### Build / run

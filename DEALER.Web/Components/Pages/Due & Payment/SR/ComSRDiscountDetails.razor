@@ -94,7 +94,7 @@
     {
         try
         {
-            SRName = m_Customer.GetCustomer(CustomerId).Name;
+            SRName = m_Customer.GetCustomer(CustomerId)?.Name ?? string.Empty;
             SRDiscountDetails = await m_SRDiscount.GetAllSRDiscount(CustomerId);
             var SRPaymentHistoryList = await m_SRPaymentHistory.GetAllSRPaymentHistory(CustomerId);
             var DiscountAmount = SRDiscountDetails.Sum(od => od.DiscountAmount);

@@ -119,7 +119,7 @@
     {
         try
         {
-            SRName = m_Customer.GetCustomer(CustomerId).Name;
+            SRName = m_Customer.GetCustomer(CustomerId)?.Name ?? string.Empty;
             SRDiscountDuePaymentSummaryList = await m_SRDiscount.GetSRDiscountDuePaymentSummary(CustomerId);
             FilterSRDiscountDuePaymentSummaryList = SRDiscountDuePaymentSummaryList;
         }

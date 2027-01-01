@@ -7,6 +7,7 @@
         bool DeleteProduct(int id);
         int CreateProduct(Product product);
         Product GetProduct(int id);
+        Task<Product> GetProductAsync(int id);
         Product GetProductPrice(int id);
         Task<IList<Product>> GetAllProduct();
         Task<IList<ProductDTO>> GetAllReOrderProducts();

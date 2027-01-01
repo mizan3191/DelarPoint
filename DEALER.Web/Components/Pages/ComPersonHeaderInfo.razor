@@ -1,17 +1,18 @@
 ﻿@using DEALER.DataAccess
 @using DEALER.Domain
-@inject IServiceScopeFactory ScopeFactory;
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<DEALERContext> m_ContextFactory
 
 <!-- Client Header -->
 <div class="card shadow-sm readOnlySection m-0">
     <div class="row m-3">
         <div class="col-md-8">
-            <h3>@PersonInfo.Name</h3>
+            <h3>@(PersonInfo?.Name ?? string.Empty)</h3>
         </div>
         <div class="col-md-12">
-            <strong>ঠিকানা : </strong><span>@PersonInfo.FullAddress</span>
-            <strong>ফোন : </strong><span>@PersonInfo.PhoneNumbers</span>
-            <strong>ইমেইল : </strong><span>@PersonInfo.Email</span>
+            <strong>ঠিকানা : </strong><span>@PersonInfo?.FullAddress</span>
+            <strong>ফোন : </strong><span>@PersonInfo?.PhoneNumbers</span>
+            <strong>ইমেইল : </strong><span>@PersonInfo?.Email</span>
         </div>
     </div>
 </div>
@@ -20,18 +21,39 @@
     [Parameter]
     public int Id { get; set; }
 
-    [Inject]
-    private IOrder m_Order { get; set; }
-
     private PersonInfoDTO PersonInfo { get; set; } = new PersonInfoDTO();
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
-        using (var scope = ScopeFactory.CreateScope())
+        // This header is embedded in pages that are themselves loading data on the
+        // circuit-scoped DEALERContext. Opening our own short-lived context keeps the two
+        // loads from colliding ("second operation was started on this context instance" /
+        // "already an open DataReader"). Do NOT create a child scope: the injected managers
+        // all share the circuit's context.
+        try
         {
-            var order = scope.ServiceProvider.GetRequiredService<IOrder>();
-            PersonInfo = order.GetPersonInfo(Id);
+            await using var context = await m_ContextFactory.CreateDbContextAsync();
+            PersonInfo = await context.Customers
+                .AsNoTracking()
+                .Where(c => c.Id == Id)
+                .Select(c => new PersonInfoDTO
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    Email = c.Email,
+                    HouseName = c.HouseName,
+                    HouseNumber = c.HouseNumber,
+                    Village = c.Village,
+                    Upazilla = c.Upazilla,
+                    District = c.District,
+                    Phone = c.Phone,
+                    OptionalPhone = c.OptionalPhone
+                })
+                .FirstOrDefaultAsync() ?? new PersonInfoDTO();
         }
-        
+        catch
+        {
+            PersonInfo = new PersonInfoDTO();
+        }
     }
 }

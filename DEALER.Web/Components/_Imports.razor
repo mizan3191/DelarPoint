@@ -15,10 +15,17 @@
 
 @using DEALER.Domain
 @using DEALER.DataAccess
+@using DEALER.Infrastructure
+@using Microsoft.EntityFrameworkCore
 @using DEALER.Web.Components.Widgets
 
 @using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Authorization
+
+@* Global login gate: every routable page requires an authenticated user unless it opts out
+   (Login / Logout / AccessDenied / Error declare [AllowAnonymous]). Pages with a more specific
+   [Authorize(Roles = ...)] attribute keep that role restriction. *@
+@attribute [Authorize]
 
 @using Radzen
 @using Radzen.Blazor

@@ -1,7 +1,10 @@
 ﻿@page "/logout"
 @inherits PageErrorLogger
+@attribute [AllowAnonymous]
 @using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Components.Web
 @inject NavigationManager navigationManager
+@inject IJSRuntime JS
 
 <PageTitle>লগআউট</PageTitle>
 
@@ -22,22 +25,37 @@
 
 @code {
     [CascadingParameter]
-    public HttpContext HttpContext { get; set; }
+    public HttpContext? HttpContext { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
+        // The sign-out itself MUST happen during static server-side rendering: that is the
+        // only phase where an HttpContext is available to delete the auth cookie. If this page
+        // is ever rendered interactively (HttpContext is null), the cookie would never be
+        // removed, so fall back to a plain server request that performs the sign-out and
+        // redirects to the login page.
+        if (HttpContext == null)
+        {
+            navigationManager.NavigateTo("/logout", forceLoad: true);
+            return;
+        }
+
         try
         {
-            await base.OnInitializedAsync();
-            if (HttpContext.User.Identity.IsAuthenticated)
+            if (HttpContext.User?.Identity?.IsAuthenticated == true)
             {
                 await HttpContext.SignOutAsync();
-                navigationManager.NavigateTo("/login", true);
             }
         }
         catch (Exception ex)
         {
             await LogErrorAsync(ex);
         }
+
+        // A forced (full-page) redirect is the only reliable way to get the browser to reload
+        // without the deleted auth cookie. NavigateTo(..., forceLoad: true) throws
+        // NavigationException by design in Blazor — that exception is what drives the browser
+        // navigation, so it must NOT be caught or logged.
+        navigationManager.NavigateTo("/login", forceLoad: true);
     }
 }
